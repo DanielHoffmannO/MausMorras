@@ -1,6 +1,7 @@
 using Mausmorras.Aplicativo.Renderizacao;
 using Mausmorras.Nucleo.Jogo;
 
+Application.ForceDriver = "dotnet";
 Application.Init();
 
 const int larguraDoMundo = 220;
