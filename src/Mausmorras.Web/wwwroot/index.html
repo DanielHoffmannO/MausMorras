@@ -5,75 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mausmorras</title>
 <style>
-:root{--bg:#0b0d10;--painel:#151a21;--borda:#28303b;--texto:#dbe1ea;--apoio:#8c97a8;--destaque:#7cc4ff}
-*{box-sizing:border-box}
+:root{--bg:#0d0e12;--borda:#4a4a52;--texto:#e8e2d0;--apoio:#9a9488;--destaque:#f2d675;--verde:#6a9b5e;--fonte:"DejaVu Sans Mono","Cascadia Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--borda) var(--bg)}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--texto);font:13px/1.45 system-ui,sans-serif;display:grid;grid-template:auto 1fr/1fr 300px;overflow:hidden}
-header{grid-column:1/-1;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--painel);border-bottom:1px solid var(--borda)}
-h1{font-size:16px;margin:0}
-.grupo{display:flex;gap:4px;flex-wrap:wrap}
-button{background:transparent;color:var(--texto);border:1px solid var(--borda);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
-button.ativo{border-color:var(--destaque);color:var(--destaque)}
-#numeros{color:var(--apoio);font-variant-numeric:tabular-nums}
-#numeros b{color:var(--texto)}
-#palco{position:relative;min-width:0;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--borda);background:var(--painel)}
-section{padding:10px 12px;border-bottom:1px solid var(--borda)}
-h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--apoio);margin:0 0 6px}
-#lista{flex:1;overflow:auto;padding:4px 0}
-#lista div{padding:3px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
-#lista div:hover,#lista div.ativo{background:#202833}
-#lista span{color:var(--apoio);white-space:nowrap}
-#cronica{height:150px;overflow:auto;color:var(--apoio);font-size:12px}
-@media (max-width:760px){body{grid-template:auto 1fr 40%/1fr}aside{border-left:0;border-top:1px solid var(--borda);overflow:auto}#lista{flex:none}}
+body{background:var(--bg);color:var(--texto);font:13px/1.4 var(--fonte);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;gap:6px;padding:6px;overflow:hidden}
+fieldset{border:1px solid var(--borda);margin:0;padding:4px 8px 6px;min-width:0;min-height:0}
+legend{padding:0 6px;color:var(--destaque);text-transform:uppercase;font-size:12px}
+header{grid-column:1/-1}
+header fieldset{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center}
+.grupo{display:flex;gap:2px 6px;flex-wrap:wrap}
+button{background:none;color:var(--apoio);border:0;padding:1px 2px;font:inherit;cursor:pointer}
+button::before{content:"[ "}button::after{content:" ]"}
+button:hover{color:var(--texto)}
+button.ativo{background:var(--destaque);color:var(--bg)}
+#numeros{color:var(--apoio);flex-basis:100%}
+#numeros b{color:var(--verde);font-weight:normal}
+#mapa{display:flex;padding:2px 4px 4px}
+#palco{position:relative;flex:1;min-width:0;min-height:0;height:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+aside{display:flex;flex-direction:column;gap:6px;min-height:0}
+#ficha{min-height:4.2em}
+#cronica{height:140px;overflow:auto;color:var(--apoio);font-size:12px}
+#gente{flex:1;display:flex;flex-direction:column;padding:2px 0 4px}
+#lista{height:100%;overflow:auto}
+#lista div{padding:0 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+#lista b{font-weight:normal;overflow:hidden;text-overflow:ellipsis}
+#lista div:hover,#lista div.ativo{background:#25262e}
+#lista div.ativo b::before{content:"> "}
+#lista span{color:var(--apoio);font-size:12px}
+@media (max-width:760px){body{grid-template:auto minmax(0,1fr) 40%/minmax(0,1fr)}aside{overflow:auto}#gente{flex:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Mausmorras</h1>
+<header><fieldset><legend>Mausmorras</legend>
   <div class="grupo" id="andares"></div>
   <div class="grupo" id="velocidades"></div>
   <div id="numeros">conectando…</div>
-</header>
-<div id="palco"><canvas id="tela"></canvas></div>
+</fieldset></header>
+<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas></div></fieldset>
 <aside>
-  <section><h2>Selecionado</h2><div id="ficha">Toque num ponto ou num nome pra acompanhar.</div></section>
-  <section><h2>Crônica</h2><div id="cronica"></div></section>
-  <div id="lista"></div>
+  <fieldset><legend>Selecionado</legend><div id="ficha">Clique num @ ou num nome pra acompanhar.</div></fieldset>
+  <fieldset><legend>Crônica</legend><div id="cronica"></div></fieldset>
+  <fieldset id="gente"><legend>Habitantes</legend><div id="lista"></div></fieldset>
 </aside>
 <script>
-// índices na mesma ordem do enum TipoDeCelula; 255 = ainda não explorado
-const CORES = ['#262b33','#3b3442','#4a4f59','#8a6a3a','#e8d36a','#2f5d36','#2b5c8a','#5d564c','#e3b23c','#c76bd8','#6b4f36',
-  '#767d88','#c0713c','#1d3f27','#d94f4f','#6ad9c4','#7a5a40','#ff9a3c','#4f8f3a','#9c8ad9','#b0813f','#9bbf4a'];
-const OFICIOS = [['Explorador','#7cc4ff'],['Lenhador','#f2b36b'],['Coletor','#f58fc2']];
+// mesmos símbolos e cores do jogo de terminal, na ordem do enum TipoDeCelula; 255 = não explorado
+const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a'],['>','#6fc9c0'],[',','#6a9b5e'],['~','#3f6ea0'],[':','#9c8a5e'],
+  ['$','#d4af37'],['!','#b57edc'],['"','#6b4630'],['o','#8c8478'],['⌂','#a0623c'],['♣','#3f6b34'],['▼','#e8622e'],['▲','#c9974a'],
+  ['.','#a0623c'],['^','#e8833a'],['♣','#8a9f4a'],['z','#6a5a7a'],['b','#7a5a2a'],['✿','#c9a23a']];
+const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc']];
+const FUNDO = '#0d0e12', PROPORCAO = 1.6;
 const $ = id => document.getElementById(id);
-const tela = $('tela'), ctx = tela.getContext('2d'), fundo = document.createElement('canvas');
+const tela = $('tela'), ctx = tela.getContext('2d');
+let celulas = null, sujo = true;
+const atlas = new Map();
 let estado = null, andar = 0, seguido = null, ws = null;
-let zoom = 6, centro = {x:120, y:80};
+let zoom = 10, centro = {x:120, y:80};
 
 function enviar(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function conectar(){
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => enviar({andar});
-  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) pintarMapa(d); atualizar(); };
+  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) celulas = Uint8Array.from(atob(d.mapa), c => c.charCodeAt(0)); atualizar(); sujo = true; };
   ws.onclose = () => { $('numeros').textContent = 'desconectado, tentando de novo…'; setTimeout(conectar, 2000); };
 }
-function pintarMapa(d){
-  fundo.width = d.largura; fundo.height = d.altura;
-  const c = fundo.getContext('2d'), img = c.createImageData(d.largura, d.altura), bytes = atob(d.mapa);
-  const rgb = CORES.map(h => [1,3,5].map(i => parseInt(h.substr(i,2),16)));
-  for (let i = 0; i < bytes.length; i++){
-    const cor = rgb[bytes.charCodeAt(i)] || [6,7,9];
-    img.data.set([cor[0],cor[1],cor[2],255], i*4);
-  }
-  c.putImageData(img, 0, 0);
-}
-function irPara(n){ if (n === andar) return; andar = n; fundo.width = 0; enviar({andar}); }
+function irPara(n){ if (n === andar) return; andar = n; celulas = null; sujo = true; enviar({andar}); }
 function seguir(id){
   seguido = id;
   const h = estado.habitantes.find(h => h.id === id);
-  if (h){ irPara(h.andar); centro = {x:h.x+.5, y:h.y+.5}; zoom = Math.max(zoom, 10); }
+  if (h){ irPara(h.andar); centro = {x:h.x+.5, y:h.y+.5}; zoom = Math.max(zoom, 11); }
   atualizar();
 }
 function botoes(el, itens){
@@ -86,9 +86,10 @@ function atualizar(){
   botoes($('velocidades'), [['Pausa',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
   $('numeros').innerHTML = ['vivos '+d.vivos,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'casas '+d.casas,'abates '+d.abates,'mortes '+d.mortes]
     .map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
+  $('titulo').textContent = andar ? 'Caverna ' + andar : 'Vila';
   const h = d.habitantes.find(h => h.id === seguido);
   $('ficha').textContent = h ? `${h.nome} — ${OFICIOS[h.oficio][0]}, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · ouro ${h.ouro} · ${h.acao} (${h.andar ? 'caverna '+h.andar : 'vila'})`
-    : seguido ? 'Não está mais entre nós.' : 'Toque num ponto ou num nome pra acompanhar.';
+    : seguido ? 'Não está mais entre nós.' : 'Clique num @ ou num nome pra acompanhar.';
   if (h){ if (h.andar !== andar) irPara(h.andar); else centro = {x:h.x+.5, y:h.y+.5}; }
   $('cronica').replaceChildren(...d.cronica.map(t => Object.assign(document.createElement('div'), {textContent:t})));
   const lista = $('lista'), gente = [...d.habitantes].sort((a,b) => b.nivel - a.nivel || a.id - b.id);
@@ -96,30 +97,59 @@ function atualizar(){
   while (lista.children.length > gente.length) lista.lastChild.remove();
   gente.forEach((g, i) => { const l = lista.children[i]; l.className = g.id === seguido ? 'ativo' : ''; l.firstChild.textContent = g.nome; l.firstChild.style.color = OFICIOS[g.oficio][1]; l.lastChild.textContent = 'nv '+g.nivel+' · '+g.acao; l.onpointerdown = () => seguir(g.id); });
 }
-function desenhar(){
-  const r = tela.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-  if (tela.width !== Math.round(r.width*dpr) || tela.height !== Math.round(r.height*dpr)){ tela.width = Math.round(r.width*dpr); tela.height = Math.round(r.height*dpr); }
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,r.width,r.height);
-  if (estado && fundo.width){
-    const ox = r.width/2 - centro.x*zoom, oy = r.height/2 - centro.y*zoom;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(fundo, ox, oy, fundo.width*zoom, fundo.height*zoom);
-    const ponto = (x,y,cor,raio) => { ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(ox+(x+.5)*zoom, oy+(y+.5)*zoom, raio, 0, 7); ctx.fill(); };
-    const raio = Math.max(2, zoom*.45);
-    estado.monstros.forEach(([x,y]) => ponto(x,y,'#ff4d4d',raio));
-    estado.habitantes.filter(h => h.andar === andar).forEach(h => {
-      if (h.id === seguido) ponto(h.x,h.y,'#fff',raio+3);
-      ponto(h.x,h.y,OFICIOS[h.oficio][1],raio);
-      if (zoom >= 14){ ctx.fillStyle = '#fff'; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.fillText(h.nome, ox+(h.x+.5)*zoom, oy+h.y*zoom-3); }
-    });
+// cada símbolo é desenhado uma vez por tamanho/cor e depois só copiado: dá conta da tela inteira
+function simbolo(ch, cor, w, h){
+  const chave = ch + cor + w + 'x' + h;
+  let s = atlas.get(chave);
+  if (!s){
+    if (atlas.size > 600) atlas.clear();
+    s = document.createElement('canvas'); s.width = w; s.height = h;
+    const c = s.getContext('2d');
+    c.fillStyle = cor; c.font = Math.round(Math.min(h*.95, w*1.65)) + 'px ' + getComputedStyle(document.body).fontFamily;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, w/2, h/2);
+    atlas.set(chave, s);
   }
+  return s;
+}
+function desenhar(){
   requestAnimationFrame(desenhar);
+  const r = tela.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const largura = Math.round(r.width*dpr), altura = Math.round(r.height*dpr);
+  if (tela.width !== largura || tela.height !== altura){ tela.width = largura; tela.height = altura; sujo = true; }
+  if (!sujo) return;
+  sujo = false;
+  ctx.fillStyle = FUNDO; ctx.fillRect(0, 0, largura, altura);
+  if (!estado || !celulas) return;
+  // grade em pixels inteiros, como num terminal
+  const w = Math.max(2, Math.round(zoom*dpr)), h = Math.round(w*PROPORCAO);
+  const ox = Math.round(largura/2 - centro.x*w), oy = Math.round(altura/2 - centro.y*h);
+  const x0 = Math.max(0, Math.floor(-ox/w)), x1 = Math.min(estado.largura, Math.ceil((largura-ox)/w));
+  const y0 = Math.max(0, Math.floor(-oy/h)), y1 = Math.min(estado.altura, Math.ceil((altura-oy)/h));
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++){
+      const v = CELULAS[celulas[y*estado.largura + x]];
+      if (v) ctx.drawImage(simbolo(v[0], v[1], w, h), ox+x*w, oy+y*h);
+    }
+  const entidade = (x, y, ch, cor, inverso) => {
+    ctx.fillStyle = inverso ? cor : FUNDO; ctx.fillRect(ox+x*w, oy+y*h, w, h);
+    ctx.drawImage(simbolo(ch, inverso ? FUNDO : cor, w, h), ox+x*w, oy+y*h);
+  };
+  estado.monstros.forEach(([x,y]) => entidade(x, y, 'm', andar >= 4 ? '#e8622e' : andar >= 3 ? '#6b7a8a' : '#a8333a'));
+  const gente = estado.habitantes.filter(g => g.andar === andar);
+  gente.forEach(g => entidade(g.x, g.y, '@', OFICIOS[g.oficio][1]));
+  gente.forEach(g => {
+    if (g.id === seguido) entidade(g.x, g.y, '@', '#f2d675', true);
+    if (zoom >= 16 || g.id === seguido){
+      ctx.font = 12*dpr + 'px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center';
+      ctx.fillStyle = '#e8e2d0'; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
+    }
+  });
 }
 const dedos = new Map(); let arrastou = 0;
 function aproximar(f, x, y){
   const r = tela.getBoundingClientRect(), dx = x - r.left - r.width/2, dy = y - r.top - r.height/2;
-  const novo = Math.max(2, Math.min(40, zoom*f));
-  centro.x += dx/zoom - dx/novo; centro.y += dy/zoom - dy/novo; zoom = novo;
+  const novo = Math.max(3, Math.min(30, zoom*f));
+  centro.x += dx/zoom - dx/novo; centro.y += (dy/zoom - dy/novo)/PROPORCAO; zoom = novo; sujo = true;
 }
 tela.onwheel = e => { e.preventDefault(); aproximar(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); };
 tela.onpointerdown = e => { tela.setPointerCapture(e.pointerId); dedos.set(e.pointerId, e); if (dedos.size === 1) arrastou = 0; };
@@ -129,14 +159,14 @@ tela.onpointermove = e => {
   const dx = e.clientX - antes.clientX, dy = e.clientY - antes.clientY;
   arrastou += Math.abs(dx) + Math.abs(dy);
   if (outro){ const a = Math.hypot(antes.clientX-outro.clientX, antes.clientY-outro.clientY), b = Math.hypot(e.clientX-outro.clientX, e.clientY-outro.clientY); if (a) aproximar(b/a, (e.clientX+outro.clientX)/2, (e.clientY+outro.clientY)/2); }
-  else if (arrastou > 4){ seguido = null; centro.x -= dx/zoom; centro.y -= dy/zoom; }
+  else if (arrastou > 4){ seguido = null; centro.x -= dx/zoom; centro.y -= dy/(zoom*PROPORCAO); sujo = true; }
   dedos.set(e.pointerId, e);
 };
 tela.onpointerup = tela.onpointercancel = e => {
   dedos.delete(e.pointerId);
   if (arrastou > 4 || !estado || e.type !== 'pointerup') return;
-  const r = tela.getBoundingClientRect(), x = centro.x + (e.clientX-r.left-r.width/2)/zoom, y = centro.y + (e.clientY-r.top-r.height/2)/zoom;
-  const perto = estado.habitantes.filter(h => h.andar === andar).map(h => [Math.hypot(h.x+.5-x, h.y+.5-y), h.id]).sort((a,b) => a[0]-b[0])[0];
+  const r = tela.getBoundingClientRect(), x = centro.x + (e.clientX-r.left-r.width/2)/zoom, y = centro.y + (e.clientY-r.top-r.height/2)/(zoom*PROPORCAO);
+  const perto = estado.habitantes.filter(h => h.andar === andar).map(h => [Math.hypot(h.x+.5-x, (h.y+.5-y)*PROPORCAO), h.id]).sort((a,b) => a[0]-b[0])[0];
   if (perto && perto[0]*zoom < 18) seguir(perto[1]);
 };
 conectar(); desenhar();
