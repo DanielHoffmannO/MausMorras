@@ -2,7 +2,7 @@ using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Web.Simulacao;
 
-public enum Alvo { Subir, Descer, Fronteira, Ouro, Comida, Madeira }
+public enum Alvo { Subir, Descer, Fronteira, Ouro, Comida, Madeira, Monstro, Acampamento }
 
 /// <summary>
 /// Um andar do mundo. Em vez de cada personagem calcular o próprio caminho (150 buscas por ciclo),
@@ -16,6 +16,9 @@ public sealed class Andar
 
     private readonly Dictionary<Alvo, int[]> _campos = new();
     private readonly HashSet<Alvo> _vencidos = new(Enum.GetValues<Alvo>());
+
+    /// <summary>Onde estão os monstros; é o alvo de quem sai pra caçar.</summary>
+    public HashSet<Posicao> Presas { get; } = new();
 
     public MapaDaMasmorra Mapa { get; }
     public Posicao Chegada { get; }
@@ -44,7 +47,17 @@ public sealed class Andar
             }
     }
 
+    /// <summary>Chamado quando uma obra muda por onde dá pra passar.</summary>
+    public void Reconstruir() => _vencidos.UnionWith(Enum.GetValues<Alvo>());
+
     public void Invalidar() => _vencidos.UnionWith(new[] { Alvo.Fronteira, Alvo.Ouro, Alvo.Comida, Alvo.Madeira });
+
+    public void AtualizarPresas(IEnumerable<Posicao> posicoes)
+    {
+        Presas.Clear();
+        Presas.UnionWith(posicoes);
+        _vencidos.Add(Alvo.Monstro);
+    }
 
     public int Distancia(Alvo alvo, Posicao p) => Campo(alvo)[p.Y * Mapa.Largura + p.X];
 
@@ -107,9 +120,11 @@ public sealed class Andar
         Alvo.Descer => Escada is { } e && x == e.X && y == e.Y,
         Alvo.Fronteira => Mapa.FoiExplorada(x, y) && Vizinhos.Any(v =>
             Mapa.EhCaminhavel(x + v.X, y + v.Y) && !Mapa.FoiExplorada(x + v.X, y + v.Y)),
-        Alvo.Ouro => Mapa.FoiExplorada(x, y) && Mapa[x, y] is TipoDeCelula.Ouro or TipoDeCelula.Item,
-        Alvo.Comida => AoLadoDe(x, y, TipoDeCelula.ArvoreFrutifera),
+        Alvo.Ouro => Mapa.FoiExplorada(x, y) && Mapa[x, y] is TipoDeCelula.Ouro or TipoDeCelula.Item or TipoDeCelula.Cristal or TipoDeCelula.Bau,
+        Alvo.Comida => AoLadoDe(x, y, TipoDeCelula.ArvoreFrutifera) || AoLadoDe(x, y, TipoDeCelula.Plantacao),
         Alvo.Madeira => AoLadoDe(x, y, TipoDeCelula.Arvore),
+        Alvo.Acampamento => Mapa[x, y] == TipoDeCelula.Acampamento,
+        Alvo.Monstro => Presas.Contains(new Posicao(x, y)),
         _ => false
     };
 

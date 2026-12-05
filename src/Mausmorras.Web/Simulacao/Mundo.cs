@@ -3,7 +3,9 @@ using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Web.Simulacao;
 
-public enum Oficio { Explorador, Lenhador, Coletor }
+public enum Oficio { Explorador, Lenhador, Coletor, Guerreira }
+
+public enum Especie { Rato, Goblin, Orc, Troll, Dragao }
 
 public sealed class Habitante
 {
@@ -15,7 +17,12 @@ public sealed class Habitante
     public int Nivel { get; set; } = 1;
     public int Experiencia { get; set; }
     public int Vida { get; set; } = 30;
-    public int VidaMaxima => 25 + Nivel * 5;
+    public int VidaMaxima => 25 + Nivel * 6 + (Oficio == Oficio.Guerreira ? 20 : 0);
+    public Posicao Rumo { get; set; }
+    /// <summary>Passos que faltam numa caminhada solta, antes de voltar ao trabalho.</summary>
+    public int Folga { get; set; }
+    public int Arma { get; set; }
+    public int Armadura { get; set; }
     public double Fome { get; set; }
     public int Carga { get; set; }
     public int Ouro { get; set; }
@@ -27,17 +34,24 @@ public sealed class Monstro
 {
     public Posicao Posicao { get; set; }
     public int Vida { get; set; }
+    public required Especie Especie { get; init; }
     public int Forca { get; init; }
+    public int Faro { get; init; }
+    public bool Invasor { get; init; }
 }
 
-public sealed class Mundo
+public sealed partial class Mundo
 {
     public const int Largura = 240, Altura = 160, Profundidade = 6, Populacao = 150;
 
-    private static readonly string[] Nomes =
+    private static readonly string[] NomesFemininos =
     {
-        "Ana", "Bento", "Camila", "Davi", "Elisa", "Fábio", "Gabi", "Heitor", "Iara", "João", "Karina", "Lucas",
-        "Marina", "Nuno", "Olívia", "Pedro", "Quitéria", "Rafa", "Sofia", "Tiago", "Úrsula", "Vitor", "Wanda", "Zeca"
+        "Ana", "Camila", "Elisa", "Gabi", "Iara", "Karina", "Marina", "Olívia", "Quitéria", "Sofia", "Úrsula", "Wanda",
+        "Brígida", "Dandara", "Freya", "Joana", "Luna", "Valquíria"
+    };
+    private static readonly string[] NomesMasculinos =
+    {
+        "Bento", "Davi", "Fábio", "Heitor", "João", "Lucas", "Nuno", "Pedro", "Rafa", "Tiago", "Vitor", "Zeca"
     };
     private static readonly string[] Sobrenomes = { "Pedra", "do Vale", "Ferreiro", "da Mata", "Corvo", "Lume", "Rocha", "Brisa" };
 
@@ -55,6 +69,7 @@ public sealed class Mundo
     public int Casas { get; private set; }
     public int Mortes { get; private set; }
     public int Abates { get; private set; }
+    public int Invasoes { get; private set; }
 
     public Mundo(int semente)
     {
@@ -75,9 +90,11 @@ public sealed class Mundo
                         if (n == Profundidade - 1) mapa[x, y] = TipoDeCelula.Chao;
                         else escada = new Posicao(x, y);
                     }
+            Povoar(mapa, n, chegada);
             Andares.Add(new Andar(mapa, chegada, escada));
             Monstros[n] = new List<Monstro>();
-            for (var i = 0; i < 30 + n * 10; i++) NascerMonstro(n);
+            for (var i = 0; i < LotacaoDe(n); i++) NascerMonstro(n);
+            if (n == Profundidade - 1) NascerMonstro(n, Especie.Dragao);
         }
 
         for (var i = 0; i < Populacao; i++) NascerHabitante();
@@ -106,27 +123,88 @@ public sealed class Mundo
     {
         var id = ++_proximoId;
         var casa = Andares[0].Chegada;
+        var oficio = (id % 10) switch { 0 => Oficio.Lenhador, 1 or 2 => Oficio.Coletor, 3 or 4 or 5 => Oficio.Guerreira, _ => Oficio.Explorador };
+        var nomes = oficio == Oficio.Guerreira || _random.Next(2) == 0 ? NomesFemininos : NomesMasculinos;
         Habitantes.Add(new Habitante
         {
             Id = id,
-            Nome = $"{Nomes[_random.Next(Nomes.Length)]} {Sobrenomes[_random.Next(Sobrenomes.Length)]}",
-            Oficio = (id % 5) switch { 0 => Oficio.Lenhador, 1 or 2 => Oficio.Coletor, _ => Oficio.Explorador },
+            Nome = $"{nomes[_random.Next(nomes.Length)]} {Sobrenomes[_random.Next(Sobrenomes.Length)]}",
+            Oficio = oficio,
             Posicao = new Posicao(casa.X + _random.Next(-8, 9), casa.Y + _random.Next(-4, 5)),
             Fome = _random.Next(40)
         });
     }
 
-    private void NascerMonstro(int andar)
+    private static int LotacaoDe(int andar) => 50 + andar * 12;
+
+    private Monstro CriarMonstro(Especie especie, Posicao p, bool invasor = false)
+    {
+        var (vida, forca, faro) = especie switch
+        {
+            Especie.Rato => (9, 3, 7),
+            Especie.Goblin => (18, 5, 9),
+            Especie.Orc => (36, 8, 10),
+            Especie.Troll => (75, 12, 8),
+            _ => (700, 22, 16)
+        };
+        return new Monstro { Especie = especie, Posicao = p, Vida = vida, Forca = forca, Faro = faro, Invasor = invasor };
+    }
+
+    private void NascerMonstro(int andar, Especie? especie = null)
     {
         var mapa = Andares[andar].Mapa;
         var chegada = Andares[andar].Chegada;
+        especie ??= andar switch
+        {
+            1 => _random.Next(3) == 0 ? Especie.Goblin : Especie.Rato,
+            2 => _random.Next(4) == 0 ? Especie.Orc : Especie.Goblin,
+            3 => _random.Next(4) == 0 ? Especie.Troll : Especie.Orc,
+            _ => _random.Next(2) == 0 ? Especie.Troll : Especie.Orc
+        };
         for (var tentativa = 0; tentativa < 200; tentativa++)
         {
             var p = new Posicao(_random.Next(Largura), _random.Next(Altura));
-            if (!mapa.EhCaminhavel(p) || Distancia(p, chegada) < 20) continue;
-            Monstros[andar].Add(new Monstro { Posicao = p, Vida = 10 + andar * 6, Forca = 1 + andar });
+            if (!mapa.EhCaminhavel(p) || Distancia(p, chegada) < 22) continue;
+            Monstros[andar].Add(CriarMonstro(especie.Value, p));
             return;
         }
+    }
+
+    private void Invadir()
+    {
+        Invasoes++;
+        var vila = Andares[0];
+        var boca = vila.Escada!.Value;
+        var quantos = Math.Min(70, 14 + Invasoes * 5);
+        for (var i = 0; i < quantos; i++)
+        {
+            // metade sai da caverna, metade vem das bordas do mapa
+            var p = i % 2 == 0
+                ? new Posicao(boca.X + _random.Next(-4, 5), boca.Y + _random.Next(-2, 5))
+                : _random.Next(2) == 0
+                    ? new Posicao(_random.Next(2) == 0 ? 2 : Largura - 3, _random.Next(2, Altura - 2))
+                    : new Posicao(_random.Next(2, Largura - 2), _random.Next(2) == 0 ? 2 : Altura - 3);
+            if (!vila.Mapa.EhCaminhavel(p) || vila.Distancia(Alvo.Subir, p) == Simulacao.Andar.SemCaminho) continue;
+            var especie = Invasoes >= 4 && i % 9 == 0 ? Especie.Troll : Invasoes >= 2 && i % 3 == 0 ? Especie.Orc : Especie.Goblin;
+            Monstros[0].Add(CriarMonstro(especie, p, invasor: true));
+        }
+        Anotar($"!! INVASÃO {Invasoes}: monstros atacam a vila !!");
+    }
+
+    private void Desabar()
+    {
+        var n = _random.Next(1, Profundidade);
+        var gente = Habitantes.Where(h => h.Andar == n).ToList();
+        if (gente.Count == 0) return;
+        var centro = gente[_random.Next(gente.Count)].Posicao;
+        var andar = Andares[n];
+        for (var x = centro.X - 5; x <= centro.X + 5; x++)
+            for (var y = centro.Y - 5; y <= centro.Y + 5; y++)
+                if (andar.Mapa[x, y] == TipoDeCelula.Chao && _random.Next(3) == 0)
+                    andar.Mapa[x, y] = TipoDeCelula.Entulho;
+        var feridos = gente.Where(h => Distancia(h.Posicao, centro) <= 7).ToList();
+        foreach (var h in feridos) h.Vida -= _random.Next(8, 22);
+        Anotar($"!! Desabamento na caverna {n}: {feridos.Count} atingidos.");
     }
 
     public void Avancar()
@@ -134,51 +212,116 @@ public sealed class Mundo
         Ciclo++;
         // os campos de distância são recalculados de tempos em tempos, um andar por vez, pra diluir o custo
         if (Ciclo % 4 == 0) Andares[(int)(Ciclo / 4 % Profundidade)].Invalidar();
+        var vez = (int)(Ciclo % Profundidade);
+        Andares[vez].AtualizarPresas(Monstros[vez].Select(m => m.Posicao));
+
+        if (Ciclo % 900 == 400) Invadir();
+        if (Ciclo % 350 == 0) Desabar();
 
         foreach (var h in Habitantes) Agir(h);
-        for (var n = 1; n < Profundidade; n++) MoverMonstros(n);
+        for (var n = 0; n < Profundidade; n++) MoverMonstros(n);
 
         foreach (var h in Habitantes.Where(h => h.Vida <= 0).ToList())
         {
+            DeixarMarca(h);
             Habitantes.Remove(h);
             Mortes++;
-            Anotar($"{h.Nome} (nível {h.Nivel}) morreu no andar {h.Andar}.");
+            if (h.Nivel >= 3) Anotar($"{h.Nome} (nível {h.Nivel}) morreu {(h.Andar == 0 ? "defendendo a vila" : $"na caverna {h.Andar}")}.");
         }
 
-        if (Ciclo % 10 == 0 && Habitantes.Count < Populacao && Comida >= 10)
+        if (Ciclo % (TemTaverna ? 6 : 8) == 0 && Habitantes.Count < LimiteDePopulacao && Comida >= 10)
         {
             Comida -= 10;
             NascerHabitante();
-            Anotar($"{Habitantes[^1].Nome} chega à vila.");
         }
 
-        if (Ciclo % 50 == 0)
+        if (Ciclo % 12 == 0)
             for (var n = 1; n < Profundidade; n++)
-                if (Monstros[n].Count < 30 + n * 10) NascerMonstro(n);
+                if (Monstros[n].Count(m => m.Especie != Especie.Dragao) < LotacaoDe(n)) NascerMonstro(n);
 
-        if (Madeira >= 30 && Casas < 80) Construir();
+        if (Ciclo % 3000 == 0 && Monstros[Profundidade - 1].All(m => m.Especie != Especie.Dragao))
+        {
+            NascerMonstro(Profundidade - 1, Especie.Dragao);
+            Anotar("!! Um novo dragão desperta nas profundezas.");
+        }
+
+        Evoluir();
     }
 
     private void Agir(Habitante h)
     {
+        if (h.Vida <= 0) return;
         var andar = Andares[h.Andar];
-        h.Fome = Math.Min(100, h.Fome + 0.08);
+        h.Fome = Math.Min(100, h.Fome + (TemTemplo ? 0.09 : 0.12));
         if (h.Fome >= 100 && Ciclo % 10 == 0) h.Vida--;
 
         var inimigo = Monstros[h.Andar].FirstOrDefault(m => Distancia(m.Posicao, h.Posicao) <= 1);
         if (inimigo is not null) { Lutar(h, inimigo); return; }
 
-        if (h.Vida < h.VidaMaxima * 0.45 || h.Fome > 65 || h.Carga >= 12) h.Voltando = true;
+        var limiar = h.Oficio == Oficio.Guerreira ? 0.35 : 0.5;
+        if (h.Vida < h.VidaMaxima * limiar || h.Fome > 65 || h.Carga >= 12) h.Voltando = true;
 
         if (h.Voltando) { Voltar(h, andar); return; }
+
+        if (h.Oficio == Oficio.Guerreira) { Guerrear(h, andar); return; }
+
+        if (h.Folga > 0)
+        {
+            h.Folga--;
+            Passear(h, andar);
+            return;
+        }
 
         if (h.Oficio == Oficio.Explorador) Explorar(h, andar);
         else if (h.Andar > 0) h.Voltando = true;
         else Colher(h, andar, h.Oficio == Oficio.Coletor ? Alvo.Comida : Alvo.Madeira);
     }
 
+    private void Guerrear(Habitante h, Andar andar)
+    {
+        // invasão chama de volta quem está nos andares rasos
+        if (h.Andar is 1 or 2 && Monstros[0].Count > 0)
+        {
+            h.Acao = "correndo pra defender a vila";
+            if (h.Posicao == andar.Chegada) Mudar(h, h.Andar - 1, Andares[h.Andar - 1].Escada!.Value);
+            else Caminhar(h, andar, Alvo.Subir);
+            return;
+        }
+
+        var faro = h.Andar == 0 ? Simulacao.Andar.SemCaminho - 1 : 35;
+        if (andar.Distancia(Alvo.Monstro, h.Posicao) is > 0 and var d && d <= faro)
+        {
+            h.Acao = h.Andar == 0 ? "combatendo invasores" : "caçando monstros";
+            if (Caminhar(h, andar, Alvo.Monstro)) return;
+        }
+
+        // uma em cada três fica de guarda, rondando a vila
+        if (h.Andar == 0 && h.Id % 3 == 0)
+        {
+            h.Acao = "patrulhando a vila";
+            if (Distancia(h.Posicao, andar.Chegada) > 40) Caminhar(h, andar, Alvo.Subir);
+            else Passear(h, andar);
+            return;
+        }
+
+        Explorar(h, andar);
+    }
+
     private void Voltar(Habitante h, Andar andar)
     {
+        // ferido mas sem fome nem mochila cheia: um acampamento perto evita a viagem até a vila
+        if (h.Andar > 0 && _temAcampamento[h.Andar] && h.Fome <= 65 && h.Carga < 12 && andar.Distancia(Alvo.Acampamento, h.Posicao) < 60)
+        {
+            if (andar.Distancia(Alvo.Acampamento, h.Posicao) <= 3)
+            {
+                h.Acao = "descansando no acampamento";
+                h.Vida = Math.Min(h.VidaMaxima, h.Vida + 3);
+                if (h.Vida >= h.VidaMaxima * 0.9) h.Voltando = false;
+            }
+            else { h.Acao = "indo pro acampamento"; Caminhar(h, andar, Alvo.Acampamento); }
+            return;
+        }
+
         if (h.Andar > 0)
         {
             h.Acao = "voltando pra vila";
@@ -198,12 +341,18 @@ public sealed class Mundo
         if (h.Carga > 0)
         {
             if (h.Oficio == Oficio.Coletor) Comida += h.Carga;
-            else if (h.Oficio == Oficio.Lenhador) Madeira += h.Carga;
+            else if (h.Oficio == Oficio.Lenhador) Madeira += h.Carga * 3;
             else { Tesouro += h.Carga * 5; h.Ouro += h.Carga; }
             h.Carga = 0;
         }
-        if (h.Fome > 20 && Comida > 0) { Comida--; h.Fome = Math.Max(0, h.Fome - 25); }
-        if (Ciclo % 2 == 0) h.Vida = Math.Min(h.VidaMaxima, h.Vida + 2);
+        if (h.Fome > 20 && Comida > 0) { Comida--; h.Fome = Math.Max(0, h.Fome - 40); }
+        h.Vida = Math.Min(h.VidaMaxima, h.Vida + (TemEnfermaria ? 6 : 3));
+        if (TemFerraria && Tesouro >= 60)
+        {
+            var guerreira = h.Oficio == Oficio.Guerreira;
+            if (h.Arma < (guerreira ? 6 : 3)) { h.Arma++; Tesouro -= 60; }
+            else if (h.Armadura < (guerreira ? 5 : 3)) { h.Armadura++; Tesouro -= 60; }
+        }
         if (h.Vida >= h.VidaMaxima * 0.9 && (h.Fome <= 25 || Comida == 0)) h.Voltando = false;
         else Passear(h, andar);
     }
@@ -224,15 +373,10 @@ public sealed class Mundo
             return;
         }
 
-        if (andar.Distancia(Alvo.Ouro, h.Posicao) < 25)
+        if (andar.Distancia(Alvo.Ouro, h.Posicao) < 14)
         {
             h.Acao = "buscando ouro";
             Caminhar(h, andar, Alvo.Ouro);
-            if (andar.Mapa[h.Posicao.X, h.Posicao.Y] is TipoDeCelula.Ouro or TipoDeCelula.Item)
-            {
-                andar.Mapa[h.Posicao.X, h.Posicao.Y] = TipoDeCelula.Chao;
-                h.Carga += 3;
-            }
             return;
         }
 
@@ -255,10 +399,23 @@ public sealed class Mundo
 
     private void Colher(Habitante h, Andar andar, Alvo alvo)
     {
+        // com o estoque cheio não há por que ficar colhendo: a pessoa passeia pela vila
+        if ((alvo == Alvo.Comida ? Comida : Madeira) > 1500)
+        {
+            h.Acao = "passeando";
+            if (Distancia(h.Posicao, andar.Chegada) > 45) Caminhar(h, andar, Alvo.Subir);
+            else Passear(h, andar);
+            return;
+        }
         if (andar.Distancia(alvo, h.Posicao) == 0)
         {
             h.Acao = alvo == Alvo.Comida ? "colhendo frutas" : "cortando madeira";
-            if (_random.Next(6) == 0) h.Carga++;
+            if (_random.Next(3) == 0)
+            {
+                h.Carga += 2;
+                h.Folga = _random.Next(8, 30); // e vai procurar outra árvore
+                if (alvo == Alvo.Madeira && _random.Next(4) == 0) Derrubar(h.Posicao);
+            }
             return;
         }
         h.Acao = alvo == Alvo.Comida ? "procurando frutas" : "procurando madeira";
@@ -272,15 +429,31 @@ public sealed class Mundo
         if (andar.Passo(alvo, h.Posicao, _random) is not { } p) return false;
         h.Posicao = p;
         if (h.Andar > 0) andar.Revelar(p, 4);
+        Pisar(h);
         return true;
     }
 
     private void Passear(Habitante h, Andar andar)
     {
-        var p = h.Posicao + Sortear();
+        // mantém o rumo por um tempo; sorteio a cada passo faz a pessoa só tremer no lugar
+        if (h.Rumo == default || _random.Next(7) == 0 || !andar.Mapa.EhCaminhavel(h.Posicao + h.Rumo)) h.Rumo = Sortear();
+        var p = h.Posicao + h.Rumo;
         if (!andar.Mapa.EhCaminhavel(p)) return;
         h.Posicao = p;
         if (h.Andar > 0) andar.Revelar(p, 4);
+        Pisar(h);
+    }
+
+    private void Derrubar(Posicao junto)
+    {
+        var mapa = Andares[0].Mapa;
+        foreach (var d in new[] { new Posicao(1, 0), new Posicao(-1, 0), new Posicao(0, 1), new Posicao(0, -1) })
+        {
+            var p = junto + d;
+            if (mapa[p.X, p.Y] != TipoDeCelula.Arvore) continue;
+            mapa[p.X, p.Y] = TipoDeCelula.Grama;
+            return;
+        }
     }
 
     private void Mudar(Habitante h, int andar, Posicao destino)
@@ -292,64 +465,56 @@ public sealed class Mundo
 
     private void Lutar(Habitante h, Monstro m)
     {
-        h.Acao = "lutando";
-        m.Vida -= _random.Next(2, 5) + h.Nivel;
-        if (m.Vida > 0)
-        {
-            if (_random.Next(2) == 0) h.Vida -= _random.Next(1, m.Forca + 2);
-            return;
-        }
+        var guerreira = h.Oficio == Oficio.Guerreira;
+        h.Acao = $"lutando contra {NomeDe(m.Especie)}";
+        m.Vida -= _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (guerreira ? 5 : 0);
+        if (m.Vida > 0) return;
 
         Monstros[h.Andar].Remove(m);
         Abates++;
-        h.Carga++;
-        h.Experiencia += h.Andar * 2;
+        h.Carga += m.Especie == Especie.Dragao ? 100 : 1;
+        h.Experiencia += (int)m.Especie + 1;
+        if (m.Especie == Especie.Dragao) Anotar($"** {h.Nome} derruba o DRAGÃO! **");
         if (h.Experiencia < h.Nivel * 4) return;
         h.Experiencia = 0;
         h.Nivel++;
         h.Vida = h.VidaMaxima;
-        if (h.Nivel % 3 == 0) Anotar($"{h.Nome} chega ao nível {h.Nivel}.");
+        if (h.Nivel % 4 == 0) Anotar($"{h.Nome} chega ao nível {h.Nivel}.");
     }
+
+    private static string NomeDe(Especie e) => e switch
+    {
+        Especie.Rato => "um rato gigante", Especie.Goblin => "um goblin", Especie.Orc => "um orc",
+        Especie.Troll => "um troll", _ => "o DRAGÃO"
+    };
 
     private void MoverMonstros(int n)
     {
-        if (Ciclo % 2 != 0) return;
-        var presas = Habitantes.Where(h => h.Andar == n).ToList();
+        if (Monstros[n].Count == 0) return;
+        var andar = Andares[n];
+        var presas = Habitantes.Where(h => h.Andar == n && h.Vida > 0).ToList();
         foreach (var m in Monstros[n])
         {
             var presa = presas.MinBy(h => Distancia(h.Posicao, m.Posicao));
-            var passo = Sortear();
-            if (presa is not null && Distancia(presa.Posicao, m.Posicao) is var d && d <= 7)
+            var d = presa is null ? int.MaxValue : Distancia(presa.Posicao, m.Posicao);
+            if (d <= 1)
             {
-                if (d <= 1) continue;
-                int dx = Math.Sign(presa.Posicao.X - m.Posicao.X), dy = Math.Sign(presa.Posicao.Y - m.Posicao.Y);
-                passo = dx != 0 && (dy == 0 || _random.Next(2) == 0) ? new Posicao(dx, 0) : new Posicao(0, dy);
+                if (_random.Next(2) == 0)
+                    presa!.Vida -= Math.Max(1, _random.Next(m.Forca / 2, m.Forca + 1) - (presa.Oficio == Oficio.Guerreira ? 3 : 0) - presa.Armadura);
+                continue;
             }
-            var p = m.Posicao + passo;
-            if (Andares[n].Mapa.EhCaminhavel(p) && p != Andares[n].Chegada) m.Posicao = p;
-        }
-    }
+            if (_random.Next(3) == 0) continue;
 
-    private void Construir()
-    {
-        var mapa = Andares[0].Mapa;
-        var centro = Andares[0].Chegada;
-        for (var tentativa = 0; tentativa < 100; tentativa++)
-        {
-            int x = centro.X + _random.Next(-30, 31), y = centro.Y + _random.Next(-22, 23);
-            var p = new Posicao(x, y);
-            if (Distancia(p, centro) < 14 || Distancia(p, Andares[0].Escada!.Value) < 4) continue;
-            // só constrói com folga em volta, pra nunca fechar uma passagem
-            var livre = true;
-            for (var i = -1; i <= 1; i++)
-                for (var j = -1; j <= 1; j++)
-                    livre &= mapa[x + i, y + j] is TipoDeCelula.Grama or TipoDeCelula.Chao;
-            if (!livre || Habitantes.Any(h => h.Andar == 0 && h.Posicao == p)) continue;
-            mapa[x, y] = TipoDeCelula.Casa;
-            Madeira -= 30;
-            Casas++;
-            Anotar($"Uma casa nova fica pronta ({Casas}).");
-            return;
+            Posicao p;
+            if (d <= m.Faro)
+            {
+                int dx = Math.Sign(presa!.Posicao.X - m.Posicao.X), dy = Math.Sign(presa.Posicao.Y - m.Posicao.Y);
+                p = m.Posicao + (dx != 0 && (dy == 0 || _random.Next(2) == 0) ? new Posicao(dx, 0) : new Posicao(0, dy));
+            }
+            else if (m.Invasor) p = andar.Passo(Alvo.Subir, m.Posicao, _random) ?? m.Posicao + Sortear();
+            else p = m.Posicao + Sortear();
+
+            if (andar.Mapa.EhCaminhavel(p) && (n == 0 || p != andar.Chegada)) m.Posicao = p;
         }
     }
 

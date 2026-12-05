@@ -23,5 +23,21 @@ public enum TipoDeCelula
     ArvoreFrutifera,
     Cama,
     Bau,
-    Plantacao
+    Plantacao,
+
+    // usadas pela versão web
+    Muralha,
+    Torre,
+    Enfermaria,
+    Ferraria,
+    Taverna,
+    Templo,
+    Tumulo,
+    Cogumelo,
+    Cristal,
+    Armadilha,
+    Altar,
+    Acampamento,
+    Tocha,
+    Ossos
 }

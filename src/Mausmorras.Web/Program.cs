@@ -7,14 +7,19 @@ using Mausmorras.Web.Simulacao;
 if (args.Contains("--teste"))
 {
     var teste = new Mundo(1);
+    var parados = 0; var antes = new Dictionary<int, object>();
     var relogio = Stopwatch.StartNew();
-    for (var i = 1; i <= 6000; i++)
+    for (var i = 1; i <= 12000; i++)
     {
+        if (i % 1000 == 0) antes = teste.Habitantes.ToDictionary(h => h.Id, h => (object)(h.Andar, h.Posicao));
         teste.Avancar();
+        if (i % 1000 == 0) parados = teste.Habitantes.Count(h => antes.TryGetValue(h.Id, out var a) && a.Equals((h.Andar, h.Posicao)));
         if (i % 1000 == 0)
             Console.WriteLine($"ciclo {i}: vivos {teste.Habitantes.Count} mortes {teste.Mortes} abates {teste.Abates} " +
                 $"comida {teste.Comida} casas {teste.Casas} tesouro {teste.Tesouro} nivelMax {teste.Habitantes.Max(h => h.Nivel)} " +
                 "explorado " + string.Join("/", teste.Andares.Skip(1).Select(a => $"{100 * a.TotalExplorado / a.TotalCaminhavel}%")) +
+                $" invasões {teste.Invasoes} invasores {teste.Monstros[0].Count} guerreiras {teste.Habitantes.Count(h => h.Oficio == Oficio.Guerreira)} parados {parados}" +
+                $" era {teste.Era} lavouras {teste.Lavouras} torres {teste.Torres} madeira {teste.Madeira} pop-limite {teste.LimiteDePopulacao}" +
                 $" ms/ciclo {relogio.Elapsed.TotalMilliseconds / i:0.00}");
     }
     return;
@@ -95,12 +100,12 @@ sealed class Relogio : BackgroundService
     private readonly object _trava = new();
     private readonly Mundo _mundo = new(Environment.TickCount);
 
-    /// <summary>Multiplicador de 5 ciclos por segundo; 0 pausa.</summary>
+    /// <summary>Multiplicador de cerca de 7 ciclos por segundo; 0 pausa.</summary>
     public volatile int Velocidade = 1;
 
     protected override async Task ExecuteAsync(CancellationToken parar)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(200));
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(150));
         while (await timer.WaitForNextTickAsync(parar))
             for (var i = 0; i < Velocidade; i++)
                 lock (_trava) _mundo.Avancar();
@@ -134,6 +139,9 @@ sealed class Relogio : BackgroundService
                 madeira = _mundo.Madeira,
                 tesouro = _mundo.Tesouro,
                 casas = _mundo.Casas,
+                lavouras = _mundo.Lavouras,
+                torres = _mundo.Torres,
+                era = _mundo.Era,
                 mortes = _mundo.Mortes,
                 abates = _mundo.Abates,
                 andares = Enumerable.Range(0, Mundo.Profundidade).Select(n => new
@@ -144,11 +152,14 @@ sealed class Relogio : BackgroundService
                 habitantes = _mundo.Habitantes.Select(h => new
                 {
                     h.Id, h.Nome, oficio = (int)h.Oficio, h.Andar, x = h.Posicao.X, y = h.Posicao.Y,
-                    h.Nivel, h.Vida, h.VidaMaxima, fome = (int)h.Fome, h.Ouro, h.Acao
+                    h.Nivel, h.Vida, h.VidaMaxima, h.Arma, h.Armadura, fome = (int)h.Fome, h.Ouro, h.Acao
                 }).ToArray(),
                 monstros = _mundo.Monstros[andar]
                     .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
-                    .Select(m => new[] { m.Posicao.X, m.Posicao.Y }).ToArray(),
+                    .Select(m => new[] { m.Posicao.X, m.Posicao.Y, (int)m.Especie }).ToArray(),
+                invasores = _mundo.Monstros[0].Count,
+                invasoes = _mundo.Invasoes,
+                guerreiras = _mundo.Habitantes.Count(h => h.Oficio == Oficio.Guerreira),
                 cronica = _mundo.Cronica.Reverse().ToArray()
             };
         }
