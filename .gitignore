@@ -1,2 +1,10 @@
 # Segredos locais — nunca commitar
 .env
+
+# Build
+bin/
+obj/
+.vs/
+
+# Save local do jogo
+.mausmorras_save.json
