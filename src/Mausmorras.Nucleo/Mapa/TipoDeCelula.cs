@@ -39,5 +39,7 @@ public enum TipoDeCelula
     Altar,
     Acampamento,
     Tocha,
-    Ossos
+    Ossos,
+    Arena,
+    Mercado
 }

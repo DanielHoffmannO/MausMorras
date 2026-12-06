@@ -34,7 +34,8 @@ public sealed class MapaDaMasmorra
     public bool EhCaminhavel(int x, int y) => DentroDosLimites(x, y) && this[x, y] switch
     {
         TipoDeCelula.Parede or TipoDeCelula.ParedeDecorada or TipoDeCelula.Pedra or TipoDeCelula.Casa or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Plantacao
-            or TipoDeCelula.Muralha or TipoDeCelula.Torre or TipoDeCelula.Enfermaria or TipoDeCelula.Ferraria or TipoDeCelula.Taverna or TipoDeCelula.Templo => false,
+            or TipoDeCelula.Muralha or TipoDeCelula.Torre or TipoDeCelula.Enfermaria or TipoDeCelula.Ferraria or TipoDeCelula.Taverna or TipoDeCelula.Templo
+            or TipoDeCelula.Arena or TipoDeCelula.Mercado => false,
         _ => true
     };
 

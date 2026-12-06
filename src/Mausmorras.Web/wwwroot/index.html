@@ -41,7 +41,7 @@ aside{display:flex;flex-direction:column;gap:6px;min-height:0}
   <div class="grupo" id="andares"></div>
   <div class="grupo" id="velocidades"></div>
   <div id="numeros">conectando…</div>
-  <div style="color:var(--apoio);font-size:12px"><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos</div>
+  <div style="color:var(--apoio);font-size:12px"><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos</div>
 </fieldset></header>
 <fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas></div></fieldset>
 <aside>
@@ -55,10 +55,11 @@ const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a']
   ['$','#d4af37'],['!','#b57edc'],['"','#6b4630'],['o','#8c8478'],['⌂','#a0623c'],['♣','#3f6b34'],['▼','#e8622e'],['▲','#c9974a'],
   ['.','#a0623c'],['^','#e8833a'],['♣','#8a9f4a'],['z','#6a5a7a'],['b','#7a5a2a'],['✿','#c9a23a'],
   ['█','#7d7a72'],['♜','#f2d675'],['✚','#ff6b6b'],['¥','#e8833a'],['♨','#d4af37'],['Ω','#c9e3ff'],['†','#a9a9b5'],
-  ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c']];
-const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6']];
+  ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c'],['Θ','#c9974a'],['¤','#d4af37']];
+const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9']];
 // rato, goblin, orc, troll, dragão
 const MONSTROS = [['r','#a8887a'],['g','#8fd14f'],['O','#e8622e'],['T','#ff4d4d'],['D','#ffd23f']];
+const ESTACOES = {Primavera:'primavera',Verao:'verão',Outono:'outono',Inverno:'inverno'};
 const FUNDO = '#0d0e12', PROPORCAO = 1.6;
 const $ = id => document.getElementById(id);
 const tela = $('tela'), ctx = tela.getContext('2d');
@@ -89,11 +90,11 @@ function atualizar(){
   const d = estado;
   botoes($('andares'), d.andares.map((a,i) => ({texto:(i ? 'Caverna '+i+' · '+a.explorado+'%' : 'Vila')+' · '+a.gente, ativo:i===andar, clique:() => { seguido = null; irPara(i); }})));
   botoes($('velocidades'), [['Pausa',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
-  $('numeros').innerHTML = ['vivos '+d.vivos,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,d.era.toUpperCase(),'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'guerreiras '+d.guerreiras,'abates '+d.abates,'invasões '+d.invasoes,'invasores '+d.invasores,'mortes '+d.mortes]
+  $('numeros').innerHTML = ['vivos '+d.vivos,'crianças '+d.criancas,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' · '+ESTACOES[d.estacao]+' · '+(d.noite ? 'noite' : 'dia'),d.era.toUpperCase(),'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'guerreiras '+d.guerreiras,'expedição '+d.expedicao,'dragões abatidos '+d.dragoes,'abates '+d.abates,'invasões '+d.invasoes,'invasores '+d.invasores,'mortes '+d.mortes]
     .map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
   $('titulo').textContent = andar ? 'Caverna ' + andar : 'Vila';
   const h = d.habitantes.find(h => h.id === seguido);
-  $('ficha').textContent = h ? `${h.nome} — ${OFICIOS[h.oficio][0]}, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · ouro ${h.ouro} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${h.andar ? 'caverna '+h.andar : 'vila'})`
+  $('ficha').textContent = h ? `${h.nome} — ${h.crianca ? 'Criança' : OFICIOS[h.oficio][0] + (h.expedicao ? ' (em expedição)' : '')}, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${h.andar ? 'caverna '+h.andar : 'vila'})`
     : seguido ? 'Não está mais entre nós.' : 'Clique num @ ou num nome pra acompanhar.';
   if (h){ if (h.andar !== andar) irPara(h.andar); else centro = {x:h.x+.5, y:h.y+.5}; }
   $('cronica').replaceChildren(...d.cronica.map(t => Object.assign(document.createElement('div'), {textContent:t})));
@@ -125,6 +126,7 @@ function desenhar(){
   sujo = false;
   ctx.fillStyle = FUNDO; ctx.fillRect(0, 0, largura, altura);
   if (!estado || !celulas) return;
+  const escuro = estado.noite && andar === 0;
   // grade em pixels inteiros, como num terminal
   const w = Math.max(2, Math.round(zoom*dpr)), h = Math.round(w*PROPORCAO);
   const ox = Math.round(largura/2 - centro.x*w), oy = Math.round(altura/2 - centro.y*h);
@@ -141,14 +143,15 @@ function desenhar(){
   };
   estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));
   const gente = estado.habitantes.filter(g => g.andar === andar);
-  gente.forEach(g => entidade(g.x, g.y, '@', OFICIOS[g.oficio][1]));
+  gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));
   gente.forEach(g => {
-    if (g.id === seguido) entidade(g.x, g.y, '@', '#f2d675', true);
+    if (g.id === seguido) entidade(g.x, g.y, g.crianca ? 'c' : '@', '#f2d675', true);
     if (zoom >= 16 || g.id === seguido){
       ctx.font = 12*dpr + 'px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center';
       ctx.fillStyle = '#e8e2d0'; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
     }
   });
+  if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.38)'; ctx.fillRect(0, 0, largura, altura); }
 }
 const dedos = new Map(); let arrastou = 0;
 function aproximar(f, x, y){

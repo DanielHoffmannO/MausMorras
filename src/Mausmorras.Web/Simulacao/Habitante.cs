@@ -1,0 +1,37 @@
+using Mausmorras.Nucleo.Mapa;
+
+namespace Mausmorras.Web.Simulacao;
+
+public sealed class Habitante
+{
+    public required int Id { get; init; }
+    public required string Nome { get; init; }
+    public required string Sobrenome { get; init; }
+    public required bool Feminino { get; init; }
+    public required Oficio Oficio { get; set; }
+    public long NascidoEm { get; init; }
+    public bool Crianca { get; set; }
+
+    public Posicao Posicao { get; set; }
+    public int Andar { get; set; }
+    public Posicao Rumo { get; set; }
+    public string Acao { get; set; } = "acordando";
+
+    public int Nivel { get; set; } = 1;
+    public int Experiencia { get; set; }
+    public int Vida { get; set; } = 30;
+    public int VidaMaxima => Crianca ? 15 : 25 + Nivel * 6 + (Oficio == Oficio.Guerreira ? 20 : 0);
+    public int Arma { get; set; }
+    public int Armadura { get; set; }
+    public double Fome { get; set; }
+
+    public int Carga { get; set; }
+    public bool Voltando { get; set; }
+    /// <summary>Passos que faltam numa caminhada solta, antes de voltar ao trabalho.</summary>
+    public int Folga { get; set; }
+    /// <summary>Ciclos que faltam de treino na arena.</summary>
+    public int Treino { get; set; }
+    public bool Expedicao { get; set; }
+
+    public string NomeCompleto => $"{Nome} {Sobrenome}";
+}

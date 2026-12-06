@@ -5,7 +5,8 @@ RUN dotnet publish src/Mausmorras.Web/Mausmorras.Web.csproj -c Release -o /app
 
 # "docker build --target teste" roda a simulação sem tela e imprime os números
 FROM build AS teste
-RUN dotnet /app/Mausmorras.Web.dll --teste
+ARG CICLOS=12000
+RUN dotnet /app/Mausmorras.Web.dll --teste $CICLOS
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app

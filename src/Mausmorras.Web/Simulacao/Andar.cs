@@ -2,10 +2,8 @@ using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Web.Simulacao;
 
-public enum Alvo { Subir, Descer, Fronteira, Ouro, Comida, Madeira, Monstro, Acampamento }
-
 /// <summary>
-/// Um andar do mundo. Em vez de cada personagem calcular o próprio caminho (150 buscas por ciclo),
+/// Um andar do mundo. Em vez de cada personagem calcular o próprio caminho (150+ buscas por ciclo),
 /// o andar mantém um campo de distâncias por tipo de alvo, compartilhado por todos: andar até o alvo
 /// é só descer pro vizinho com distância menor.
 /// </summary>
@@ -16,15 +14,15 @@ public sealed class Andar
 
     private readonly Dictionary<Alvo, int[]> _campos = new();
     private readonly HashSet<Alvo> _vencidos = new(Enum.GetValues<Alvo>());
-
-    /// <summary>Onde estão os monstros; é o alvo de quem sai pra caçar.</summary>
-    public HashSet<Posicao> Presas { get; } = new();
+    private readonly HashSet<Posicao> _monstros = new();
+    private readonly HashSet<Posicao> _dragoes = new();
 
     public MapaDaMasmorra Mapa { get; }
     public Posicao Chegada { get; }
     public Posicao? Escada { get; }
     public int TotalCaminhavel { get; }
     public int TotalExplorado { get; private set; }
+    public bool TemDragao => _dragoes.Count > 0;
 
     public Andar(MapaDaMasmorra mapa, Posicao chegada, Posicao? escada)
     {
@@ -47,17 +45,24 @@ public sealed class Andar
             }
     }
 
+    public void MarcarMonstros(IEnumerable<Monstro> monstros)
+    {
+        _monstros.Clear();
+        _dragoes.Clear();
+        foreach (var m in monstros)
+        {
+            _monstros.Add(m.Posicao);
+            if (m.Especie == Especie.Dragao) _dragoes.Add(m.Posicao);
+        }
+        _vencidos.Add(Alvo.Monstro);
+        _vencidos.Add(Alvo.Dragao);
+    }
+
     /// <summary>Chamado quando uma obra muda por onde dá pra passar.</summary>
     public void Reconstruir() => _vencidos.UnionWith(Enum.GetValues<Alvo>());
 
-    public void Invalidar() => _vencidos.UnionWith(new[] { Alvo.Fronteira, Alvo.Ouro, Alvo.Comida, Alvo.Madeira });
-
-    public void AtualizarPresas(IEnumerable<Posicao> posicoes)
-    {
-        Presas.Clear();
-        Presas.UnionWith(posicoes);
-        _vencidos.Add(Alvo.Monstro);
-    }
+    /// <summary>Chamado de tempos em tempos: só os alvos que mudam sozinhos.</summary>
+    public void Renovar() => _vencidos.UnionWith(new[] { Alvo.Fronteira, Alvo.Ouro, Alvo.Comida, Alvo.Madeira, Alvo.Peixe });
 
     public int Distancia(Alvo alvo, Posicao p) => Campo(alvo)[p.Y * Mapa.Largura + p.X];
 
@@ -123,8 +128,11 @@ public sealed class Andar
         Alvo.Ouro => Mapa.FoiExplorada(x, y) && Mapa[x, y] is TipoDeCelula.Ouro or TipoDeCelula.Item or TipoDeCelula.Cristal or TipoDeCelula.Bau,
         Alvo.Comida => AoLadoDe(x, y, TipoDeCelula.ArvoreFrutifera) || AoLadoDe(x, y, TipoDeCelula.Plantacao),
         Alvo.Madeira => AoLadoDe(x, y, TipoDeCelula.Arvore),
+        Alvo.Peixe => Mapa[x, y] != TipoDeCelula.Agua && AoLadoDe(x, y, TipoDeCelula.Agua),
+        Alvo.Arena => AoLadoDe(x, y, TipoDeCelula.Arena),
         Alvo.Acampamento => Mapa[x, y] == TipoDeCelula.Acampamento,
-        Alvo.Monstro => Presas.Contains(new Posicao(x, y)),
+        Alvo.Monstro => _monstros.Contains(new Posicao(x, y)),
+        Alvo.Dragao => _dragoes.Contains(new Posicao(x, y)),
         _ => false
     };
 

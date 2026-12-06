@@ -9,6 +9,7 @@ public sealed partial class Mundo
     private readonly Queue<Posicao> _obraDaMuralha = new();
     private readonly bool[] _temAcampamento = new bool[Profundidade];
 
+    public int Casas { get; private set; }
     public int Lavouras { get; private set; }
     public int Torres { get; private set; }
     public bool TemEnfermaria { get; private set; }
@@ -16,46 +17,29 @@ public sealed partial class Mundo
     public bool TemTaverna { get; private set; }
     public bool TemTemplo { get; private set; }
     public bool TemMuralha { get; private set; }
+    public bool TemArena { get; private set; }
+    public bool TemMercado { get; private set; }
     public List<Posicao> PosicoesDasTorres { get; } = new();
 
-    public int LimiteDePopulacao => Math.Min(230, Populacao + Math.Max(0, Casas - 60));
+    /// <summary>Uma caravana de mercadores troca o que a vila tem de sobra pelo que falta.</summary>
+    private void ReceberCaravana()
+    {
+        if (!TemMercado) return;
+        if (Comida < 400 && Tesouro >= 150)
+        {
+            Tesouro -= 150;
+            Comida += 400;
+            Anotar("Uma caravana vende comida à vila.");
+        }
+        else if (Madeira > 1000)
+        {
+            Tesouro += (Madeira - 1000) / 2;
+            Madeira = 1000;
+            Anotar("Uma caravana compra o excesso de madeira.");
+        }
+    }
 
     public string Era => TemMuralha && TemTemplo ? "Fortaleza" : TemTaverna && TemFerraria ? "Cidade" : Casas >= 15 ? "Vila" : "Acampamento";
-
-    private void Povoar(MapaDaMasmorra mapa, int andar, Posicao chegada)
-    {
-        void Espalhar(TipoDeCelula tipo, int grupos, int porGrupo)
-        {
-            for (var g = 0; g < grupos; g++)
-            {
-                if (SortearChao(mapa, chegada, 12) is not { } c) continue;
-                mapa[c.X, c.Y] = tipo;
-                for (var i = 1; i < porGrupo; i++)
-                {
-                    int x = c.X + _random.Next(-2, 3), y = c.Y + _random.Next(-2, 3);
-                    if (mapa[x, y] == TipoDeCelula.Chao) mapa[x, y] = tipo;
-                }
-            }
-        }
-
-        Espalhar(TipoDeCelula.Cogumelo, 30, 5);
-        Espalhar(TipoDeCelula.Cristal, 6 + andar * 5, 3);
-        Espalhar(TipoDeCelula.Armadilha, 12 + andar * 9, 2);
-        Espalhar(TipoDeCelula.Bau, 8 + andar * 2, 1);
-        Espalhar(TipoDeCelula.Ossos, 14, 3);
-        Espalhar(TipoDeCelula.Tocha, 25, 1);
-        Espalhar(TipoDeCelula.Altar, 2, 1);
-    }
-
-    private Posicao? SortearChao(MapaDaMasmorra mapa, Posicao longeDe, int minimo)
-    {
-        for (var t = 0; t < 200; t++)
-        {
-            var p = new Posicao(_random.Next(Largura), _random.Next(Altura));
-            if (mapa[p.X, p.Y] == TipoDeCelula.Chao && Distancia(p, longeDe) >= minimo) return p;
-        }
-        return null;
-    }
 
     /// <summary>Efeito de pisar numa célula: armadilhas, cogumelos, altares, tesouros e trilhas.</summary>
     private void Pisar(Habitante h)
@@ -121,6 +105,8 @@ public sealed partial class Mundo
         else if (!TemFerraria && Tesouro >= 400) { if (Erguer(TipoDeCelula.Ferraria, 150)) { TemFerraria = true; Anotar("++ A ferraria acende a forja."); } }
         else if (!TemTaverna && Casas >= 20) { if (Erguer(TipoDeCelula.Taverna, 150)) { TemTaverna = true; Anotar("++ Abre a primeira taverna."); } }
         else if (!TemMuralha && Invasoes >= 2) ProjetarMuralha();
+        else if (!TemArena && Casas >= 30 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Arena, 150)) { TemArena = true; Anotar("++ A arena de treino abre as portas."); } }
+        else if (!TemMercado && Casas >= 25 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Mercado, 120)) { TemMercado = true; Anotar("++ O mercado abre; caravanas virão comerciar."); } }
         else if (!TemTemplo && Casas >= 45) { if (Erguer(TipoDeCelula.Templo, 250)) { TemTemplo = true; Anotar("++ O templo fica pronto."); } }
         else if (_obraDaMuralha.Count > 0 && Madeira < 120) return;
         else if (Torres < Math.Min(12, Invasoes) && Ciclo % 100 == 0) { if (Erguer(TipoDeCelula.Torre, 80)) Anotar($"++ Torre de vigia {Torres} de pé."); }
