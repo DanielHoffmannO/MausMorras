@@ -1,0 +1,94 @@
+using Mausmorras.Nucleo.Mapa;
+
+namespace Mausmorras.Web.Simulacao;
+
+/// <summary>O que o jogador pode fazer: dar ordens, mudar ofícios, construir e invocar eventos.</summary>
+public sealed partial class Mundo
+{
+    private const int LimiteMaximoDePessoas = 260;
+
+    public void Ordenar(int id, Posicao destino)
+    {
+        var h = Habitantes.FirstOrDefault(h => h.Id == id);
+        if (h is null || h.Crianca || !Andares[h.Andar].Mapa.DentroDosLimites(destino.X, destino.Y)) return;
+
+        var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
+        h.Ordem.Clear();
+        h.Voltando = false;
+        h.Treino = 0;
+        h.Expedicao = false;
+        foreach (var p in caminho) h.Ordem.Enqueue(p);
+        if (caminho.Count == 0) Anotar($"(você) {h.Nome} não consegue chegar lá.");
+    }
+
+    public void MudarOficio(int id, Oficio oficio)
+    {
+        var h = Habitantes.FirstOrDefault(h => h.Id == id);
+        if (h is null || h.Crianca || h.Oficio == oficio) return;
+
+        h.Oficio = oficio;
+        h.Ordem.Clear();
+        h.Voltando = false;
+        h.Folga = 0;
+        h.Treino = 0;
+        h.Expedicao = false;
+        h.Carga = 0;
+        Anotar($"(você) {h.NomeCompleto} agora é {NomeDoOficio(h)}.");
+    }
+
+    public void ConstruirEm(string tipo, Posicao p)
+    {
+        var (largura, altura, custo) = tipo switch
+        {
+            "casa" => (2, 2, 30),
+            "lavoura" => (6, 2, 20),
+            "torre" => (1, 1, 80),
+            _ => (0, 0, 0)
+        };
+        if (largura == 0) return;
+        if (Madeira < custo) { Anotar($"(você) Falta madeira: {tipo} custa {custo}."); return; }
+        if (!LoteLivre(p.X, p.Y, largura, altura)) { Anotar($"(você) Não dá pra construir {tipo} ali."); return; }
+
+        switch (tipo)
+        {
+            case "casa": ConstruirCasa(p); break;
+            case "lavoura": PlantarLavoura(p); break;
+            default: Edificar(TipoDeCelula.Torre, p); break;
+        }
+        Madeira -= custo;
+        Anotar($"(você) {char.ToUpper(tipo[0])}{tipo[1..]} construída.");
+    }
+
+    public void InvocarPoder(string poder)
+    {
+        switch (poder)
+        {
+            case "invasao": Invadir(); break;
+            case "desabamento": Desabar(); break;
+            case "dragao":
+                if (Andares[_andarDoDragao].TemDragao) Anotar("(você) O dragão já está acordado.");
+                else { NascerMonstro(_andarDoDragao, Especie.Dragao); Anotar("(você) Um dragão desperta nas profundezas!"); }
+                break;
+            case "comida": Comida += 500; Anotar("(você) Chove comida do céu: +500."); break;
+            case "madeira": Madeira += 500; Anotar("(você) Uma floresta inteira tomba: +500 de madeira."); break;
+            case "tesouro": Tesouro += 500; Anotar("(você) Um baú sem dono aparece: +500 de tesouro."); break;
+            case "cura":
+                foreach (var h in Habitantes) { h.Vida = h.VidaMaxima; h.Fome = 0; }
+                Anotar("(você) Uma luz cura todos e mata a fome.");
+                break;
+            case "bencao":
+                foreach (var h in Habitantes.Where(h => !h.Crianca)) { h.Nivel++; h.Vida = h.VidaMaxima; }
+                Anotar("(você) Uma bênção: todos sobem de nível.");
+                break;
+            case "imigrantes":
+                for (var i = 0; i < 10 && Habitantes.Count < LimiteMaximoDePessoas; i++) Habitantes.Add(NovoHabitante(crianca: false));
+                Anotar("(você) Dez forasteiros chegam à vila.");
+                break;
+            case "monstros":
+                for (var n = 1; n < Andares.Count; n++)
+                    for (var i = 0; i < 10; i++) NascerMonstro(n);
+                Anotar("(você) As cavernas se enchem de monstros.");
+                break;
+        }
+    }
+}

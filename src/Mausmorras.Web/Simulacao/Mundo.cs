@@ -8,7 +8,7 @@ namespace Mausmorras.Web.Simulacao;
 /// </summary>
 public sealed partial class Mundo
 {
-    public const int Largura = 240, Altura = 160, Profundidade = 6, Populacao = 150;
+    public const int Populacao = 150;
     private const int MaximoDaCronica = 14;
 
     private readonly Random _random;
@@ -16,7 +16,7 @@ public sealed partial class Mundo
 
     public List<Andar> Andares { get; } = new();
     public List<Habitante> Habitantes { get; } = new();
-    public List<Monstro>[] Monstros { get; } = new List<Monstro>[Profundidade];
+    public List<List<Monstro>> Monstros { get; } = new();
     public Queue<string> Cronica { get; } = new();
 
     public long Ciclo { get; private set; }
@@ -43,7 +43,7 @@ public sealed partial class Mundo
 
         AvancarTempo();
         foreach (var h in Habitantes.ToArray()) Agir(h);
-        for (var n = 0; n < Profundidade; n++) MoverMonstros(n);
+        for (var n = 0; n < Andares.Count; n++) MoverMonstros(n);
         EnterrarMortos();
 
         Reabastecer();
@@ -53,8 +53,14 @@ public sealed partial class Mundo
     // os campos de distância são recalculados de tempos em tempos, um andar por vez, pra diluir o custo
     private void ManterCampos()
     {
-        Andares[(int)(Ciclo % Profundidade)].MarcarMonstros(Monstros[(int)(Ciclo % Profundidade)]);
-        if (Ciclo % 4 == 0) Andares[(int)(Ciclo / 4 % Profundidade)].Renovar();
+        var vez = (int)(Ciclo % Andares.Count);
+        var monstros = Monstros[vez];
+        // na superfície, os guerreiros só saem atrás de invasores e da caça menor; gigantes e wyverns ficam pras expedições
+        Andares[vez].MarcarMonstros(
+            monstros.Where(m => !m.EhChefe && (vez > 0 || m.Invasor || m.Especie is Especie.Lobo or Especie.Ogro)),
+            monstros.Where(m => m.EhChefe).ToList());
+        if (Ciclo % 4 == 0) Andares[(int)(Ciclo / 4 % Andares.Count)].Renovar();
+        if (Ciclo % 100 == 0) AtualizarDescidas();
     }
 
     private void EnterrarMortos()
@@ -79,12 +85,14 @@ public sealed partial class Mundo
         }
 
         if (Ciclo % 12 == 0)
-            for (var n = 1; n < Profundidade; n++)
-                if (Monstros[n].Count(m => m.Especie != Especie.Dragao) < LotacaoDe(n)) NascerMonstro(n);
+            for (var n = 1; n < Andares.Count; n++)
+                if (Monstros[n].Count(m => !m.EhChefe) < LotacaoDe(Andares[n].Profundidade)) NascerMonstro(n);
 
-        if (Ciclo % 3000 == 0 && !Andares[^1].TemDragao)
+        if (Ciclo % 40 == 0) RepovoarSelvagens();
+
+        if (Ciclo % 3000 == 0 && !Andares[_andarDoDragao].TemDragao)
         {
-            NascerMonstro(Profundidade - 1, Especie.Dragao);
+            NascerMonstro(_andarDoDragao, Especie.Dragao);
             Anotar("!! Um novo dragão desperta nas profundezas.");
         }
     }

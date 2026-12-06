@@ -7,12 +7,13 @@ static class Quadro
 {
     public static object De(Mundo mundo, int andar, bool comMapa, int velocidade)
     {
-        var a = mundo.Andares[andar];
+        var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
         return new
         {
             andar,
-            largura = Mundo.Largura,
-            altura = Mundo.Altura,
+            largura = a.Mapa.Largura,
+            altura = a.Mapa.Altura,
+            chegada = new[] { a.Chegada.X, a.Chegada.Y },
             mapa = comMapa ? Mapa(a) : null,
             velocidade,
             dia = mundo.Dia,
@@ -35,11 +36,12 @@ static class Quadro
             abates = mundo.Abates,
             invasoes = mundo.Invasoes,
             invasores = mundo.Monstros[0].Count,
-            dragoes = mundo.DragoesAbatidos,
-            andares = Enumerable.Range(0, Mundo.Profundidade).Select(n => new
+            chefes = mundo.ChefesAbatidos,
+            andares = mundo.Andares.Select(x => new
             {
-                gente = mundo.Habitantes.Count(h => h.Andar == n),
-                explorado = 100 * mundo.Andares[n].TotalExplorado / mundo.Andares[n].TotalCaminhavel
+                x.Nome,
+                gente = mundo.Habitantes.Count(h => h.Andar == x.Indice),
+                explorado = 100 * x.TotalExplorado / x.TotalCaminhavel
             }).ToArray(),
             habitantes = mundo.Habitantes.Select(h => new
             {
@@ -57,10 +59,11 @@ static class Quadro
     // um byte por célula; 255 = ainda não explorada
     private static string Mapa(Andar andar)
     {
-        var celulas = new byte[Mundo.Largura * Mundo.Altura];
-        for (var y = 0; y < Mundo.Altura; y++)
-            for (var x = 0; x < Mundo.Largura; x++)
-                celulas[y * Mundo.Largura + x] = andar.Mapa.FoiExplorada(x, y) ? (byte)andar.Mapa[x, y] : (byte)255;
+        int largura = andar.Mapa.Largura, altura = andar.Mapa.Altura;
+        var celulas = new byte[largura * altura];
+        for (var y = 0; y < altura; y++)
+            for (var x = 0; x < largura; x++)
+                celulas[y * largura + x] = andar.Mapa.FoiExplorada(x, y) ? (byte)andar.Mapa[x, y] : (byte)255;
         return Convert.ToBase64String(celulas);
     }
 }

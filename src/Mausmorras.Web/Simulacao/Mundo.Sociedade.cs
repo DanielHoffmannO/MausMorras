@@ -5,9 +5,9 @@ namespace Mausmorras.Web.Simulacao;
 /// <summary>Como o mapa responde à sociedade: construções, trilhas, lavouras, muralha, acampamentos.</summary>
 public sealed partial class Mundo
 {
-    private readonly int[] _pisadas = new int[Largura * Altura];
+    private int[] _pisadas = Array.Empty<int>();
     private readonly Queue<Posicao> _obraDaMuralha = new();
-    private readonly bool[] _temAcampamento = new bool[Profundidade];
+    private List<bool> _temAcampamento = new();
 
     public int Casas { get; private set; }
     public int Lavouras { get; private set; }
@@ -49,7 +49,7 @@ public sealed partial class Mundo
         switch (mapa[x, y])
         {
             case TipoDeCelula.Grama when h.Andar == 0:
-                if (++_pisadas[y * Largura + x] >= 45) mapa[x, y] = TipoDeCelula.Terra;
+                if (++_pisadas[y * LarguraDaVila + x] >= 45) mapa[x, y] = TipoDeCelula.Terra;
                 break;
             case TipoDeCelula.Armadilha:
                 h.Vida -= _random.Next(6, 10 + h.Andar * 4);
@@ -114,7 +114,7 @@ public sealed partial class Mundo
         else if (Casas < 180) Construir();
     }
 
-    /// <summary>Acha um terreno livre, com uma célula de folga em volta pra nunca fechar passagem.</summary>
+    /// <summary>Procura um terreno livre perto da vila.</summary>
     private Posicao? Terreno(int largura, int altura, int minimo, int maximo)
     {
         var vila = Andares[0];
@@ -122,60 +122,90 @@ public sealed partial class Mundo
         {
             int x = vila.Chegada.X + _random.Next(-maximo, maximo + 1), y = vila.Chegada.Y + _random.Next(-maximo * 2 / 3, maximo * 2 / 3 + 1);
             var centro = new Posicao(x + largura / 2, y + altura / 2);
-            if (Distancia(centro, vila.Chegada) < minimo || Distancia(centro, vila.Escada!.Value) < 8) continue;
-            var livre = true;
-            for (var i = -1; i <= largura && livre; i++)
-                for (var j = -1; j <= altura && livre; j++)
-                    livre = vila.Mapa[x + i, y + j] is TipoDeCelula.Grama or TipoDeCelula.Chao or TipoDeCelula.Terra or TipoDeCelula.Arvore
-                        && !Habitantes.Any(h => h.Andar == 0 && h.Posicao.X == x + i && h.Posicao.Y == y + j);
-            if (!livre) continue;
-            // limpa as árvores do lote e da folga
-            for (var i = -1; i <= largura; i++)
-                for (var j = -1; j <= altura; j++)
-                    if (vila.Mapa[x + i, y + j] == TipoDeCelula.Arvore) vila.Mapa[x + i, y + j] = TipoDeCelula.Grama;
-            return new Posicao(x, y);
+            if (Distancia(centro, vila.Chegada) < minimo) continue;
+            if (LoteLivre(x, y, largura, altura)) return new Posicao(x, y);
         }
         return null;
+    }
+
+    /// <summary>
+    /// O lote precisa estar livre, com uma célula de folga em volta pra nunca fechar uma passagem.
+    /// As árvores do lote são derrubadas.
+    /// </summary>
+    private bool LoteLivre(int x, int y, int largura, int altura)
+    {
+        var vila = Andares[0];
+        var centro = new Posicao(x + largura / 2, y + altura / 2);
+        if (vila.Descidas.Keys.Any(e => Distancia(centro, e) < 8)) return false;
+        for (var i = -1; i <= largura; i++)
+            for (var j = -1; j <= altura; j++)
+                if (vila.Mapa[x + i, y + j] is not (TipoDeCelula.Grama or TipoDeCelula.Chao or TipoDeCelula.Terra or TipoDeCelula.Arvore)
+                    || Habitantes.Any(h => h.Andar == 0 && h.Posicao.X == x + i && h.Posicao.Y == y + j))
+                    return false;
+
+        for (var i = -1; i <= largura; i++)
+            for (var j = -1; j <= altura; j++)
+                if (vila.Mapa[x + i, y + j] == TipoDeCelula.Arvore) vila.Mapa[x + i, y + j] = TipoDeCelula.Grama;
+        return true;
+    }
+
+    private void Preencher(Posicao p, int largura, int altura, Func<int, int, TipoDeCelula> celula)
+    {
+        for (var i = 0; i < largura; i++)
+            for (var j = 0; j < altura; j++)
+                Andares[0].Mapa[p.X + i, p.Y + j] = celula(i, j);
+        Andares[0].Reconstruir();
+    }
+
+    private void Edificar(TipoDeCelula tipo, Posicao p)
+    {
+        if (tipo == TipoDeCelula.Torre)
+        {
+            Preencher(p, 1, 1, (_, _) => tipo);
+            Torres++;
+            PosicoesDasTorres.Add(p);
+            return;
+        }
+        // as bordas são casas; o símbolo do prédio fica no meio
+        Preencher(p, 5, 3, (i, j) => i is >= 1 and <= 3 && j == 1 ? tipo : TipoDeCelula.Casa);
+    }
+
+    private void PlantarLavoura(Posicao p)
+    {
+        Preencher(p, 6, 2, (_, _) => TipoDeCelula.Plantacao);
+        Lavouras++;
+    }
+
+    private void ConstruirCasa(Posicao p)
+    {
+        Preencher(p, 2, 2, (_, _) => TipoDeCelula.Casa);
+        Casas++;
+        if (Casas % 10 == 0) Anotar($"++ A vila chega a {Casas} casas.");
     }
 
     private bool Erguer(TipoDeCelula tipo, int custo)
     {
         if (Madeira < custo) return false;
         var torre = tipo == TipoDeCelula.Torre;
-        int largura = torre ? 1 : 5, altura = torre ? 1 : 3;
-        if (Terreno(largura, altura, torre ? 20 : 12, torre ? 44 : 36) is not { } p) return false;
-        var mapa = Andares[0].Mapa;
-        for (var i = 0; i < largura; i++)
-            for (var j = 0; j < altura; j++)
-                mapa[p.X + i, p.Y + j] = torre || (i is >= 1 and <= 3 && j == 1) ? tipo : TipoDeCelula.Casa;
-        if (torre) { Torres++; PosicoesDasTorres.Add(p); }
+        if (Terreno(torre ? 1 : 5, torre ? 1 : 3, torre ? 20 : 12, torre ? 44 : 36) is not { } p) return false;
+        Edificar(tipo, p);
         Madeira -= custo;
-        Andares[0].Reconstruir();
         return true;
     }
 
     private bool Semear()
     {
         if (Madeira < 20 || Terreno(6, 2, 16, 55) is not { } p) return false;
-        for (var i = 0; i < 6; i++)
-            for (var j = 0; j < 2; j++)
-                Andares[0].Mapa[p.X + i, p.Y + j] = TipoDeCelula.Plantacao;
-        Lavouras++;
+        PlantarLavoura(p);
         Madeira -= 20;
-        Andares[0].Reconstruir();
         return true;
     }
 
     private void Construir()
     {
         if (Madeira < 30 || Terreno(2, 2, 13, 40) is not { } p) return;
-        for (var i = 0; i < 2; i++)
-            for (var j = 0; j < 2; j++)
-                Andares[0].Mapa[p.X + i, p.Y + j] = TipoDeCelula.Casa;
+        ConstruirCasa(p);
         Madeira -= 30;
-        Casas++;
-        Andares[0].Reconstruir();
-        if (Casas % 10 == 0) Anotar($"++ A vila chega a {Casas} casas.");
     }
 
     private void ProjetarMuralha()
@@ -228,7 +258,7 @@ public sealed partial class Mundo
     {
         // mata volta a crescer longe do centro; cogumelos e cristais reaparecem nas cavernas
         var vila = Andares[0];
-        var p = new Posicao(_random.Next(2, Largura - 2), _random.Next(2, Altura - 2));
+        var p = new Posicao(_random.Next(2, LarguraDaVila - 2), _random.Next(2, AlturaDaVila - 2));
         if (vila.Mapa[p.X, p.Y] == TipoDeCelula.Grama && Distancia(p, vila.Chegada) > 45)
         {
             var folga = true;
@@ -238,7 +268,7 @@ public sealed partial class Mundo
             if (folga) vila.Mapa[p.X, p.Y] = _random.Next(3) == 0 ? TipoDeCelula.ArvoreFrutifera : TipoDeCelula.Arvore;
         }
 
-        var n = _random.Next(1, Profundidade);
+        var n = _random.Next(1, Andares.Count);
         if (SortearChao(Andares[n].Mapa, Andares[n].Chegada, 12) is { } c)
             Andares[n].Mapa[c.X, c.Y] = _random.Next(10) switch
             {
@@ -248,7 +278,7 @@ public sealed partial class Mundo
 
     private void MontarAcampamentos()
     {
-        for (var n = 1; n < Profundidade; n++)
+        for (var n = 1; n < Andares.Count; n++)
         {
             var andar = Andares[n];
             if (_temAcampamento[n] || andar.TotalExplorado < andar.TotalCaminhavel / 2) continue;
@@ -260,7 +290,7 @@ public sealed partial class Mundo
                 if (andar.Mapa.EhCaminhavel(c.X + dx, c.Y + dy)) andar.Mapa[c.X + dx, c.Y + dy] = TipoDeCelula.Tocha;
             _temAcampamento[n] = true;
             andar.Reconstruir();
-            Anotar($"++ Acampamento montado na caverna {n}.");
+            Anotar($"++ Acampamento montado na caverna {andar.Nome}.");
         }
     }
 }

@@ -23,7 +23,7 @@ sealed class Visao
 
     public async Task Ouvir(WebSocket socket, Relogio relogio, CancellationToken cancelar)
     {
-        var buffer = new byte[256];
+        var buffer = new byte[1024];
         try
         {
             while (socket.State == WebSocketState.Open)
@@ -34,9 +34,10 @@ sealed class Visao
                 using var json = JsonDocument.Parse(Encoding.UTF8.GetString(buffer, 0, r.Count));
                 if (json.RootElement.TryGetProperty("andar", out var a) && a.TryGetInt32(out var n))
                 {
-                    _andar = Math.Clamp(n, 0, Mundo.Profundidade - 1);
+                    _andar = Math.Max(0, n);
                     _mapaPendente = true;
                 }
+                if (json.RootElement.TryGetProperty("cmd", out _)) relogio.Executar(json.RootElement);
                 if (json.RootElement.TryGetProperty("velocidade", out var v) && v.TryGetInt32(out var velocidade))
                     relogio.Velocidade = Math.Clamp(velocidade, 0, 20);
             }

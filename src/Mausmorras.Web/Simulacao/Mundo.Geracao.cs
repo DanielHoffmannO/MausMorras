@@ -5,84 +5,178 @@ namespace Mausmorras.Web.Simulacao;
 
 public sealed partial class Mundo
 {
-    private static int LotacaoDe(int andar) => 50 + andar * 12;
+    private const int LarguraDaVila = 360, AlturaDaVila = 240, LarguraDasCavernas = 240, AlturaDasCavernas = 160;
+
+    /// <summary>Quantos andares tem cada masmorra; a primeira é a mais funda e guarda o dragão.</summary>
+    private static readonly int[] AndaresPorMasmorra = { 5, 4, 3 };
+    private static readonly string[] LetrasDasMasmorras = { "A", "B", "C" };
+
+    private int _andarDoDragao;
+
+    private static int LotacaoDe(int profundidade) => 50 + profundidade * 12;
 
     private void GerarMundo()
     {
-        Andares.Add(GerarVila());
-        Monstros[0] = new List<Monstro>();
+        var entradas = new List<Posicao>();
+        Andares.Add(GerarVila(entradas));
+        Monstros.Add(new List<Monstro>());
+        _pisadas = new int[LarguraDaVila * AlturaDaVila];
+        _temAcampamento = new List<bool>();
 
-        for (var n = 1; n < Profundidade; n++)
-        {
-            Andares.Add(GerarCaverna(n));
-            Monstros[n] = new List<Monstro>();
-            for (var i = 0; i < LotacaoDe(n); i++) NascerMonstro(n);
-        }
-        NascerMonstro(Profundidade - 1, Especie.Dragao);
+        for (var m = 0; m < AndaresPorMasmorra.Length; m++)
+            GerarMasmorra(m, entradas[m]);
+
+        foreach (var _ in Andares) _temAcampamento.Add(false);
+        _andarDoDragao = Andares.Last(a => a.Masmorra == 0).Indice;
+        MarcarCaminhoDoCovil();
+        AtualizarDescidas();
+        PovoarMonstros();
     }
 
-    private Andar GerarVila()
+    // --- superfície ---------------------------------------------------------------------------
+
+    private Andar GerarVila(List<Posicao> entradas)
     {
-        var (mapa, salas, _) = new GeradorDeVila(densidadeDeArvores: 0.08).Gerar(Largura, Altura, _random);
+        var (mapa, salas, _) = new GeradorDeVila(densidadeDeArvores: 0.08).Gerar(LarguraDaVila, AlturaDaVila, _random);
         var praca = new Posicao(salas[0].X, salas[0].Y);
-        var entrada = new Posicao(salas[1].X, salas[1].Y);
 
         // praça maior que a do jogo original: precisa caber a população inteira
-        for (var x = praca.X - 9; x <= praca.X + 9; x++)
-            for (var y = praca.Y - 7; y <= praca.Y + 7; y++)
-                mapa[x, y] = TipoDeCelula.Chao;
-        mapa[entrada.X, entrada.Y] = TipoDeCelula.EntradaMasmorra;
+        Limpar(mapa, praca, 9, 7);
         mapa[praca.X, praca.Y] = TipoDeCelula.Fogueira;
 
-        AbrirLagos(mapa, praca, entrada);
+        entradas.Add(new Posicao(praca.X, praca.Y + 10));
+        entradas.Add(new Posicao(praca.X + 105, praca.Y - 62));
+        entradas.Add(new Posicao(praca.X - 125, praca.Y + 68));
 
-        for (var x = 0; x < Largura; x++)
-            for (var y = 0; y < Altura; y++)
+        AbrirMontanhas(mapa, praca, entradas);
+        AbrirLagos(mapa, praca, entradas);
+        foreach (var e in entradas)
+        {
+            Limpar(mapa, e, 3, 3);
+            mapa[e.X, e.Y] = TipoDeCelula.EntradaMasmorra;
+            Conectar(mapa, e, new Posicao(praca.X, praca.Y + 2));
+        }
+
+        for (var x = 0; x < LarguraDaVila; x++)
+            for (var y = 0; y < AlturaDaVila; y++)
                 mapa.MarcarExplorada(x, y);
-        return new Andar(mapa, new Posicao(praca.X, praca.Y + 2), entrada);
+        return new Andar(0, "Vila", 0, -1, mapa, new Posicao(praca.X, praca.Y + 2));
     }
 
-    private void AbrirLagos(MapaDaMasmorra mapa, Posicao praca, Posicao entrada)
+    private static void Limpar(MapaDaMasmorra mapa, Posicao centro, int raioX, int raioY)
     {
-        for (var lago = 0; lago < 7; lago++)
+        for (var x = centro.X - raioX; x <= centro.X + raioX; x++)
+            for (var y = centro.Y - raioY; y <= centro.Y + raioY; y++)
+                if (mapa.DentroDosLimites(x, y)) mapa[x, y] = TipoDeCelula.Chao;
+    }
+
+    /// <summary>Serras de pedra espalhadas, com espaço entre elas; nunca perto da praça nem das entradas.</summary>
+    private void AbrirMontanhas(MapaDaMasmorra mapa, Posicao praca, List<Posicao> entradas) =>
+        Manchas(mapa, 14, 5, 11, 3, 8, TipoDeCelula.Pedra, praca, entradas);
+
+    private void AbrirLagos(MapaDaMasmorra mapa, Posicao praca, List<Posicao> entradas) =>
+        Manchas(mapa, 12, 3, 8, 2, 5, TipoDeCelula.Agua, praca, entradas);
+
+    private void Manchas(MapaDaMasmorra mapa, int quantas, int minX, int maxX, int minY, int maxY, TipoDeCelula tipo, Posicao praca, List<Posicao> entradas)
+    {
+        for (var i = 0; i < quantas; i++)
         {
             for (var tentativa = 0; tentativa < 50; tentativa++)
             {
-                var centro = new Posicao(_random.Next(12, Largura - 12), _random.Next(10, Altura - 10));
-                if (Distancia(centro, praca) < 35 || Distancia(centro, entrada) < 18) continue;
+                var centro = new Posicao(_random.Next(14, mapa.Largura - 14), _random.Next(12, mapa.Altura - 12));
+                if (Distancia(centro, praca) < 38 || entradas.Any(e => Distancia(centro, e) < 22)) continue;
 
-                int rx = _random.Next(3, 7), ry = _random.Next(2, 5);
+                int rx = _random.Next(minX, maxX), ry = _random.Next(minY, maxY);
                 for (var x = -rx; x <= rx; x++)
                     for (var y = -ry; y <= ry; y++)
                         if (x * x * ry * ry + y * y * rx * rx <= rx * rx * ry * ry)
-                            mapa[centro.X + x, centro.Y + y] = TipoDeCelula.Agua;
+                            mapa[centro.X + x, centro.Y + y] = tipo;
                 break;
             }
         }
     }
 
-    private Andar GerarCaverna(int n)
+    /// <summary>Se algo ficou isolado da praça, abre um caminho em L até lá.</summary>
+    private static void Conectar(MapaDaMasmorra mapa, Posicao de, Posicao para)
     {
-        var (mapa, salas, _) = new GeradorDeMasmorra(maxSalas: 140, larguraCorredor: 2).Gerar(Largura, Altura, n, _random);
-        var chegada = salas[0].Centro;
-        mapa[chegada.X, chegada.Y] = TipoDeCelula.SaidaParaVila;
+        if (CalcularAlcancaveis(mapa, para).Contains(de)) return;
+        var p = de;
+        while (p != para)
+        {
+            p = p.X != para.X ? new Posicao(p.X + Math.Sign(para.X - p.X), p.Y) : new Posicao(p.X, p.Y + Math.Sign(para.Y - p.Y));
+            if (!mapa.EhCaminhavel(p)) mapa[p.X, p.Y] = TipoDeCelula.Grama;
+        }
+    }
 
-        // o gerador marca uma escada por andar; no último não há pra onde descer
-        Posicao? escada = null;
-        for (var x = 0; x < Largura; x++)
-            for (var y = 0; y < Altura; y++)
-                if (mapa[x, y] == TipoDeCelula.Escada)
-                {
-                    if (n == Profundidade - 1) mapa[x, y] = TipoDeCelula.Chao;
-                    else escada = new Posicao(x, y);
-                }
+    private static HashSet<Posicao> CalcularAlcancaveis(MapaDaMasmorra mapa, Posicao origem)
+    {
+        var visto = new HashSet<Posicao> { origem };
+        var fila = new Queue<Posicao>();
+        fila.Enqueue(origem);
+        while (fila.TryDequeue(out var p))
+            foreach (var n in new[] { new Posicao(p.X + 1, p.Y), new Posicao(p.X - 1, p.Y), new Posicao(p.X, p.Y + 1), new Posicao(p.X, p.Y - 1) })
+                if (mapa.EhCaminhavel(n) && visto.Add(n)) fila.Enqueue(n);
+        return visto;
+    }
 
-        Povoar(mapa, n, chegada);
-        return new Andar(mapa, chegada, escada);
+    // --- masmorras ----------------------------------------------------------------------------
+
+    private void GerarMasmorra(int masmorra, Posicao entrada)
+    {
+        var pai = Andares[0];
+        var noPai = entrada;
+        var total = AndaresPorMasmorra[masmorra];
+
+        for (var d = 1; d <= total; d++)
+        {
+            var (mapa, salas, _) = new GeradorDeMasmorra(maxSalas: 140, larguraCorredor: 2).Gerar(LarguraDasCavernas, AlturaDasCavernas, d, _random);
+            var chegada = salas[0].Centro;
+            mapa[chegada.X, chegada.Y] = TipoDeCelula.SaidaParaVila;
+
+            // o gerador marca uma escada por andar; no último não há pra onde descer
+            Posicao? escada = null;
+            for (var x = 0; x < mapa.Largura; x++)
+                for (var y = 0; y < mapa.Altura; y++)
+                    if (mapa[x, y] == TipoDeCelula.Escada)
+                    {
+                        if (d == total) mapa[x, y] = TipoDeCelula.Chao;
+                        else escada = new Posicao(x, y);
+                    }
+
+            Povoar(mapa, d, chegada);
+            var andar = new Andar(Andares.Count, $"{LetrasDasMasmorras[masmorra]}{d}", d, masmorra, mapa, chegada) { Pai = pai.Indice, NoPai = noPai };
+            Andares.Add(andar);
+            Monstros.Add(new List<Monstro>());
+            pai.Descidas[noPai] = andar.Indice;
+
+            pai = andar;
+            if (escada is { } e) noPai = e;
+        }
+    }
+
+    /// <summary>Marca as escadas que levam da vila ao covil do dragão.</summary>
+    private void MarcarCaminhoDoCovil()
+    {
+        for (var a = Andares[_andarDoDragao]; a.Pai is { } paiIndice; a = Andares[paiIndice])
+        {
+            var pai = Andares[paiIndice];
+            pai.NoCaminhoDoCovil = true;
+            pai.Covil.Add(a.NoPai);
+        }
+        Andares[_andarDoDragao].NoCaminhoDoCovil = true;
+    }
+
+    /// <summary>Os exploradores só se interessam pelas escadas das masmorras que ainda têm o que descobrir.</summary>
+    private void AtualizarDescidas()
+    {
+        var abertas = Andares[0].Descidas
+            .Where(d => Andares.Any(a => a.Masmorra == Andares[d.Value].Masmorra && !a.Explorado))
+            .Select(d => d.Key);
+        Andares[0].AtivarDescidas(abertas);
     }
 
     /// <summary>Espalha o que torna uma caverna interessante: cogumelos, cristais, baús, armadilhas...</summary>
-    private void Povoar(MapaDaMasmorra mapa, int andar, Posicao chegada)
+    private void Povoar(MapaDaMasmorra mapa, int profundidade, Posicao chegada)
     {
         void Espalhar(TipoDeCelula tipo, int grupos, int porGrupo)
         {
@@ -99,9 +193,9 @@ public sealed partial class Mundo
         }
 
         Espalhar(TipoDeCelula.Cogumelo, 30, 5);
-        Espalhar(TipoDeCelula.Cristal, 6 + andar * 5, 3);
-        Espalhar(TipoDeCelula.Armadilha, 12 + andar * 9, 2);
-        Espalhar(TipoDeCelula.Bau, 8 + andar * 2, 1);
+        Espalhar(TipoDeCelula.Cristal, 6 + profundidade * 5, 3);
+        Espalhar(TipoDeCelula.Armadilha, 12 + profundidade * 9, 2);
+        Espalhar(TipoDeCelula.Bau, 8 + profundidade * 2, 1);
         Espalhar(TipoDeCelula.Ossos, 14, 3);
         Espalhar(TipoDeCelula.Tocha, 25, 1);
         Espalhar(TipoDeCelula.Altar, 2, 1);
@@ -111,17 +205,27 @@ public sealed partial class Mundo
     {
         for (var t = 0; t < 200; t++)
         {
-            var p = new Posicao(_random.Next(Largura), _random.Next(Altura));
+            var p = new Posicao(_random.Next(mapa.Largura), _random.Next(mapa.Altura));
             if (mapa[p.X, p.Y] == TipoDeCelula.Chao && Distancia(p, longeDe) >= minimo) return p;
         }
         return null;
     }
 
-    private void NascerMonstro(int andar, Especie? especie = null)
+    // --- monstros -----------------------------------------------------------------------------
+
+    private void PovoarMonstros()
     {
-        var mapa = Andares[andar].Mapa;
-        var chegada = Andares[andar].Chegada;
-        especie ??= andar switch
+        for (var n = 1; n < Andares.Count; n++)
+            for (var i = 0; i < LotacaoDe(Andares[n].Profundidade); i++) NascerMonstro(n);
+        NascerMonstro(_andarDoDragao, Especie.Dragao);
+
+        RepovoarSelvagens(tudoDeUmaVez: true);
+    }
+
+    private void NascerMonstro(int andarIndice, Especie? especie = null)
+    {
+        var andar = Andares[andarIndice];
+        especie ??= andar.Profundidade switch
         {
             1 => _random.Next(3) == 0 ? Especie.Goblin : Especie.Rato,
             2 => _random.Next(4) == 0 ? Especie.Orc : Especie.Goblin,
@@ -130,10 +234,36 @@ public sealed partial class Mundo
         };
         for (var tentativa = 0; tentativa < 200; tentativa++)
         {
-            var p = new Posicao(_random.Next(Largura), _random.Next(Altura));
-            if (!mapa.EhCaminhavel(p) || Distancia(p, chegada) < 22) continue;
-            Monstros[andar].Add(Monstro.Criar(especie.Value, p));
+            var p = new Posicao(_random.Next(andar.Mapa.Largura), _random.Next(andar.Mapa.Altura));
+            if (!andar.Mapa.EhCaminhavel(p) || Distancia(p, andar.Chegada) < 22) continue;
+            Monstros[andarIndice].Add(Monstro.Criar(especie.Value, p));
             return;
+        }
+    }
+
+    /// <summary>A mata fora da vila tem lobos, ogros, gigantes e wyverns, sempre longe da praça.</summary>
+    private void RepovoarSelvagens(bool tudoDeUmaVez = false)
+    {
+        var vila = Andares[0];
+        (Especie Especie, int Quantos, int Longe)[] bando =
+        {
+            (Especie.Lobo, 22, 55), (Especie.Ogro, 8, 70), (Especie.Gigante, 2, 100), (Especie.Wyvern, 1, 120)
+        };
+
+        foreach (var (especie, quantos, longe) in bando)
+        {
+            var faltam = quantos - Monstros[0].Count(m => m.Especie == especie);
+            // na carga inicial nasce tudo; depois, um de cada vez, pra a mata se recompor devagar
+            for (var i = 0; i < (tudoDeUmaVez ? faltam : Math.Min(1, faltam)); i++)
+            {
+                for (var tentativa = 0; tentativa < 100; tentativa++)
+                {
+                    var p = new Posicao(_random.Next(2, vila.Mapa.Largura - 2), _random.Next(2, vila.Mapa.Altura - 2));
+                    if (!vila.Mapa.EhCaminhavel(p) || Distancia(p, vila.Chegada) < longe) continue;
+                    Monstros[0].Add(Monstro.Criar(especie, p));
+                    break;
+                }
+            }
         }
     }
 }

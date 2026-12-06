@@ -6,7 +6,7 @@ namespace Mausmorras.Web.Simulacao;
 public sealed partial class Mundo
 {
     public int Invasoes { get; private set; }
-    public int DragoesAbatidos { get; private set; }
+    public int ChefesAbatidos { get; private set; }
 
     private void Lutar(Habitante h, Monstro m)
     {
@@ -16,8 +16,8 @@ public sealed partial class Mundo
 
         Monstros[h.Andar].Remove(m);
         Abates++;
-        h.Carga += m.Especie == Especie.Dragao ? 100 : 1;
-        if (m.Especie == Especie.Dragao) AbaterDragao(h);
+        h.Carga += m.EhChefe ? 100 : 1;
+        if (m.EhChefe) AbaterChefe(h, m);
         GanharExperiencia(h, (int)m.Especie + 1);
     }
 
@@ -56,7 +56,12 @@ public sealed partial class Mundo
                 destino = m.Posicao + (dx != 0 && (dy == 0 || _random.Next(2) == 0) ? new Posicao(dx, 0) : new Posicao(0, dy));
             }
             else if (m.Invasor) destino = andar.Passo(Alvo.Subir, m.Posicao, _random) ?? m.Posicao + Sortear();
-            else destino = m.Posicao + Sortear();
+            else
+            {
+                destino = m.Posicao + Sortear();
+                // os da mata não chegam perto da vila por conta própria
+                if (n == 0 && m.EhSelvagem && Distancia(destino, andar.Chegada) < 42) continue;
+            }
 
             if (andar.Mapa.EhCaminhavel(destino) && (n == 0 || destino != andar.Chegada)) m.Posicao = destino;
         }
@@ -71,17 +76,18 @@ public sealed partial class Mundo
     {
         Invasoes++;
         var vila = Andares[0];
-        var boca = vila.Escada!.Value;
+        var bocas = vila.Descidas.Keys.ToList();
         var quantos = Math.Min(70, 14 + Invasoes * 5);
+        int largura = vila.Mapa.Largura, altura = vila.Mapa.Altura;
 
         for (var i = 0; i < quantos; i++)
         {
-            // metade sai da caverna, metade vem das bordas do mapa
+            // metade sai de uma das cavernas, metade vem das bordas do mapa
             var p = i % 2 == 0
-                ? new Posicao(boca.X + _random.Next(-4, 5), boca.Y + _random.Next(-2, 5))
+                ? bocas[_random.Next(bocas.Count)] + new Posicao(_random.Next(-3, 4), _random.Next(-2, 4))
                 : _random.Next(2) == 0
-                    ? new Posicao(_random.Next(2) == 0 ? 2 : Largura - 3, _random.Next(2, Altura - 2))
-                    : new Posicao(_random.Next(2, Largura - 2), _random.Next(2) == 0 ? 2 : Altura - 3);
+                    ? new Posicao(_random.Next(2) == 0 ? 2 : largura - 3, _random.Next(2, altura - 2))
+                    : new Posicao(_random.Next(2, largura - 2), _random.Next(2) == 0 ? 2 : altura - 3);
             if (!vila.Mapa.EhCaminhavel(p) || vila.Distancia(Alvo.Subir, p) == Andar.SemCaminho) continue;
 
             var especie = Invasoes >= 4 && i % 9 == 0 ? Especie.Troll : Invasoes >= 2 && i % 3 == 0 ? Especie.Orc : Especie.Goblin;
@@ -92,7 +98,7 @@ public sealed partial class Mundo
 
     private void Desabar()
     {
-        var n = _random.Next(1, Profundidade);
+        var n = _random.Next(1, Andares.Count);
         var gente = Habitantes.Where(h => h.Andar == n).ToList();
         if (gente.Count == 0) return;
 
@@ -105,40 +111,53 @@ public sealed partial class Mundo
 
         var feridos = gente.Where(h => Distancia(h.Posicao, centro) <= 7).ToList();
         foreach (var h in feridos) h.Vida -= _random.Next(8, 22);
-        Anotar($"!! Desabamento na caverna {n}: {feridos.Count} atingidos.");
+        Anotar($"!! Desabamento na caverna {andar.Nome}: {feridos.Count} atingidos.");
     }
 
-    // --- expedição ao dragão ------------------------------------------------------------------
+    // --- expedições contra chefes --------------------------------------------------------------
+
+    /// <summary>O chefe que vale uma expedição: primeiro os da mata, depois o dragão.</summary>
+    private int? EscolherChefe() =>
+        Andares[0].TemChefe ? 0 : Andares[_andarDoDragao].TemDragao ? _andarDoDragao : null;
 
     private void ConvocarExpedicao()
     {
-        if (!Andares[^1].TemDragao || Habitantes.Any(h => h.Expedicao)) return;
+        if (Habitantes.Any(h => h.Expedicao) || EscolherChefe() is not { } alvo) return;
 
         var elite = Habitantes
-            .Where(h => h.Oficio == Oficio.Guerreira && !h.Crianca && h.Nivel >= 8 && !h.Voltando && h.Vida >= h.VidaMaxima * 0.8)
+            .Where(h => h.Oficio == Oficio.Guerreira && !h.Crianca && h.Nivel >= (alvo == 0 ? 7 : 8) && !h.Voltando && h.Vida >= h.VidaMaxima * 0.8)
             .OrderByDescending(h => h.Nivel)
             .Take(14)
             .ToList();
         if (elite.Count < 6) return;
 
-        foreach (var h in elite) h.Expedicao = true;
-        Anotar($"** {elite.Count} guerreiras partem em expedição contra o dragão **");
+        foreach (var h in elite) { h.Expedicao = true; h.AndarDaExpedicao = alvo; }
+        Anotar($"** {elite.Count} guerreiras partem em expedição contra {(alvo == 0 ? "os gigantes da mata" : "o dragão")} **");
     }
 
     private void Expedicionar(Habitante h, Andar andar)
     {
-        if (h.Andar < Profundidade - 1) { Descer(h, andar, "marchando pro covil do dragão"); return; }
-        if (!andar.TemDragao) { h.Expedicao = false; return; }
+        var alvo = h.AndarDaExpedicao;
+        if (h.Andar == alvo)
+        {
+            if (!andar.TemChefe) { h.Expedicao = false; return; }
+            h.Acao = "atrás do chefe";
+            if (!Caminhar(h, andar, Alvo.Chefe)) h.Expedicao = false;
+            return;
+        }
 
-        h.Acao = "atrás do dragão";
-        if (!Caminhar(h, andar, Alvo.Dragao)) h.Expedicao = false;
+        // fora do caminho (ou na vila, com o alvo lá embaixo): sobe ou desce até chegar
+        if (alvo == 0 || !andar.NoCaminhoDoCovil) { h.Acao = "marchando pro chefe"; Subir(h, andar); return; }
+        h.Acao = "marchando pro covil do dragão";
+        if (andar.Covil.Contains(h.Posicao)) Mudar(h, andar.Descidas[h.Posicao], Andares[andar.Descidas[h.Posicao]].Chegada);
+        else if (!Caminhar(h, andar, Alvo.Covil)) h.Expedicao = false;
     }
 
-    private void AbaterDragao(Habitante h)
+    private void AbaterChefe(Habitante h, Monstro m)
     {
-        DragoesAbatidos++;
-        Tesouro += 5000;
+        ChefesAbatidos++;
+        Tesouro += m.Especie == Especie.Dragao ? 5000 : 1500;
         foreach (var outro in Habitantes) outro.Expedicao = false;
-        Anotar($"** {h.NomeCompleto} derruba o DRAGÃO! O tesouro dele vai pra vila. **");
+        Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **");
     }
 }

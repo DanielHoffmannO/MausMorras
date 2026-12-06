@@ -23,6 +23,9 @@ public sealed partial class Mundo
             return;
         }
 
+        if (h.Ordem.Count > 0 && h.Vida >= h.VidaMaxima * 0.3) { Obedecer(h, andar); return; }
+        h.Ordem.Clear();
+
         var limiar = h.Oficio == Oficio.Guerreira ? 0.35 : 0.5;
         if (h.Vida < h.VidaMaxima * limiar || h.Fome > 65 || h.Carga >= 12) h.Voltando = true;
         if (h.Voltando) { Voltar(h, andar); return; }
@@ -45,6 +48,12 @@ public sealed partial class Mundo
             case Oficio.Lenhador: Colher(h, andar, Alvo.Madeira); break;
             case Oficio.Pescador: Colher(h, andar, Alvo.Peixe); break;
         }
+    }
+
+    private void Obedecer(Habitante h, Andar andar)
+    {
+        h.Acao = h.Ordem.Count > 1 ? "cumprindo uma ordem" : "chegando ao destino";
+        IrPara(h, andar, h.Ordem.Dequeue());
     }
 
     // --- crianças -----------------------------------------------------------------------------
@@ -86,8 +95,7 @@ public sealed partial class Mundo
         {
             if (UsarAcampamento(h, andar)) return;
             h.Acao = "voltando pra vila";
-            if (h.Posicao == andar.Chegada) Mudar(h, h.Andar - 1, Andares[h.Andar - 1].Escada!.Value);
-            else Caminhar(h, andar, Alvo.Subir);
+            Subir(h, andar);
             return;
         }
 
@@ -238,7 +246,7 @@ public sealed partial class Mundo
             return;
         }
 
-        if (h.Andar < AndarDesejado(h)) { Descer(h, andar, "descendo"); return; }
+        if (QuerDescer(h, andar)) { Descer(h, andar, "descendo"); return; }
 
         h.Acao = "explorando";
         if (Caminhar(h, andar, Alvo.Fronteira)) return;
@@ -248,21 +256,31 @@ public sealed partial class Mundo
     }
 
     /// <summary>
-    /// Quanto maior o nível, mais fundo a pessoa se arrisca; e quando um andar já está quase todo
-    /// mapeado, a colônia inteira passa pro seguinte.
+    /// Dentro de uma masmorra, vai-se ao primeiro andar ainda por explorar; passado isso, quanto maior
+    /// o nível, mais fundo a pessoa se arrisca.
     /// </summary>
-    private int AndarDesejado(Habitante h)
+    private bool QuerDescer(Habitante h, Andar andar)
     {
-        var fronteira = Enumerable.Range(1, Profundidade - 1)
-            .FirstOrDefault(n => Andares[n].TotalExplorado < Andares[n].TotalCaminhavel * 0.9, Profundidade - 1);
-        return Math.Max(fronteira, Math.Min(Profundidade - 1, 1 + (h.Nivel - 1) / 2));
+        if (andar.Descidas.Count == 0) return false;
+
+        var daMasmorra = Andares.Where(a => a.Masmorra == andar.Masmorra).ToList();
+        var inexplorado = daMasmorra.OrderBy(a => a.Profundidade).FirstOrDefault(a => !a.Explorado);
+        var maisFundo = daMasmorra.Max(a => a.Profundidade);
+        var desejado = Math.Max(inexplorado?.Profundidade ?? 0, Math.Min(maisFundo, 1 + (h.Nivel - 1) / 2));
+        return andar.Profundidade < desejado;
     }
 
     private void Descer(Habitante h, Andar andar, string acao)
     {
         h.Acao = acao;
-        if (h.Posicao == andar.Escada) Mudar(h, h.Andar + 1, Andares[h.Andar + 1].Chegada);
+        if (andar.Descidas.TryGetValue(h.Posicao, out var filho)) Mudar(h, filho, Andares[filho].Chegada);
         else Caminhar(h, andar, Alvo.Descer);
+    }
+
+    private void Subir(Habitante h, Andar andar)
+    {
+        if (h.Posicao == andar.Chegada && andar.Pai is { } pai) Mudar(h, pai, andar.NoPai);
+        else Caminhar(h, andar, Alvo.Subir);
     }
 
     private void Guerrear(Habitante h, Andar andar)
@@ -270,18 +288,17 @@ public sealed partial class Mundo
         if (h.Expedicao) { Expedicionar(h, andar); return; }
 
         // invasão chama de volta quem está nos andares rasos
-        if (h.Andar is 1 or 2 && Monstros[0].Count > 0)
+        if (h.Andar > 0 && andar.Profundidade <= 2 && Monstros[0].Any(m => m.Invasor))
         {
             h.Acao = "correndo pra defender a vila";
-            if (h.Posicao == andar.Chegada) Mudar(h, h.Andar - 1, Andares[h.Andar - 1].Escada!.Value);
-            else Caminhar(h, andar, Alvo.Subir);
+            Subir(h, andar);
             return;
         }
 
-        var faro = h.Andar == 0 ? Andar.SemCaminho - 1 : 35;
-        if (andar.Distancia(Alvo.Monstro, h.Posicao) is > 0 and var d && d <= faro)
+        var faro = h.Andar == 0 ? 90 : 35;
+        if (h.Vida > h.VidaMaxima * 0.6 && andar.Distancia(Alvo.Monstro, h.Posicao) is > 0 and var d && d <= faro)
         {
-            h.Acao = h.Andar == 0 ? "combatendo invasores" : "caçando monstros";
+            h.Acao = h.Andar == 0 ? "caçando na mata" : "caçando monstros";
             if (Caminhar(h, andar, Alvo.Monstro)) return;
         }
 

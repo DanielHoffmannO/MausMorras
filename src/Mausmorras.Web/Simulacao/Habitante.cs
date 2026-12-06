@@ -32,6 +32,10 @@ public sealed class Habitante
     /// <summary>Ciclos que faltam de treino na arena.</summary>
     public int Treino { get; set; }
     public bool Expedicao { get; set; }
+    /// <summary>Em que andar está o chefe que a expedição caça.</summary>
+    public int AndarDaExpedicao { get; set; }
+    /// <summary>Caminho que o jogador mandou seguir; enquanto houver passos, ele vale mais que a rotina.</summary>
+    public Queue<Posicao> Ordem { get; } = new();
 
     public string NomeCompleto => $"{Nome} {Sobrenome}";
 }

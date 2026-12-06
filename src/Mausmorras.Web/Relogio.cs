@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Mausmorras.Nucleo.Mapa;
 using Mausmorras.Web.Simulacao;
 
 namespace Mausmorras.Web;
@@ -17,6 +19,26 @@ sealed class Relogio : BackgroundService
         while (await timer.WaitForNextTickAsync(parar))
             for (var i = 0; i < Velocidade; i++)
                 lock (_trava) _mundo.Avancar();
+    }
+
+    /// <summary>Executa um comando do jogador, vindo do navegador.</summary>
+    public void Executar(JsonElement comando)
+    {
+        if (!comando.TryGetProperty("cmd", out var nome)) return;
+
+        int Inteiro(string campo) => comando.TryGetProperty(campo, out var v) && v.TryGetInt32(out var n) ? n : -1;
+        string Texto(string campo) => comando.TryGetProperty(campo, out var v) ? v.GetString() ?? "" : "";
+
+        lock (_trava)
+            switch (nome.GetString())
+            {
+                case "poder": _mundo.InvocarPoder(Texto("nome")); break;
+                case "ordem": _mundo.Ordenar(Inteiro("id"), new Posicao(Inteiro("x"), Inteiro("y"))); break;
+                case "construir": _mundo.ConstruirEm(Texto("tipo"), new Posicao(Inteiro("x"), Inteiro("y"))); break;
+                case "oficio" when Enum.IsDefined(typeof(Oficio), Inteiro("oficio")):
+                    _mundo.MudarOficio(Inteiro("id"), (Oficio)Inteiro("oficio"));
+                    break;
+            }
     }
 
     public object Fotografar(int andar, bool comMapa)

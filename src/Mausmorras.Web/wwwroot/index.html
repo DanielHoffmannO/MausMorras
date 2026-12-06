@@ -25,6 +25,9 @@ button.ativo{background:var(--destaque);color:var(--bg)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 aside{display:flex;flex-direction:column;gap:6px;min-height:0}
 #ficha{min-height:4.2em}
+#cursor{position:absolute;left:6px;bottom:6px;padding:1px 6px;background:rgba(13,14,18,.85);color:var(--apoio);font-size:12px;pointer-events:none;max-width:90%}
+details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
+#dica{color:var(--apoio);font-size:12px;margin-top:4px}
 #cronica{height:140px;overflow:auto;color:var(--apoio);font-size:12px}
 #gente{flex:1;display:flex;flex-direction:column;padding:2px 0 4px}
 #lista{height:100%;overflow:auto}
@@ -41,11 +44,17 @@ aside{display:flex;flex-direction:column;gap:6px;min-height:0}
   <div class="grupo" id="andares"></div>
   <div class="grupo" id="velocidades"></div>
   <div id="numeros">conectando…</div>
-  <div style="color:var(--apoio);font-size:12px"><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos</div>
+  <div style="color:var(--apoio);font-size:12px"><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos</div>
 </fieldset></header>
-<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas></div></fieldset>
+<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><div id="cursor"></div></div></fieldset>
 <aside>
   <fieldset><legend>Selecionado</legend><div id="ficha">Clique num @ ou num nome pra acompanhar.</div></fieldset>
+  <fieldset><legend>Ferramentas</legend>
+    <div class="grupo" id="modos"></div>
+    <div class="grupo" id="oficios"></div>
+    <div id="dica"></div>
+    <details><summary>Poderes</summary><div class="grupo" id="poderes"></div></details>
+  </fieldset>
   <fieldset><legend>Crônica</legend><div id="cronica"></div></fieldset>
   <fieldset id="gente"><legend>Habitantes</legend><div id="lista"></div></fieldset>
 </aside>
@@ -58,28 +67,34 @@ const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a']
   ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c'],['Θ','#c9974a'],['¤','#d4af37']];
 const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9']];
 // rato, goblin, orc, troll, dragão
-const MONSTROS = [['r','#a8887a'],['g','#8fd14f'],['O','#e8622e'],['T','#ff4d4d'],['D','#ffd23f']];
+const MONSTROS = [['r','#a8887a'],['g','#8fd14f'],['O','#e8622e'],['T','#ff4d4d'],['D','#ffd23f'],['w','#b9c2cc'],['G','#c98a4b'],['H','#d45fbf'],['W','#7fe0ff']];
+const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado'];
+const MODOS = [['Selecionar','selecionar'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre']];
+const LOTES = {casa:[2,2], lavoura:[6,2], torre:[1,1]};
+const PODERES = [['Invasão','invasao'],['Dragão','dragao'],['Desabamento','desabamento'],['+500 comida','comida'],['+500 madeira','madeira'],['+500 tesouro','tesouro'],['Curar todos','cura'],['Bênção','bencao'],['+10 gente','imigrantes'],['Mais monstros','monstros']];
+const DICAS = {selecionar:'Clique num @ ou num nome pra acompanhar.', ordenar:'Selecione alguém e clique no mapa: ele vai até lá.', casa:'Clique na vila pra construir (precisa de madeira).', lavoura:'Clique na vila pra plantar (precisa de madeira).', torre:'Clique na vila pra erguer uma torre (precisa de madeira).'};
 const ESTACOES = {Primavera:'primavera',Verao:'verão',Outono:'outono',Inverno:'inverno'};
 const FUNDO = '#0d0e12', PROPORCAO = 1.6;
 const $ = id => document.getElementById(id);
 const tela = $('tela'), ctx = tela.getContext('2d');
 let celulas = null, sujo = true;
 const atlas = new Map();
-let estado = null, andar = 0, seguido = null, ws = null;
+let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cursor = null, recentrar = true;
 let zoom = 10, centro = {x:120, y:80};
 
 function enviar(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function conectar(){
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => enviar({andar});
-  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) celulas = Uint8Array.from(atob(d.mapa), c => c.charCodeAt(0)); atualizar(); sujo = true; };
+  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) celulas = Uint8Array.from(atob(d.mapa), c => c.charCodeAt(0)); if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
+    atualizar(); sujo = true; };
   ws.onclose = () => { $('numeros').textContent = 'desconectado, tentando de novo…'; setTimeout(conectar, 2000); };
 }
-function irPara(n){ if (n === andar) return; andar = n; celulas = null; sujo = true; enviar({andar}); }
+function irPara(n, recentralizar = true){ if (n === andar) return; andar = n; celulas = null; sujo = true; recentrar = recentralizar; enviar({andar}); }
 function seguir(id){
   seguido = id;
   const h = estado.habitantes.find(h => h.id === id);
-  if (h){ irPara(h.andar); centro = {x:h.x+.5, y:h.y+.5}; zoom = Math.max(zoom, 11); }
+  if (h){ irPara(h.andar, false); centro = {x:h.x+.5, y:h.y+.5}; zoom = Math.max(zoom, 11); }
   atualizar();
 }
 function botoes(el, itens){
@@ -88,20 +103,43 @@ function botoes(el, itens){
 }
 function atualizar(){
   const d = estado;
-  botoes($('andares'), d.andares.map((a,i) => ({texto:(i ? 'Caverna '+i+' · '+a.explorado+'%' : 'Vila')+' · '+a.gente, ativo:i===andar, clique:() => { seguido = null; irPara(i); }})));
+  botoes($('andares'), d.andares.map((a,i) => ({texto:(i ? a.nome+' · '+a.explorado+'%' : 'Vila')+' · '+a.gente, ativo:i===andar, clique:() => { seguido = null; irPara(i); }})));
   botoes($('velocidades'), [['Pausa',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
-  $('numeros').innerHTML = ['vivos '+d.vivos,'crianças '+d.criancas,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' · '+ESTACOES[d.estacao]+' · '+(d.noite ? 'noite' : 'dia'),d.era.toUpperCase(),'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'guerreiras '+d.guerreiras,'expedição '+d.expedicao,'dragões abatidos '+d.dragoes,'abates '+d.abates,'invasões '+d.invasoes,'invasores '+d.invasores,'mortes '+d.mortes]
+  $('numeros').innerHTML = ['vivos '+d.vivos,'crianças '+d.criancas,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' · '+ESTACOES[d.estacao]+' · '+(d.noite ? 'noite' : 'dia'),d.era.toUpperCase(),'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'guerreiras '+d.guerreiras,'expedição '+d.expedicao,'chefes abatidos '+d.chefes,'abates '+d.abates,'invasões '+d.invasoes,'invasores '+d.invasores,'mortes '+d.mortes]
     .map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
-  $('titulo').textContent = andar ? 'Caverna ' + andar : 'Vila';
+  $('titulo').textContent = d.andares[andar].nome === 'Vila' ? 'Vila' : 'Caverna ' + d.andares[andar].nome;
   const h = d.habitantes.find(h => h.id === seguido);
-  $('ficha').textContent = h ? `${h.nome} — ${h.crianca ? 'Criança' : OFICIOS[h.oficio][0] + (h.expedicao ? ' (em expedição)' : '')}, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${h.andar ? 'caverna '+h.andar : 'vila'})`
+  $('ficha').textContent = h ? `${h.nome} — ${h.crianca ? 'Criança' : OFICIOS[h.oficio][0] + (h.expedicao ? ' (em expedição)' : '')}, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${d.andares[h.andar].nome === 'Vila' ? 'vila' : 'caverna '+d.andares[h.andar].nome})`
     : seguido ? 'Não está mais entre nós.' : 'Clique num @ ou num nome pra acompanhar.';
-  if (h){ if (h.andar !== andar) irPara(h.andar); else centro = {x:h.x+.5, y:h.y+.5}; }
+  if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
+  ferramentas(h);
   $('cronica').replaceChildren(...d.cronica.map(t => Object.assign(document.createElement('div'), {textContent:t})));
   const lista = $('lista'), gente = [...d.habitantes].sort((a,b) => b.nivel - a.nivel || a.id - b.id);
   while (lista.children.length < gente.length){ const l = document.createElement('div'); l.append(document.createElement('b'), document.createElement('span')); lista.appendChild(l); }
   while (lista.children.length > gente.length) lista.lastChild.remove();
   gente.forEach((g, i) => { const l = lista.children[i]; l.className = g.id === seguido ? 'ativo' : ''; l.firstChild.textContent = g.nome; l.firstChild.style.color = OFICIOS[g.oficio][1]; l.lastChild.textContent = 'nv '+g.nivel+' · '+g.acao; l.onpointerdown = () => seguir(g.id); });
+}
+function ferramentas(h){
+  botoes($('modos'), MODOS.map(([texto, m]) => ({texto, ativo:modo===m, clique:() => { modo = m; sujo = true; if (estado) atualizar(); }})));
+  $('dica').textContent = DICAS[modo] + (modo === 'ordenar' && seguido && h ? ' (mandando ' + h.nome + ')' : '');
+  const oficios = h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];
+  $('oficios').style.display = oficios.length ? '' : 'none';
+  if (oficios.length) botoes($('oficios'), oficios);
+  if (!$('poderes').children.length) botoes($('poderes'), PODERES.map(([texto, nome]) => ({texto, clique:() => enviar({cmd:'poder', nome})})));
+}
+function celulaSob(clientX, clientY){
+  const r = tela.getBoundingClientRect();
+  return {x: Math.floor(centro.x + (clientX-r.left-r.width/2)/zoom), y: Math.floor(centro.y + (clientY-r.top-r.height/2)/(zoom*PROPORCAO))};
+}
+function descreverCursor(){
+  if (!cursor || !estado || !celulas || cursor.x < 0 || cursor.y < 0 || cursor.x >= estado.largura || cursor.y >= estado.altura) return '';
+  const v = celulas[cursor.y*estado.largura + cursor.x];
+  let t = cursor.x+','+cursor.y+' · '+(v === 255 ? 'inexplorado' : NOMES_DE_CELULA[v] || '?');
+  const g = estado.habitantes.find(g => g.andar === andar && g.x === cursor.x && g.y === cursor.y);
+  if (g) t += ' · ' + g.nome + ' (' + g.acao + ')';
+  const m = estado.monstros.find(m => m[0] === cursor.x && m[1] === cursor.y);
+  if (m) t += ' · ' + ['rato','goblin','orc','troll','DRAGÃO','lobo','ogro','GIGANTE','WYVERN'][m[2]];
+  return t;
 }
 // cada símbolo é desenhado uma vez por tamanho/cor e depois só copiado: dá conta da tela inteira
 function simbolo(ch, cor, w, h){
@@ -151,6 +189,11 @@ function desenhar(){
       ctx.fillStyle = '#e8e2d0'; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
     }
   });
+  if (cursor && (LOTES[modo] && andar === 0 || modo === 'ordenar')){
+    const [lw, lh] = LOTES[modo] || [1, 1];
+    ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 2*dpr;
+    ctx.strokeRect(ox+cursor.x*w, oy+cursor.y*h, lw*w, lh*h);
+  }
   if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.38)'; ctx.fillRect(0, 0, largura, altura); }
 }
 const dedos = new Map(); let arrastou = 0;
@@ -162,18 +205,24 @@ function aproximar(f, x, y){
 tela.onwheel = e => { e.preventDefault(); aproximar(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); };
 tela.onpointerdown = e => { tela.setPointerCapture(e.pointerId); dedos.set(e.pointerId, e); if (dedos.size === 1) arrastou = 0; };
 tela.onpointermove = e => {
+  cursor = celulaSob(e.clientX, e.clientY);
+  $('cursor').textContent = descreverCursor();
+  if (LOTES[modo] || modo === 'ordenar') sujo = true;
   const antes = dedos.get(e.pointerId); if (!antes) return;
   const outro = [...dedos.values()].find(d => d.pointerId !== e.pointerId);
   const dx = e.clientX - antes.clientX, dy = e.clientY - antes.clientY;
   arrastou += Math.abs(dx) + Math.abs(dy);
   if (outro){ const a = Math.hypot(antes.clientX-outro.clientX, antes.clientY-outro.clientY), b = Math.hypot(e.clientX-outro.clientX, e.clientY-outro.clientY); if (a) aproximar(b/a, (e.clientX+outro.clientX)/2, (e.clientY+outro.clientY)/2); }
-  else if (arrastou > 4){ seguido = null; centro.x -= dx/zoom; centro.y -= dy/(zoom*PROPORCAO); sujo = true; }
+  else if (arrastou > 4){ if (modo === 'selecionar') seguido = null; centro.x -= dx/zoom; centro.y -= dy/(zoom*PROPORCAO); sujo = true; }
   dedos.set(e.pointerId, e);
 };
 tela.onpointerup = tela.onpointercancel = e => {
   dedos.delete(e.pointerId);
   if (arrastou > 4 || !estado || e.type !== 'pointerup') return;
-  const r = tela.getBoundingClientRect(), x = centro.x + (e.clientX-r.left-r.width/2)/zoom, y = centro.y + (e.clientY-r.top-r.height/2)/(zoom*PROPORCAO);
+  const alvo = celulaSob(e.clientX, e.clientY);
+  if (modo === 'ordenar') { if (seguido) enviar({cmd:'ordem', id:seguido, x:alvo.x, y:alvo.y}); return; }
+  if (LOTES[modo]) { if (andar === 0) enviar({cmd:'construir', tipo:modo, x:alvo.x, y:alvo.y}); return; }
+  const x = alvo.x + .5, y = alvo.y + .5;
   const perto = estado.habitantes.filter(h => h.andar === andar).map(h => [Math.hypot(h.x+.5-x, (h.y+.5-y)*PROPORCAO), h.id]).sort((a,b) => a[0]-b[0])[0];
   if (perto && perto[0]*zoom < 18) seguir(perto[1]);
 };

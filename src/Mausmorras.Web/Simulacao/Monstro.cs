@@ -20,6 +20,10 @@ public sealed class Monstro
             Especie.Goblin => (18, 5, 9),
             Especie.Orc => (36, 8, 10),
             Especie.Troll => (75, 12, 8),
+            Especie.Lobo => (30, 7, 12),
+            Especie.Ogro => (130, 16, 10),
+            Especie.Gigante => (380, 26, 12),
+            Especie.Wyvern => (520, 21, 20),
             _ => (700, 22, 16)
         };
         return new Monstro { Especie = especie, Posicao = posicao, Vida = vida, Forca = forca, Faro = faro, Invasor = invasor };
@@ -31,6 +35,13 @@ public sealed class Monstro
         Especie.Goblin => "um goblin",
         Especie.Orc => "um orc",
         Especie.Troll => "um troll",
+        Especie.Lobo => "um lobo",
+        Especie.Ogro => "um ogro",
+        Especie.Gigante => "um GIGANTE",
+        Especie.Wyvern => "uma WYVERN",
         _ => "o DRAGÃO"
     };
+
+    public bool EhChefe => Especie is Especie.Dragao or Especie.Gigante or Especie.Wyvern;
+    public bool EhSelvagem => Especie is Especie.Lobo or Especie.Ogro or Especie.Gigante or Especie.Wyvern;
 }
