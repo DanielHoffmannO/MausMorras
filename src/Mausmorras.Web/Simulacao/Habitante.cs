@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Web.Simulacao;
@@ -35,6 +36,7 @@ public sealed class Habitante
     /// <summary>Em que andar está o chefe que a expedição caça.</summary>
     public int AndarDaExpedicao { get; set; }
     /// <summary>Caminho que o jogador mandou seguir; enquanto houver passos, ele vale mais que a rotina.</summary>
+    [JsonIgnore] // uma ordem em andamento não vale a pena guardar no save
     public Queue<Posicao> Ordem { get; } = new();
 
     public string NomeCompleto => $"{Nome} {Sobrenome}";

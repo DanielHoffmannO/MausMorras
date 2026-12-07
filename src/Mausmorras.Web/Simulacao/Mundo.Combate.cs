@@ -7,6 +7,7 @@ public sealed partial class Mundo
 {
     public int Invasoes { get; private set; }
     public int ChefesAbatidos { get; private set; }
+    public bool TemDragaoVivo => Monstros[_andarDoDragao].Any(m => m.Especie == Especie.Dragao);
 
     private void Lutar(Habitante h, Monstro m)
     {
@@ -116,9 +117,13 @@ public sealed partial class Mundo
 
     // --- expedições contra chefes --------------------------------------------------------------
 
-    /// <summary>O chefe que vale uma expedição: primeiro os da mata, depois o dragão.</summary>
-    private int? EscolherChefe() =>
-        Andares[0].TemChefe ? 0 : Andares[_andarDoDragao].TemDragao ? _andarDoDragao : null;
+    /// <summary>As expedições se revezam entre o dragão e os gigantes da mata, que renascem sem parar.</summary>
+    private int? EscolherChefe()
+    {
+        var dragao = Andares[_andarDoDragao].TemDragao;
+        if (dragao && (Ciclo / 600 % 2 == 0 || !Andares[0].TemChefe)) return _andarDoDragao;
+        return Andares[0].TemChefe ? 0 : null;
+    }
 
     private void ConvocarExpedicao()
     {
@@ -149,7 +154,7 @@ public sealed partial class Mundo
         // fora do caminho (ou na vila, com o alvo lá embaixo): sobe ou desce até chegar
         if (alvo == 0 || !andar.NoCaminhoDoCovil) { h.Acao = "marchando pro chefe"; Subir(h, andar); return; }
         h.Acao = "marchando pro covil do dragão";
-        if (andar.Covil.Contains(h.Posicao)) Mudar(h, andar.Descidas[h.Posicao], Andares[andar.Descidas[h.Posicao]].Chegada);
+        if (andar.Covil.Contains(h.Posicao)) DescerPelaCorda(h, andar.Descidas[h.Posicao]);
         else if (!Caminhar(h, andar, Alvo.Covil)) h.Expedicao = false;
     }
 

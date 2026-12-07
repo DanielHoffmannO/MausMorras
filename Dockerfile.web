@@ -11,6 +11,8 @@ RUN dotnet /app/Mausmorras.Web.dll --teste $CICLOS
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
-ENV ASPNETCORE_HTTP_PORTS=8080
+ENV ASPNETCORE_HTTP_PORTS=8080 MAUSMORRAS_DADOS=/dados
+# o save do mundo fica aqui: monte um volume pra ele sobreviver à recriação do container
+VOLUME /dados
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Mausmorras.Web.dll"]

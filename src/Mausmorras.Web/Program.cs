@@ -11,6 +11,7 @@ if (args.Contains("--teste"))
 }
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<Arquivo>();
 builder.Services.AddSingleton<Relogio>();
 builder.Services.AddHostedService(s => s.GetRequiredService<Relogio>());
 var app = builder.Build();

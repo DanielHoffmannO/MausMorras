@@ -22,6 +22,22 @@ public sealed partial class Mundo
         if (Ciclo % 90 == 0) Procriar();
         if (Ciclo % 600 == 300) ConvocarExpedicao();
         if (Ciclo % 900 == 0) ReceberCaravana();
+        if (Ciclo % (CiclosPorDia * 4) == InicioDaNoite) Festejar();
+    }
+
+    /// <summary>Com o cofre cheio e a taverna de pé, a vila faz festa: todos comem bem e aprendem um com o outro.</summary>
+    private void Festejar()
+    {
+        var custo = Habitantes.Count * 20;
+        if (!TemTaverna || Tesouro < custo) return;
+
+        Tesouro -= custo;
+        foreach (var h in Habitantes)
+        {
+            h.Fome = 0;
+            if (!h.Crianca) GanharExperiencia(h, h.Nivel);
+        }
+        Anotar("** Festa na praça! A vila come, canta e troca histórias. **");
     }
 
     private void AnunciarDia()

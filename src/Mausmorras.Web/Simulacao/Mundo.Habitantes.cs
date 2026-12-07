@@ -168,13 +168,16 @@ public sealed partial class Mundo
         if (!Caminhar(h, andar, Alvo.Comida)) Passear(h, andar);
     }
 
+    private static int PrecoDaForja(int nivelAtual) => 60 + nivelAtual * 40;
+
     private void Forjar(Habitante h)
     {
         // guarda uma reserva até a arena e o mercado existirem
         if (!TemFerraria || Tesouro < 60 + (TemArena && TemMercado ? 0 : 100)) return;
         var guerreira = h.Oficio == Oficio.Guerreira;
-        if (h.Arma < (guerreira ? 8 : 3)) { h.Arma++; Tesouro -= 60; }
-        else if (h.Armadura < (guerreira ? 6 : 3)) { h.Armadura++; Tesouro -= 60; }
+        // cada melhoria custa mais que a anterior
+        if (h.Arma < (guerreira ? 14 : 6) && Tesouro >= PrecoDaForja(h.Arma)) { Tesouro -= PrecoDaForja(h.Arma); h.Arma++; }
+        else if (h.Armadura < (guerreira ? 12 : 6) && Tesouro >= PrecoDaForja(h.Armadura)) { Tesouro -= PrecoDaForja(h.Armadura); h.Armadura++; }
     }
 
     // --- trabalho -----------------------------------------------------------------------------
@@ -273,14 +276,30 @@ public sealed partial class Mundo
     private void Descer(Habitante h, Andar andar, string acao)
     {
         h.Acao = acao;
-        if (andar.Descidas.TryGetValue(h.Posicao, out var filho)) Mudar(h, filho, Andares[filho].Chegada);
+        if (andar.Descidas.TryGetValue(h.Posicao, out var filho)) DescerPelaCorda(h, filho);
         else Caminhar(h, andar, Alvo.Descer);
+    }
+
+    // Um andar todo mapeado ganha um elevador de corda: quem passa por ele não precisa atravessá-lo a pé.
+    // Sem isso a fome obrigava todo mundo a voltar antes de chegar nos andares fundos.
+    private void DescerPelaCorda(Habitante h, int destino)
+    {
+        while (Andares[destino] is { Explorado: true, Descidas.Count: > 0 } passagem)
+            destino = passagem.Descidas.Values.First();
+        Mudar(h, destino, Andares[destino].Chegada);
     }
 
     private void Subir(Habitante h, Andar andar)
     {
-        if (h.Posicao == andar.Chegada && andar.Pai is { } pai) Mudar(h, pai, andar.NoPai);
-        else Caminhar(h, andar, Alvo.Subir);
+        if (h.Posicao != andar.Chegada || andar.Pai is not { } pai) { Caminhar(h, andar, Alvo.Subir); return; }
+
+        var destino = andar.NoPai;
+        while (Andares[pai] is { Explorado: true, Pai: { } acima } passagem)
+        {
+            destino = passagem.NoPai;
+            pai = acima;
+        }
+        Mudar(h, pai, destino);
     }
 
     private void Guerrear(Habitante h, Andar andar)

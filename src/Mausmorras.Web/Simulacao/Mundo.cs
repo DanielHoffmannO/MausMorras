@@ -53,15 +53,15 @@ public sealed partial class Mundo
     // os campos de distância são recalculados de tempos em tempos, um andar por vez, pra diluir o custo
     private void ManterCampos()
     {
-        var vez = (int)(Ciclo % Andares.Count);
-        var monstros = Monstros[vez];
-        // na superfície, os guerreiros só saem atrás de invasores e da caça menor; gigantes e wyverns ficam pras expedições
-        Andares[vez].MarcarMonstros(
-            monstros.Where(m => !m.EhChefe && (vez > 0 || m.Invasor || m.Especie is Especie.Lobo or Especie.Ogro)),
-            monstros.Where(m => m.EhChefe).ToList());
+        MarcarMonstros((int)(Ciclo % Andares.Count));
         if (Ciclo % 4 == 0) Andares[(int)(Ciclo / 4 % Andares.Count)].Renovar();
         if (Ciclo % 100 == 0) AtualizarDescidas();
     }
+
+    // na superfície, os guerreiros só saem atrás de invasores e da caça menor; gigantes e wyverns ficam pras expedições
+    private void MarcarMonstros(int n) => Andares[n].MarcarMonstros(
+        Monstros[n].Where(m => !m.EhChefe && (n > 0 || m.Invasor || m.Especie is Especie.Lobo or Especie.Ogro)),
+        Monstros[n].Where(m => m.EhChefe).ToList());
 
     private void EnterrarMortos()
     {

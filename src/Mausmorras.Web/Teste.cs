@@ -26,7 +26,7 @@ static class Teste
             Console.WriteLine(
                 $"dia {mundo.Dia,3} {mundo.Estacao,-9} vivos {mundo.Habitantes.Count,3} (crianças {mundo.Habitantes.Count(h => h.Crianca),2}, guerreiras {mundo.Habitantes.Count(h => h.Oficio == Oficio.Guerreira),2}) " +
                 $"mortes {mundo.Mortes,4} nasc {mundo.Nascimentos,3} comida {mundo.Comida,5} madeira {mundo.Madeira,5} tesouro {mundo.Tesouro,6} " +
-                $"casas {mundo.Casas,3} era {mundo.Era,-12} arena {(mundo.TemArena ? 's' : 'n')} mercado {(mundo.TemMercado ? 's' : 'n')} exped {mundo.Habitantes.Count(h => h.Expedicao)} explorado {explorado}% invasões {mundo.Invasoes,2} chefes {mundo.ChefesAbatidos} mata {selvagens} " +
+                $"casas {mundo.Casas,3} era {mundo.Era,-12} arena {(mundo.TemArena ? 's' : 'n')} mercado {(mundo.TemMercado ? 's' : 'n')} exped {mundo.Habitantes.Count(h => h.Expedicao)} explorado {explorado}% invasões {mundo.Invasoes,2} chefes {mundo.ChefesAbatidos} dragão {(mundo.TemDragaoVivo ? "vivo" : "morto")} mata {selvagens} " +
                 $"nívelMáx {mundo.Habitantes.Max(h => h.Nivel),2} parados {parados,3} {relogio.Elapsed.TotalMilliseconds / i:0.0}ms/ciclo");
         }
     }
@@ -46,6 +46,13 @@ static class Teste
         foreach (var tipo in new[] { "casa", "lavoura", "torre" })
             mundo.ConstruirEm(tipo, new Mausmorras.Nucleo.Mapa.Posicao(praca.X + 25, praca.Y + 20));
         for (var i = 0; i < 100; i++) mundo.Avancar();
+
+        var dados = mundo.Salvar();
+        var carregado = Mundo.Carregar(dados, 2);
+        if (!carregado.Salvar().AsSpan().SequenceEqual(dados)) throw new InvalidOperationException("o save não volta igual");
+        for (var i = 0; i < 300; i++) carregado.Avancar();
+        Console.WriteLine($"save ok · {dados.Length / 1024} KB · {carregado.Habitantes.Count} habitantes depois de carregar");
+
         Console.WriteLine("comandos ok · " + string.Join(" | ", mundo.Cronica.Reverse().Take(6)));
     }
 }
