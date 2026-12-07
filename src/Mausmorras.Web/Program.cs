@@ -18,7 +18,8 @@ var app = builder.Build();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
-app.UseWebSockets();
+// derruba quem sumiu sem se despedir (notebook fechado, Wi-Fi caído), senão contaria como plateia
+app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30), KeepAliveTimeout = TimeSpan.FromSeconds(30) });
 
 app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
 {
@@ -27,6 +28,7 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
     using var socket = await contexto.WebSockets.AcceptWebSocketAsync();
     var visao = new Visao();
     var leitura = visao.Ouvir(socket, relogio, contexto.RequestAborted);
+    relogio.Entrar();
     try
     {
         var quadro = 0;
@@ -41,6 +43,7 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
         }
     }
     catch (Exception ex) when (ex is OperationCanceledException or WebSocketException) { }
+    finally { relogio.Sair(); }
 });
 
 app.Run();

@@ -10,19 +10,31 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
 {
     private static readonly TimeSpan IntervaloDoSave = TimeSpan.FromMinutes(2);
 
+    // sem ninguém assistindo, o mundo anda um ciclo a cada 20 passos do relógio (3s), pra poupar CPU
+    private const int PassosPorCicloSemPlateia = 20;
+
     private readonly object _trava = new();
+    private int _plateia;
     private Mundo _mundo = arquivo.Carregar() ?? new Mundo(Environment.TickCount);
 
     /// <summary>Multiplicador de cerca de 7 ciclos por segundo; 0 pausa.</summary>
     public volatile int Velocidade = 1;
 
+    public void Entrar() => Interlocked.Increment(ref _plateia);
+
+    public void Sair() => Interlocked.Decrement(ref _plateia);
+
     protected override async Task ExecuteAsync(CancellationToken parar)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(150));
         var ultimoSave = DateTime.UtcNow;
+        var passo = 0;
         while (await timer.WaitForNextTickAsync(parar))
         {
-            for (var i = 0; i < Velocidade; i++)
+            passo = (passo + 1) % PassosPorCicloSemPlateia;
+            var ciclos = Volatile.Read(ref _plateia) > 0 ? Velocidade
+                : passo == 0 ? Math.Min(Velocidade, 1) : 0;
+            for (var i = 0; i < ciclos; i++)
                 lock (_trava) _mundo.Avancar();
 
             if (DateTime.UtcNow - ultimoSave < IntervaloDoSave) continue;
