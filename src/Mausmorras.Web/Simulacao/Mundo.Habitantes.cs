@@ -1,5 +1,3 @@
-using Mausmorras.Nucleo.Mapa;
-
 namespace Mausmorras.Web.Simulacao;
 
 /// <summary>A rotina de cada habitante: decidir o que fazer, brincar, dormir, comer e descansar.</summary>

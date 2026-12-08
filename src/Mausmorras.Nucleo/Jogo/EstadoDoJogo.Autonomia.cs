@@ -1,5 +1,4 @@
 using Mausmorras.Nucleo.Entidades;
-using Mausmorras.Nucleo.Itens;
 using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Nucleo.Jogo;
