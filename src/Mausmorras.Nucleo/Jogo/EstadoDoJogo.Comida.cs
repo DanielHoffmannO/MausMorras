@@ -11,8 +11,7 @@ public sealed partial class EstadoDoJogo
     // alguemPrecisandoDeComida em PensarPersonagensAutonomos
     private void TentarAjudarComFome(Personagem ajudante, Personagem alvo)
     {
-        var comida = ajudante.Mochila.FirstOrDefault(it => it.Tipo == TipoDeItem.Comida);
-        if (comida is not null)
+        if (PrimeiraComida(ajudante) is not null)
         {
             if (EstaAdjacente(ajudante.Posicao, alvo.Posicao))
             {
@@ -31,15 +30,8 @@ public sealed partial class EstadoDoJogo
 
     private void TentarResolverFome(Personagem p)
     {
-        var comida = p.Mochila.FirstOrDefault(it => it.Tipo == TipoDeItem.Comida);
-        if (comida is not null)
-        {
-            ComerAlimento(p, comida);
-            p.Mochila.Remove(comida);
-            return;
-        }
-
-        TentarForragearOuCacar(p);
+        if (!ComerDaMochila(p))
+            TentarForragearOuCacar(p);
     }
 
     // cauda comum de qualquer busca autonoma de comida (sozinho, ajudando outro, ou cacando
@@ -153,11 +145,23 @@ public sealed partial class EstadoDoJogo
         TentarForragearOuCacar(p);
     }
 
+    private static Item? PrimeiraComida(Personagem p) => p.Mochila.FirstOrDefault(it => it.Tipo == TipoDeItem.Comida);
+
+    private bool ComerDaMochila(Personagem p)
+    {
+        if (PrimeiraComida(p) is not { } comida)
+            return false;
+
+        ComerAlimento(p, comida);
+        p.Mochila.Remove(comida);
+        return true;
+    }
+
     private static int ContarComida(Personagem p) => p.Mochila.Count(it => it.Tipo == TipoDeItem.Comida);
 
     private void DarComida(Personagem doador, Personagem receptor)
     {
-        var comida = doador.Mochila.FirstOrDefault(it => it.Tipo == TipoDeItem.Comida);
+        var comida = PrimeiraComida(doador);
         if (comida is null)
             return;
 

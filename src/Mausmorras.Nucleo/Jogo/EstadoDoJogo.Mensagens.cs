@@ -8,12 +8,7 @@ public sealed partial class EstadoDoJogo
     private string NomeDoAtor(Personagem p) =>
         ReferenceEquals(p, Personagem) ? "Você" : p.Nome;
 
-    private void AdicionarMensagem(string texto)
-    {
-        _mensagens.Add(texto);
-        if (_mensagens.Count > MaximoDeMensagens)
-            _mensagens.RemoveAt(0);
-    }
+    private void AdicionarMensagem(string texto) => Registrar(_mensagens, texto);
 
     private static readonly Dictionary<string, string[]> FalasPorEvento = new()
     {
@@ -40,10 +35,12 @@ public sealed partial class EstadoDoJogo
         AdicionarConversa($"{NomeDoAtor(p)}: {fala}");
     }
 
-    private void AdicionarConversa(string texto)
+    private void AdicionarConversa(string texto) => Registrar(_conversas, texto);
+
+    private static void Registrar(List<string> registro, string texto)
     {
-        _conversas.Add(texto);
-        if (_conversas.Count > MaximoDeMensagens)
-            _conversas.RemoveAt(0);
+        registro.Add(texto);
+        if (registro.Count > MaximoDeMensagens)
+            registro.RemoveAt(0);
     }
 }

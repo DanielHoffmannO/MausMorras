@@ -189,7 +189,7 @@ public sealed partial class EstadoDoJogo
     // quem esta em expedicao autonoma tambem nao esta na vila, mesmo sem ser o selecionado
     private bool EstaNaVila(Personagem p) =>
         !p.EstaEmExpedicao && (!ReferenceEquals(p, Personagem) || LocalAtual == TipoDeLocal.Vila);
-    private static bool EstaAdjacente(Posicao a, Posicao b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) <= 1;
+    private static bool EstaAdjacente(Posicao a, Posicao b) => DistanciaAte(a, b) <= 1;
     private static int DistanciaAte(Posicao a, Posicao b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
 
     private void AtualizarVisibilidade()
