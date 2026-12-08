@@ -78,7 +78,7 @@ public sealed partial class Mundo
             2 => Oficio.Pescador,
             _ => Oficio.Explorador
         };
-        if (Nascimentos % 5 == 0) Anotar($"{h.NomeCompleto} cresceu e virou {NomeDoOficio(h)}.");
+        if (Nascimentos % 25 == 0) Anotar($"{h.NomeCompleto} cresceu e virou {NomeDoOficio(h)}.");
     }
 
     private static string NomeDoOficio(Habitante h) => h.Oficio switch

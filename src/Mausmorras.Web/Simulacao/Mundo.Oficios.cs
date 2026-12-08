@@ -31,7 +31,7 @@ public sealed partial class Mundo
             TrocarOficio(voluntario, falta.Key);
             if (falta.Key == Oficio.Guerreira) recrutas++;
         }
-        if (recrutas >= 3) Anotar($"A vila arma {recrutas} novas guerreiras.");
+        if (recrutas >= 3 && Dia % DiasPorEstacao == 0) Anotar($"A vila arma {recrutas} novas guerreiras.");
     }
 
     private static void TrocarOficio(Habitante h, Oficio oficio)

@@ -56,7 +56,7 @@ public sealed partial class Mundo
                 if (_random.Next(2) == 0)
                 {
                     presa!.Vida -= DanoNoHabitante(m, presa);
-                    presa.Ferimento = $"nas garras de {m.Nome}";
+                    presa.Ferimento = m.Especie == Especie.Dragao ? "nas garras do DRAGÃO" : $"nas garras de {m.Nome}";
                 }
                 continue;
             }
@@ -121,7 +121,7 @@ public sealed partial class Mundo
         if (_mortesNaVespera is not { } antes) return;
         _mortesNaVespera = null;
         var baixas = Mortes - antes;
-        Anotar(baixas == 0 ? "A vila amanhece sem nenhuma baixa." : $"A vila amanhece e conta {baixas} {(baixas == 1 ? "morto" : "mortos")}.");
+        if (baixas > 0) Anotar($"A vila amanhece e conta {baixas} {(baixas == 1 ? "morto" : "mortos")}.");
     }
 
     private void Desabar()
