@@ -11,7 +11,7 @@ public abstract class PainelDeEstado : View
         _obterEstado = obterEstado;
     }
 
-    protected override bool OnDrawingContent(DrawContext context)
+    protected override bool OnDrawingContent(DrawContext? context)
     {
         ClearViewport(context);
         Desenhar(_obterEstado());

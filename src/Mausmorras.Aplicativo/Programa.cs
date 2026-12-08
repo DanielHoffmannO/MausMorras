@@ -2,7 +2,8 @@ using Mausmorras.Aplicativo.Renderizacao;
 using Mausmorras.Nucleo.Jogo;
 
 Application.ForceDriver = "dotnet";
-Application.Init();
+using var app = Application.Create();
+app.Init();
 
 const int larguraDoMundo = 220;
 const int alturaDoMundo = 110;
@@ -18,7 +19,7 @@ var janela = new Window
     Title = "Mausmorras (setas ou WASD move, I inventário, M minimapa, C constrói, F fogueira, P planta, Tab troca pessoa, Espaço alterna modo, F5 salva, F9 carrega, Esc sai)"
 };
 
-var visaoDoMapa = new VisaoDoMapa(estado, caminhoDoSave, larguraDoMundo, alturaDoMundo);
+var visaoDoMapa = new VisaoDoMapa(app, estado, caminhoDoSave, larguraDoMundo, alturaDoMundo);
 var painelStatus = new PainelStatus(() => visaoDoMapa.Estado) { Y = 0 };
 var painelMensagens = new PainelMensagens(() => visaoDoMapa.Estado) { Y = Pos.AnchorEnd(6), Width = Dim.Percent(60) };
 var painelConversa = new PainelConversa(() => visaoDoMapa.Estado) { X = Pos.Right(painelMensagens), Y = Pos.AnchorEnd(6), Width = Dim.Fill() };
@@ -66,7 +67,7 @@ janela.Add(painelStatus, visaoDoMapa, miniMapa, painelMensagens, painelConversa,
 if (File.Exists(caminhoDoSave))
 {
     // adiado pro primeiro tick do loop principal em vez de chamado direto aqui -- um MessageBox
-    // chamado antes da janela ter feito o primeiro layout via Application.Run trava o driver com
+    // chamado antes da janela ter feito o primeiro layout via app.Run trava o driver com
     // dimensoes de tela ainda invalidas (ArgumentOutOfRangeException ao auto-dimensionar o dialogo).
     // mesmo adiado, o tamanho reportado pelo driver pode continuar transitorio por mais alguns
     // ticks (ex: cliente web via ttyd, que so acerta o tamanho real depois de terminar de negociar
@@ -78,18 +79,18 @@ if (File.Exists(caminhoDoSave))
     void TentarMostrarDialogoDeBoot()
     {
         tentativasRestantes--;
-        var tela = Application.Instance.Screen;
+        var tela = app.Screen;
         var tamanhoPlausivel = tela.Width >= larguraMinimaParaDialogo && tela.Height >= alturaMinimaParaDialogo;
 
         if (!tamanhoPlausivel && tentativasRestantes > 0)
         {
-            Application.AddTimeout(TimeSpan.FromMilliseconds(100), () => { TentarMostrarDialogoDeBoot(); return false; });
+            app.AddTimeout(TimeSpan.FromMilliseconds(100), () => { TentarMostrarDialogoDeBoot(); return false; });
             return;
         }
 
         try
         {
-            var opcao = MessageBox.Query(Application.Instance, "Mausmorras", "Encontrado um jogo salvo. Continuar?", "Continuar", "Novo jogo");
+            var opcao = MessageBox.Query(app, "Mausmorras", "Encontrado um jogo salvo. Continuar?", "Continuar", "Novo jogo");
             if (opcao == 0 && visaoDoMapa.CarregarSemConfirmar())
                 AtualizarPaineis();
         }
@@ -101,7 +102,7 @@ if (File.Exists(caminhoDoSave))
         }
     }
 
-    Application.AddTimeout(TimeSpan.Zero, () => { TentarMostrarDialogoDeBoot(); return false; });
+    app.AddTimeout(TimeSpan.Zero, () => { TentarMostrarDialogoDeBoot(); return false; });
 }
 
 var contadorDeErros = 0;
@@ -111,11 +112,11 @@ var janelaDeErroConsecutivo = TimeSpan.FromSeconds(2);
 
 try
 {
-    Application.Run(janela, errorHandler: ex =>
+    app.Run(janela, errorHandler: ex =>
     {
         // rede de seguranca: sem isso, uma excecao nao tratada durante o loop de eventos derrubava o
         // processo inteiro e podia deixar o terminal do jogador preso em alternate-screen (cursor
-        // escondido, sem eco) ate um "reset" manual, ja que Application.Shutdown() nunca era alcancado
+        // escondido, sem eco) ate um "reset" manual, ja que o encerramento nunca era alcancado
         var agora = DateTime.UtcNow;
         contadorDeErros = agora - ultimoErroEm <= janelaDeErroConsecutivo ? contadorDeErros + 1 : 1;
         ultimoErroEm = agora;
@@ -135,5 +136,5 @@ try
 }
 finally
 {
-    Application.Shutdown();
+    app.Dispose();
 }

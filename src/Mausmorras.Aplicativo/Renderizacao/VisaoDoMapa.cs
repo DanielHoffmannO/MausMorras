@@ -12,6 +12,7 @@ public sealed class VisaoDoMapa : View
     private static readonly TimeSpan JanelaDeCliqueDuplo = TimeSpan.FromMilliseconds(400);
     private static readonly TimeSpan IntervaloTempoReal = TimeSpan.FromMilliseconds(400);
 
+    private readonly IApplication _app;
     private readonly string _caminhoDoSave;
     private readonly int _larguraDoMundo;
     private readonly int _alturaDoMundo;
@@ -34,8 +35,9 @@ public sealed class VisaoDoMapa : View
 
     public EstadoDoJogo Estado => _estado;
 
-    public VisaoDoMapa(EstadoDoJogo estado, string caminhoDoSave, int larguraDoMundo, int alturaDoMundo)
+    public VisaoDoMapa(IApplication app, EstadoDoJogo estado, string caminhoDoSave, int larguraDoMundo, int alturaDoMundo)
     {
+        _app = app;
         _estado = estado;
         _caminhoDoSave = caminhoDoSave;
         _larguraDoMundo = larguraDoMundo;
@@ -108,7 +110,7 @@ public sealed class VisaoDoMapa : View
         _ => Cores.Monstro
     };
 
-    protected override bool OnDrawingContent(DrawContext context)
+    protected override bool OnDrawingContent(DrawContext? context)
     {
         ClearViewport(context);
 
@@ -252,15 +254,15 @@ public sealed class VisaoDoMapa : View
 
     private bool Sair()
     {
-        var opcao = MessageBox.Query(Application.Instance, "Sair", "Sair do jogo?", "Sair sem salvar", "Salvar e sair", "Cancelar");
+        var opcao = MessageBox.Query(_app, "Sair", "Sair do jogo?", "Sair sem salvar", "Salvar e sair", "Cancelar");
         switch (opcao)
         {
             case 0:
-                Application.RequestStop();
+                _app.RequestStop();
                 break;
             case 1:
                 if (TentarSalvar())
-                    Application.RequestStop();
+                    _app.RequestStop();
                 break;
         }
 
@@ -282,7 +284,7 @@ public sealed class VisaoDoMapa : View
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            MessageBox.ErrorQuery(Application.Instance, "Erro ao salvar", ex.Message, "OK");
+            MessageBox.ErrorQuery(_app, "Erro ao salvar", ex.Message, "OK");
             return false;
         }
     }
@@ -292,7 +294,7 @@ public sealed class VisaoDoMapa : View
         if (!File.Exists(_caminhoDoSave))
             return false;
 
-        var opcao = MessageBox.Query(Application.Instance, "Carregar", "Isso substitui o progresso atual pelo último save. Continuar?", "Carregar", "Cancelar");
+        var opcao = MessageBox.Query(_app, "Carregar", "Isso substitui o progresso atual pelo último save. Continuar?", "Carregar", "Cancelar");
         return opcao == 0 && CarregarSemConfirmar();
     }
 
@@ -304,7 +306,7 @@ public sealed class VisaoDoMapa : View
         if (!_estado.JogoEncerrado && !_estado.SoRestamCriancas)
             return false;
 
-        var opcao = MessageBox.Query(Application.Instance, "Novo jogo", "Começar um novo jogo? O progresso desta vila será perdido.", "Novo jogo", "Cancelar");
+        var opcao = MessageBox.Query(_app, "Novo jogo", "Começar um novo jogo? O progresso desta vila será perdido.", "Novo jogo", "Cancelar");
         if (opcao != 0)
             return false;
 
@@ -323,7 +325,7 @@ public sealed class VisaoDoMapa : View
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
         {
-            MessageBox.ErrorQuery(Application.Instance, "Erro ao carregar", ex.Message, "OK");
+            MessageBox.ErrorQuery(_app, "Erro ao carregar", ex.Message, "OK");
             return false;
         }
 
@@ -355,7 +357,7 @@ public sealed class VisaoDoMapa : View
         if (_timeoutTempoReal is not null)
             return;
 
-        _timeoutTempoReal = Application.AddTimeout(IntervaloTempoReal, () =>
+        _timeoutTempoReal = _app.AddTimeout(IntervaloTempoReal, () =>
         {
             _estado.AvancarTurno();
             SetNeedsDraw();
@@ -369,7 +371,7 @@ public sealed class VisaoDoMapa : View
         if (_timeoutTempoReal is null)
             return;
 
-        Application.RemoveTimeout(_timeoutTempoReal);
+        _app.RemoveTimeout(_timeoutTempoReal);
         _timeoutTempoReal = null;
     }
 
