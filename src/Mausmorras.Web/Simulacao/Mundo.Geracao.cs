@@ -21,7 +21,6 @@ public sealed partial class Mundo
         Andares.Add(GerarVila(entradas));
         Monstros.Add(new List<Monstro>());
         _pisadas = new int[LarguraDaVila * AlturaDaVila];
-        _temAcampamento = new List<bool>();
 
         for (var m = 0; m < AndaresPorMasmorra.Length; m++)
             GerarMasmorra(m, entradas[m]);
@@ -48,8 +47,8 @@ public sealed partial class Mundo
         entradas.Add(new Posicao(praca.X + 105, praca.Y - 62));
         entradas.Add(new Posicao(praca.X - 125, praca.Y + 68));
 
-        AbrirMontanhas(mapa, praca, entradas);
-        AbrirLagos(mapa, praca, entradas);
+        Manchas(mapa, 14, 5, 11, 3, 8, TipoDeCelula.Pedra, praca, entradas); // serras
+        Manchas(mapa, 12, 3, 8, 2, 5, TipoDeCelula.Agua, praca, entradas); // lagos
         foreach (var e in entradas)
         {
             Limpar(mapa, e, 3, 3);
@@ -70,13 +69,7 @@ public sealed partial class Mundo
                 if (mapa.DentroDosLimites(x, y)) mapa[x, y] = TipoDeCelula.Chao;
     }
 
-    /// <summary>Serras de pedra espalhadas, com espaço entre elas; nunca perto da praça nem das entradas.</summary>
-    private void AbrirMontanhas(MapaDaMasmorra mapa, Posicao praca, List<Posicao> entradas) =>
-        Manchas(mapa, 14, 5, 11, 3, 8, TipoDeCelula.Pedra, praca, entradas);
-
-    private void AbrirLagos(MapaDaMasmorra mapa, Posicao praca, List<Posicao> entradas) =>
-        Manchas(mapa, 12, 3, 8, 2, 5, TipoDeCelula.Agua, praca, entradas);
-
+    /// <summary>Manchas ovais (serras, lagos) com espaço entre elas; nunca perto da praça nem das entradas.</summary>
     private void Manchas(MapaDaMasmorra mapa, int quantas, int minX, int maxX, int minY, int maxY, TipoDeCelula tipo, Posicao praca, List<Posicao> entradas)
     {
         for (var i = 0; i < quantas; i++)
@@ -114,7 +107,7 @@ public sealed partial class Mundo
         var fila = new Queue<Posicao>();
         fila.Enqueue(origem);
         while (fila.TryDequeue(out var p))
-            foreach (var n in new[] { new Posicao(p.X + 1, p.Y), new Posicao(p.X - 1, p.Y), new Posicao(p.X, p.Y + 1), new Posicao(p.X, p.Y - 1) })
+            foreach (var n in Lados.Select(lado => p + lado))
                 if (mapa.EhCaminhavel(n) && visto.Add(n)) fila.Enqueue(n);
         return visto;
     }

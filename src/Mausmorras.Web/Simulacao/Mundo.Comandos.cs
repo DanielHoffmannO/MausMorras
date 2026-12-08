@@ -7,31 +7,36 @@ public sealed partial class Mundo
 {
     private const int LimiteMaximoDePessoas = 260;
 
-    public void Ordenar(int id, Posicao destino)
-    {
-        var h = Habitantes.FirstOrDefault(h => h.Id == id);
-        if (h is null || h.Crianca || !Andares[h.Andar].Mapa.DentroDosLimites(destino.X, destino.Y)) return;
+    private Habitante? Adulto(int id) => Habitantes.FirstOrDefault(h => h.Id == id && !h.Crianca);
 
-        var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
+    /// <summary>Larga o que estava fazendo, pra obedecer ao jogador.</summary>
+    private static void Interromper(Habitante h)
+    {
         h.Ordem.Clear();
         h.Voltando = false;
         h.Treino = 0;
         h.Expedicao = false;
+    }
+
+    public void Ordenar(int id, Posicao destino)
+    {
+        var h = Adulto(id);
+        if (h is null || !Andares[h.Andar].Mapa.DentroDosLimites(destino.X, destino.Y)) return;
+
+        var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
+        Interromper(h);
         foreach (var p in caminho) h.Ordem.Enqueue(p);
         if (caminho.Count == 0) Anotar($"(você) {h.Nome} não consegue chegar lá.");
     }
 
     public void MudarOficio(int id, Oficio oficio)
     {
-        var h = Habitantes.FirstOrDefault(h => h.Id == id);
-        if (h is null || h.Crianca || h.Oficio == oficio) return;
+        var h = Adulto(id);
+        if (h is null || h.Oficio == oficio) return;
 
         h.Oficio = oficio;
-        h.Ordem.Clear();
-        h.Voltando = false;
+        Interromper(h);
         h.Folga = 0;
-        h.Treino = 0;
-        h.Expedicao = false;
         h.Carga = 0;
         Anotar($"(você) {h.NomeCompleto} agora é {NomeDoOficio(h)}.");
     }

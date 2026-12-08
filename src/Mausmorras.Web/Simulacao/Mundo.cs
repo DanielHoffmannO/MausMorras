@@ -10,6 +10,7 @@ public sealed partial class Mundo
 {
     public const int Populacao = 150;
     private const int MaximoDaCronica = 14;
+    private static readonly Posicao[] Lados = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     private readonly Random _random;
     private int _proximoId;
@@ -97,13 +98,7 @@ public sealed partial class Mundo
         }
     }
 
-    private Posicao Sortear() => _random.Next(4) switch
-    {
-        0 => new Posicao(1, 0),
-        1 => new Posicao(-1, 0),
-        2 => new Posicao(0, 1),
-        _ => new Posicao(0, -1)
-    };
+    private Posicao Sortear() => Lados[_random.Next(Lados.Length)];
 
     private static int Distancia(Posicao a, Posicao b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
 

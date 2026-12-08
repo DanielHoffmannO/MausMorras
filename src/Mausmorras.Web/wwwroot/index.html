@@ -66,8 +66,8 @@ const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a']
   ['█','#7d7a72'],['♜','#f2d675'],['✚','#ff6b6b'],['¥','#e8833a'],['♨','#d4af37'],['Ω','#c9e3ff'],['†','#a9a9b5'],
   ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c'],['Θ','#c9974a'],['¤','#d4af37']];
 const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9']];
-// rato, goblin, orc, troll, dragão
-const MONSTROS = [['r','#a8887a'],['g','#8fd14f'],['O','#e8622e'],['T','#ff4d4d'],['D','#ffd23f'],['w','#b9c2cc'],['G','#c98a4b'],['H','#d45fbf'],['W','#7fe0ff']];
+// símbolo, cor e nome, na ordem do enum Especie
+const MONSTROS = [['r','#a8887a','rato'],['g','#8fd14f','goblin'],['O','#e8622e','orc'],['T','#ff4d4d','troll'],['D','#ffd23f','DRAGÃO'],['w','#b9c2cc','lobo'],['G','#c98a4b','ogro'],['H','#d45fbf','GIGANTE'],['W','#7fe0ff','WYVERN']];
 const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado'];
 const MODOS = [['Selecionar','selecionar'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre']];
 const LOTES = {casa:[2,2], lavoura:[6,2], torre:[1,1]};
@@ -75,6 +75,7 @@ const PODERES = [['Invasão','invasao'],['Dragão','dragao'],['Desabamento','des
 const DICAS = {selecionar:'Clique num @ ou num nome pra acompanhar.', ordenar:'Selecione alguém e clique no mapa: ele vai até lá.', casa:'Clique na vila pra construir (precisa de madeira).', lavoura:'Clique na vila pra plantar (precisa de madeira).', torre:'Clique na vila pra erguer uma torre (precisa de madeira).'};
 const ESTACOES = {Primavera:'primavera',Verao:'verão',Outono:'outono',Inverno:'inverno'};
 const FUNDO = '#0d0e12', PROPORCAO = 1.6;
+const FONTE = getComputedStyle(document.body).fontFamily;
 const $ = id => document.getElementById(id);
 const tela = $('tela'), ctx = tela.getContext('2d');
 let celulas = null, sujo = true;
@@ -110,7 +111,7 @@ function atualizar(){
   $('titulo').textContent = d.andares[andar].nome === 'Vila' ? 'Vila' : 'Caverna ' + d.andares[andar].nome;
   const h = d.habitantes.find(h => h.id === seguido);
   $('ficha').textContent = h ? `${h.nome} — ${h.crianca ? 'Criança' : OFICIOS[h.oficio][0] + (h.expedicao ? ' (em expedição)' : '')}, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${d.andares[h.andar].nome === 'Vila' ? 'vila' : 'caverna '+d.andares[h.andar].nome})`
-    : seguido ? 'Não está mais entre nós.' : 'Clique num @ ou num nome pra acompanhar.';
+    : seguido ? 'Não está mais entre nós.' : DICAS.selecionar;
   if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
   ferramentas(h);
   $('cronica').replaceChildren(...d.cronica.map(t => Object.assign(document.createElement('div'), {textContent:t})));
@@ -139,7 +140,7 @@ function descreverCursor(){
   const g = estado.habitantes.find(g => g.andar === andar && g.x === cursor.x && g.y === cursor.y);
   if (g) t += ' · ' + g.nome + ' (' + g.acao + ')';
   const m = estado.monstros.find(m => m[0] === cursor.x && m[1] === cursor.y);
-  if (m) t += ' · ' + ['rato','goblin','orc','troll','DRAGÃO','lobo','ogro','GIGANTE','WYVERN'][m[2]];
+  if (m) t += ' · ' + MONSTROS[m[2]][2];
   return t;
 }
 // cada símbolo é desenhado uma vez por tamanho/cor e depois só copiado: dá conta da tela inteira
@@ -150,7 +151,7 @@ function simbolo(ch, cor, w, h){
     if (atlas.size > 600) atlas.clear();
     s = document.createElement('canvas'); s.width = w; s.height = h;
     const c = s.getContext('2d');
-    c.fillStyle = cor; c.font = Math.round(Math.min(h*.95, w*1.65)) + 'px ' + getComputedStyle(document.body).fontFamily;
+    c.fillStyle = cor; c.font = Math.round(Math.min(h*.95, w*1.65)) + 'px ' + FONTE;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, w/2, h/2);
     atlas.set(chave, s);
   }
@@ -186,7 +187,7 @@ function desenhar(){
   gente.forEach(g => {
     if (g.id === seguido) entidade(g.x, g.y, g.crianca ? 'c' : '@', '#f2d675', true);
     if (zoom >= 16 || g.id === seguido){
-      ctx.font = 12*dpr + 'px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center';
+      ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
       ctx.fillStyle = '#e8e2d0'; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
     }
   });

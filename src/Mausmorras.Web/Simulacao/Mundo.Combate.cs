@@ -121,7 +121,7 @@ public sealed partial class Mundo
     private int? EscolherChefe()
     {
         var dragao = Andares[_andarDoDragao].TemDragao;
-        if (dragao && (Ciclo / 600 % 2 == 0 || !Andares[0].TemChefe)) return _andarDoDragao;
+        if (dragao && (Ciclo / CiclosPorDia % 2 == 0 || !Andares[0].TemChefe)) return _andarDoDragao;
         return Andares[0].TemChefe ? 0 : null;
     }
 
