@@ -37,6 +37,7 @@ static class Quadro
             invasoes = mundo.Invasoes,
             invasores = mundo.Monstros[0].Count,
             chefes = mundo.ChefesAbatidos,
+            ameaca = Math.Round(mundo.Ameaca, 1),
             andares = mundo.Andares.Select(x => new
             {
                 x.Nome,

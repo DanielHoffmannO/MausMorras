@@ -11,6 +11,7 @@ public sealed partial class Mundo
     public const int Populacao = 150;
     private const int MaximoDaCronica = 40;
     private const int NivelDeVeterano = 8;
+    private const double NiveisPorAmeaca = 12;
     private static readonly Posicao[] Lados = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     private readonly Random _random;

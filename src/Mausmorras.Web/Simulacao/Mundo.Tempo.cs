@@ -24,7 +24,8 @@ public sealed partial class Mundo
             ContarBaixas();
             DesgastarVila();
         }
-        if (Ciclo % 90 == 0) Procriar();
+        // vila esvaziada se repõe mais depressa
+        if (Ciclo % (Habitantes.Count < LimiteDePopulacao * 3 / 4 ? 40 : 90) == 0) Procriar();
         if (Ciclo % 600 == 300) ConvocarExpedicao();
         if (Ciclo % 900 == 0) ReceberCaravana();
         if (Ciclo % (CiclosPorDia * 4) == InicioDaNoite) Festejar();

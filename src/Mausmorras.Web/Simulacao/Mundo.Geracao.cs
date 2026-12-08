@@ -229,7 +229,7 @@ public sealed partial class Mundo
         {
             var p = new Posicao(_random.Next(andar.Mapa.Largura), _random.Next(andar.Mapa.Altura));
             if (!andar.Mapa.EhCaminhavel(p) || Distancia(p, andar.Chegada) < 22) continue;
-            Monstros[andarIndice].Add(Monstro.Criar(especie.Value, p));
+            Monstros[andarIndice].Add(Monstro.Criar(especie.Value, p, Ameaca));
             return;
         }
     }
@@ -253,7 +253,7 @@ public sealed partial class Mundo
                 {
                     var p = new Posicao(_random.Next(2, vila.Mapa.Largura - 2), _random.Next(2, vila.Mapa.Altura - 2));
                     if (!vila.Mapa.EhCaminhavel(p) || Distancia(p, vila.Chegada) < longe) continue;
-                    Monstros[0].Add(Monstro.Criar(especie, p));
+                    Monstros[0].Add(Monstro.Criar(especie, p, Ameaca));
                     break;
                 }
             }

@@ -12,7 +12,8 @@ public sealed class Monstro
     public int Faro { get; init; }
     public bool Invasor { get; init; }
 
-    public static Monstro Criar(Especie especie, Posicao posicao, bool invasor = false)
+    /// <param name="ameaca">Multiplica vida e força: os monstros crescem junto com a vila.</param>
+    public static Monstro Criar(Especie especie, Posicao posicao, double ameaca, bool invasor = false)
     {
         var (vida, forca, faro) = especie switch
         {
@@ -26,7 +27,7 @@ public sealed class Monstro
             Especie.Wyvern => (520, 21, 20),
             _ => (700, 22, 16)
         };
-        return new Monstro { Especie = especie, Posicao = posicao, Vida = vida, Forca = forca, Faro = faro, Invasor = invasor };
+        return new Monstro { Especie = especie, Posicao = posicao, Vida = (int)(vida * ameaca), Forca = (int)(forca * ameaca), Faro = faro, Invasor = invasor };
     }
 
     public string Nome => Especie switch

@@ -7,6 +7,12 @@ public sealed partial class Mundo
 {
     public int Invasoes { get; private set; }
     public int ChefesAbatidos { get; private set; }
+
+    /// <summary>
+    /// Quanto os monstros novos são mais fortes que os do começo. Segue o nível médio dos adultos: uma vila
+    /// veterana atrai coisa pior, e uma vila dizimada, cheia de novatos, ganha uma trégua.
+    /// </summary>
+    public double Ameaca => Math.Max(1, Habitantes.Where(h => !h.Crianca).Select(h => h.Nivel).DefaultIfEmpty(1).Average() / NiveisPorAmeaca);
     // pro balanço da manhã seguinte; não vai pro save, então um reinício no meio da noite só perde o aviso
     private int? _mortesNaVespera;
     public bool TemDragaoVivo => Monstros[_andarDoDragao].Any(m => m.Especie == Especie.Dragao);
@@ -84,7 +90,10 @@ public sealed partial class Mundo
         Invasoes++;
         var vila = Andares[0];
         var bocas = vila.Descidas.Keys.ToList();
-        var quantos = Math.Min(70, 14 + Invasoes * 5);
+        // a primeira invasão de cada inverno é a grande: o dobro de gente e um gigante à frente
+        var horda = Estacao == Estacao.Inverno && Dia % DiasPorEstacao == 2;
+        var ameaca = Ameaca;
+        var quantos = Math.Min(70, 14 + Invasoes * 5) * (horda ? 2 : 1);
         int largura = vila.Mapa.Largura, altura = vila.Mapa.Altura;
 
         for (var i = 0; i < quantos; i++)
@@ -98,10 +107,13 @@ public sealed partial class Mundo
             if (!vila.Mapa.EhCaminhavel(p) || vila.Distancia(Alvo.Subir, p) == Andar.SemCaminho) continue;
 
             var especie = Invasoes >= 4 && i % 9 == 0 ? Especie.Troll : Invasoes >= 2 && i % 3 == 0 ? Especie.Orc : Especie.Goblin;
-            Monstros[0].Add(Monstro.Criar(especie, p, invasor: true));
+            Monstros[0].Add(Monstro.Criar(especie, p, ameaca, invasor: true));
         }
+        if (horda) Monstros[0].Add(Monstro.Criar(Especie.Gigante, bocas[_random.Next(bocas.Count)], ameaca * 1.5, invasor: true));
         _mortesNaVespera = Mortes;
-        Anotar($"!! INVASÃO {Invasoes}: monstros atacam a vila à noite !!");
+        Anotar(horda
+            ? $"!!! A GRANDE HORDA do inverno marcha contra a vila (ameaça ×{ameaca:0.0}) !!!"
+            : $"!! INVASÃO {Invasoes}: monstros atacam a vila à noite !!");
     }
 
     private void ContarBaixas()
@@ -129,7 +141,7 @@ public sealed partial class Mundo
         foreach (var h in feridos)
         {
             h.Vida -= _random.Next(8, 22);
-            h.Ferimento = "soterrado num desabamento";
+            h.Ferimento = "num desabamento";
         }
         Anotar($"!! Desabamento na caverna {andar.Nome}: {feridos.Count} atingidos.");
     }

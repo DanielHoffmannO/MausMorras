@@ -106,7 +106,7 @@ function atualizar(){
   const d = estado;
   botoes($('andares'), d.andares.map((a,i) => ({texto:(i ? a.nome+' · '+a.explorado+'%' : 'Vila')+' · '+a.gente, ativo:i===andar, clique:() => { seguido = null; irPara(i); }})));
   botoes($('velocidades'), [['Pausa',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
-  $('numeros').innerHTML = ['vivos '+d.vivos,'crianças '+d.criancas,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' · '+ESTACOES[d.estacao]+' · '+(d.noite ? 'noite' : 'dia'),d.era.toUpperCase(),'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'guerreiras '+d.guerreiras,'expedição '+d.expedicao,'chefes abatidos '+d.chefes,'abates '+d.abates,'invasões '+d.invasoes,'invasores '+d.invasores,'mortes '+d.mortes]
+  $('numeros').innerHTML = ['vivos '+d.vivos,'crianças '+d.criancas,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' · '+ESTACOES[d.estacao]+' · '+(d.noite ? 'noite' : 'dia'),d.era.toUpperCase(),'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'guerreiras '+d.guerreiras,'expedição '+d.expedicao,'chefes abatidos '+d.chefes,'abates '+d.abates,'invasões '+d.invasoes,'invasores '+d.invasores,'ameaça ×'+d.ameaca,'mortes '+d.mortes]
     .map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
   $('titulo').textContent = d.andares[andar].nome === 'Vila' ? 'Vila' : 'Caverna ' + d.andares[andar].nome;
   const h = d.habitantes.find(h => h.id === seguido);
