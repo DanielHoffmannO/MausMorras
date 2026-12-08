@@ -110,7 +110,7 @@ function atualizar(){
     .map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
   $('titulo').textContent = d.andares[andar].nome === 'Vila' ? 'Vila' : 'Caverna ' + d.andares[andar].nome;
   const h = d.habitantes.find(h => h.id === seguido);
-  $('ficha').textContent = h ? `${h.nome} — ${h.crianca ? 'Criança' : OFICIOS[h.oficio][0] + (h.expedicao ? ' (em expedição)' : '')}, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${d.andares[h.andar].nome === 'Vila' ? 'vila' : 'caverna '+d.andares[h.andar].nome})`
+  $('ficha').textContent = h ? `${h.nome} — ${h.crianca ? 'Criança' : OFICIOS[h.oficio][0] + (h.expedicao ? ' (em expedição)' : '')}, ${h.idade} anos, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${d.andares[h.andar].nome === 'Vila' ? 'vila' : 'caverna '+d.andares[h.andar].nome})`
     : seguido ? 'Não está mais entre nós.' : DICAS.selecionar;
   if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
   ferramentas(h);

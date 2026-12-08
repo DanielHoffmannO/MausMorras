@@ -10,7 +10,7 @@ public sealed class Habitante
     public required string Sobrenome { get; init; }
     public required bool Feminino { get; init; }
     public required Oficio Oficio { get; set; }
-    public long NascidoEm { get; init; }
+    public long NascidoEm { get; set; }
     public bool Crianca { get; set; }
 
     public Posicao Posicao { get; set; }

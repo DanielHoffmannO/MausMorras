@@ -79,7 +79,7 @@ public sealed partial class Mundo
 
     private string Epitafio(Habitante h)
     {
-        var onde = h.Andar == 0 ? "defendendo a vila" : $"na caverna {Andares[h.Andar].Nome}";
+        var onde = h.Andar == 0 ? "na vila" : $"na caverna {Andares[h.Andar].Nome}";
         var como = h.Fome >= 100 ? "de fome" : h.Ferimento ?? "em combate";
         return $"† {h.NomeCompleto}, {NomeDoOficio(h)} de nível {h.Nivel}, morreu {como} {onde}.";
     }
