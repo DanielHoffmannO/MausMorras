@@ -39,6 +39,10 @@ public sealed class Habitante
     [JsonIgnore] // uma ordem em andamento não vale a pena guardar no save
     public Queue<Posicao> Ordem { get; } = new();
 
+    /// <summary>Quem teve o ofício escolhido pelo jogador não é remanejado pela vila (até o servidor reiniciar).</summary>
+    [JsonIgnore]
+    public bool EscolhidoPeloJogador { get; set; }
+
     /// <summary>O que feriu por último; vira o epitáfio na crônica.</summary>
     [JsonIgnore]
     public string? Ferimento { get; set; }

@@ -34,10 +34,8 @@ public sealed partial class Mundo
         var h = Adulto(id);
         if (h is null || h.Oficio == oficio) return;
 
-        h.Oficio = oficio;
-        Interromper(h);
-        h.Folga = 0;
-        h.Carga = 0;
+        TrocarOficio(h, oficio);
+        h.EscolhidoPeloJogador = true;
         Anotar($"(você) {h.NomeCompleto} agora é {NomeDoOficio(h)}.");
     }
 
