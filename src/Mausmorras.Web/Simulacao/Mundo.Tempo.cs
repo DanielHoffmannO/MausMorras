@@ -21,6 +21,7 @@ public sealed partial class Mundo
         if (Ciclo % CiclosPorDia == 0)
         {
             AnunciarDia();
+            ContarBaixas();
             DesgastarVila();
         }
         if (Ciclo % 90 == 0) Procriar();

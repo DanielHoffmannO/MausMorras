@@ -9,7 +9,8 @@ namespace Mausmorras.Web.Simulacao;
 public sealed partial class Mundo
 {
     public const int Populacao = 150;
-    private const int MaximoDaCronica = 14;
+    private const int MaximoDaCronica = 40;
+    private const int NivelDeVeterano = 8;
     private static readonly Posicao[] Lados = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     private readonly Random _random;
@@ -71,9 +72,15 @@ public sealed partial class Mundo
             DeixarMarca(h);
             Habitantes.Remove(h);
             Mortes++;
-            if (h.Nivel >= 3 && !h.Crianca)
-                Anotar($"{h.NomeCompleto} (nível {h.Nivel}) morreu {(h.Andar == 0 ? "defendendo a vila" : $"na caverna {h.Andar}")}.");
+            if (h.Nivel >= NivelDeVeterano && !h.Crianca) Anotar(Epitafio(h));
         }
+    }
+
+    private string Epitafio(Habitante h)
+    {
+        var onde = h.Andar == 0 ? "defendendo a vila" : $"na caverna {Andares[h.Andar].Nome}";
+        var como = h.Fome >= 100 ? "de fome" : h.Ferimento ?? "em combate";
+        return $"† {h.NomeCompleto}, {NomeDoOficio(h)} de nível {h.Nivel}, morreu {como} {onde}.";
     }
 
     private void Reabastecer()

@@ -35,7 +35,6 @@ public sealed partial class Mundo
         {
             Tesouro += (Madeira - 1000) / 2;
             Madeira = 1000;
-            Anotar("Uma caravana compra o excesso de madeira.");
         }
     }
 
@@ -53,8 +52,8 @@ public sealed partial class Mundo
                 break;
             case TipoDeCelula.Armadilha:
                 h.Vida -= _random.Next(6, 10 + h.Andar * 4);
+                h.Ferimento = "numa armadilha";
                 mapa[x, y] = TipoDeCelula.Chao;
-                if (h.Vida <= 0) Anotar($"{h.Nome} caiu numa armadilha.");
                 break;
             case TipoDeCelula.Cogumelo when h.Fome > 25 || h.Vida < h.VidaMaxima:
                 h.Fome = Math.Max(0, h.Fome - 30);

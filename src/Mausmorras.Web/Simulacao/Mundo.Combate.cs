@@ -7,6 +7,8 @@ public sealed partial class Mundo
 {
     public int Invasoes { get; private set; }
     public int ChefesAbatidos { get; private set; }
+    // pro balanço da manhã seguinte; não vai pro save, então um reinício no meio da noite só perde o aviso
+    private int? _mortesNaVespera;
     public bool TemDragaoVivo => Monstros[_andarDoDragao].Any(m => m.Especie == Especie.Dragao);
 
     private void Lutar(Habitante h, Monstro m)
@@ -29,7 +31,7 @@ public sealed partial class Mundo
         h.Experiencia = 0;
         h.Nivel++;
         h.Vida = h.VidaMaxima;
-        if (h.Nivel % 4 == 0) Anotar($"{h.NomeCompleto} chega ao nível {h.Nivel}.");
+        if (h.Nivel % 25 == 0) Anotar($"{h.NomeCompleto} vira lenda: nível {h.Nivel}.");
     }
 
     private void MoverMonstros(int n)
@@ -45,7 +47,11 @@ public sealed partial class Mundo
 
             if (distancia <= 1)
             {
-                if (_random.Next(2) == 0) presa!.Vida -= DanoNoHabitante(m, presa);
+                if (_random.Next(2) == 0)
+                {
+                    presa!.Vida -= DanoNoHabitante(m, presa);
+                    presa.Ferimento = $"nas garras de {m.Nome}";
+                }
                 continue;
             }
             if (_random.Next(3) == 0) continue;
@@ -94,7 +100,16 @@ public sealed partial class Mundo
             var especie = Invasoes >= 4 && i % 9 == 0 ? Especie.Troll : Invasoes >= 2 && i % 3 == 0 ? Especie.Orc : Especie.Goblin;
             Monstros[0].Add(Monstro.Criar(especie, p, invasor: true));
         }
+        _mortesNaVespera = Mortes;
         Anotar($"!! INVASÃO {Invasoes}: monstros atacam a vila à noite !!");
+    }
+
+    private void ContarBaixas()
+    {
+        if (_mortesNaVespera is not { } antes) return;
+        _mortesNaVespera = null;
+        var baixas = Mortes - antes;
+        Anotar(baixas == 0 ? "A vila amanhece sem nenhuma baixa." : $"A vila amanhece e conta {baixas} {(baixas == 1 ? "morto" : "mortos")}.");
     }
 
     private void Desabar()
@@ -111,7 +126,11 @@ public sealed partial class Mundo
                     andar.Mapa[x, y] = TipoDeCelula.Entulho;
 
         var feridos = gente.Where(h => Distancia(h.Posicao, centro) <= 7).ToList();
-        foreach (var h in feridos) h.Vida -= _random.Next(8, 22);
+        foreach (var h in feridos)
+        {
+            h.Vida -= _random.Next(8, 22);
+            h.Ferimento = "soterrado num desabamento";
+        }
         Anotar($"!! Desabamento na caverna {andar.Nome}: {feridos.Count} atingidos.");
     }
 
@@ -137,7 +156,8 @@ public sealed partial class Mundo
         if (elite.Count < 6) return;
 
         foreach (var h in elite) { h.Expedicao = true; h.AndarDaExpedicao = alvo; }
-        Anotar($"** {elite.Count} guerreiras partem em expedição contra {(alvo == 0 ? "os gigantes da mata" : "o dragão")} **");
+        // as caçadas aos gigantes são rotina; só a marcha contra o dragão é notícia
+        if (alvo != 0) Anotar($"** {elite.Count} guerreiras partem em expedição contra o dragão **");
     }
 
     private void Expedicionar(Habitante h, Andar andar)
@@ -163,6 +183,6 @@ public sealed partial class Mundo
         ChefesAbatidos++;
         Tesouro += m.Especie == Especie.Dragao ? 5000 : 1500;
         foreach (var outro in Habitantes) outro.Expedicao = false;
-        Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **");
+        if (m.Especie != Especie.Gigante) Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **");
     }
 }

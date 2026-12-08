@@ -39,5 +39,9 @@ public sealed class Habitante
     [JsonIgnore] // uma ordem em andamento não vale a pena guardar no save
     public Queue<Posicao> Ordem { get; } = new();
 
+    /// <summary>O que feriu por último; vira o epitáfio na crônica.</summary>
+    [JsonIgnore]
+    public string? Ferimento { get; set; }
+
     public string NomeCompleto => $"{Nome} {Sobrenome}";
 }
