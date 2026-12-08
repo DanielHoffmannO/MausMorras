@@ -48,8 +48,8 @@ public sealed partial class Mundo
         int x = h.Posicao.X, y = h.Posicao.Y;
         switch (mapa[x, y])
         {
-            case TipoDeCelula.Grama when h.Andar == 0:
-                if (++_pisadas[y * LarguraDaVila + x] >= 45) mapa[x, y] = TipoDeCelula.Terra;
+            case TipoDeCelula.Grama or TipoDeCelula.Terra when h.Andar == 0:
+                if (++_pisadas[y * LarguraDaVila + x] >= PisadasParaTrilha) mapa[x, y] = TipoDeCelula.Terra;
                 break;
             case TipoDeCelula.Armadilha:
                 h.Vida -= _random.Next(6, 10 + h.Andar * 4);
@@ -93,6 +93,7 @@ public sealed partial class Mundo
     {
         if (Ciclo % 4 == 0) AtirarDasTorres();
         if (Ciclo % 6 == 0) Rebrotar();
+        if (Ciclo % 25 == 0) FaxinarCaverna(Andares[1 + (int)(Ciclo / 25 % (Andares.Count - 1))]);
         if (_obraDaMuralha.Count > 0 && Ciclo % 3 == 0 && Madeira >= 3) AssentarMuralha();
         if (Ciclo % 25 == 0) Planejar();
         if (Ciclo % 200 == 0) MontarAcampamentos();

@@ -18,7 +18,11 @@ public sealed partial class Mundo
     {
         if (Ciclo % CiclosPorDia == InicioDaNoite && Dia % 2 == 0) Invadir();
         if (Ciclo % 350 == 0) Desabar();
-        if (Ciclo % CiclosPorDia == 0) AnunciarDia();
+        if (Ciclo % CiclosPorDia == 0)
+        {
+            AnunciarDia();
+            DesgastarVila();
+        }
         if (Ciclo % 90 == 0) Procriar();
         if (Ciclo % 600 == 300) ConvocarExpedicao();
         if (Ciclo % 900 == 0) ReceberCaravana();
