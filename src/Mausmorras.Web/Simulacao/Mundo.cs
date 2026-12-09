@@ -59,6 +59,7 @@ public sealed partial class Mundo
         AvancarCaca();
         AvancarPantano();
         AvancarGuerrasEMissoes();
+        AvancarGelo();
     }
 
     // índice dos monstros por célula, refeito a cada ciclo: ninguém precisa varrer a lista toda pra achar um vizinho

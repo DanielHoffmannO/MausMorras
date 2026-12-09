@@ -43,6 +43,7 @@ O jogo de terminal continua como está.
 - Decretos: racionamento (come menos, luta pior) e jornada dupla (traz mais, passa mais fome), um por vez.
 - Clima: chuva (colheita melhor), neve e tempestade (mais fome), com chuva, neve e raios desenhados por cima do mapa.
 - Capitã da guarda e conversa com a gente da vila (frente combate).
+- Gruta Gelada (masmorra D, três andares de gelo, neve e geleiras; morcegos, lobos gelados, yetis e o Colosso de Gelo no fundo). Save antigo ganha a gruta ao carregar.
 - Minas nas serras e o ofício de minerador (frente mapas).
 - HUD: avisos no mapa, ficha com barras, gaveta do painel no celular, noite mais legível (frente telas).
 

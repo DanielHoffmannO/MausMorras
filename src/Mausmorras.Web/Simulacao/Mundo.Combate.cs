@@ -183,6 +183,7 @@ public sealed partial class Mundo
     /// <summary>As expedições se revezam entre o dragão e os gigantes da mata, que renascem sem parar.</summary>
     private int? EscolherChefe()
     {
+        if (Andares.FirstOrDefault(a => a.Masmorra == MasmorraDoGelo && a.TemChefe) is { } gelo && Ciclo / CiclosPorDia % 3 == 2) return gelo.Indice;
         var dragao = Andares[_andarDoDragao].TemDragao;
         if (dragao && (Ciclo / CiclosPorDia % 2 == 0 || !Andares[0].TemChefe)) return _andarDoDragao;
         return Andares[0].TemChefe ? 0 : null;
@@ -211,7 +212,8 @@ public sealed partial class Mundo
 
         foreach (var h in elite) { h.Expedicao = true; h.AndarDaExpedicao = alvo; }
         // as caçadas aos gigantes são rotina; só a marcha contra o dragão é notícia
-        if (alvo != 0) Anotar($"** {elite.Count} guerreiras partem em expedição contra o dragão **", OndeEstaODragao());
+        if (Andares[alvo].Masmorra == MasmorraDoGelo) Anotar($"** {elite.Count} guerreiras partem em expedição contra o Colosso de Gelo **", Em(alvo, Andares[alvo].Chegada));
+        else if (alvo != 0) Anotar($"** {elite.Count} guerreiras partem em expedição contra o dragão **", OndeEstaODragao());
         return true;
     }
 
@@ -225,6 +227,8 @@ public sealed partial class Mundo
             if (!Caminhar(h, andar, Alvo.Chefe)) h.Expedicao = false;
             return;
         }
+
+        if (Andares[alvo].Masmorra == MasmorraDoGelo) { MarcharParaOGelo(h, andar); return; }
 
         // fora do caminho (ou na vila, com o alvo lá embaixo): sobe ou desce até chegar
         if (alvo == 0 || !andar.NoCaminhoDoCovil) { h.Acao = "marchando pro chefe"; Subir(h, andar); return; }

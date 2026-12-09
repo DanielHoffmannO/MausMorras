@@ -35,6 +35,9 @@ public sealed class Andar
     /// <summary>As escadas que levam ao covil do dragão.</summary>
     public HashSet<Posicao> Covil { get; } = new();
     public bool NoCaminhoDoCovil { get; set; }
+    /// <summary>As escadas que levam à gruta gelada (não vão pro save: refeitas ao carregar).</summary>
+    public HashSet<Posicao> Gelo { get; } = new();
+    public bool NoCaminhoDoGelo { get; set; }
 
     public int TotalCaminhavel { get; }
     public int TotalExplorado { get; private set; }
@@ -177,6 +180,7 @@ public sealed class Andar
             Alvo.Monstro => _monstros,
             Alvo.Chefe => _chefes,
             Alvo.Covil => Covil,
+            Alvo.Gelo => Gelo,
             Alvo.Descer => _descidasAtivas.Count > 0 ? _descidasAtivas : Descidas.Keys,
             _ => null
         };

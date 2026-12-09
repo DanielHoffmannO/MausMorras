@@ -55,5 +55,8 @@ public enum TipoDeCelula
     Junco,
     Mangue,
     Pier,
-    Barco
+    Barco,
+    Gelo,
+    Neve,
+    Geleira
 }

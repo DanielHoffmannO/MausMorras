@@ -53,6 +53,12 @@ function aparencia(v, x, y, onda){
       else if (estado.estacao !== 'Outono') cor = ['#e58fb8','#f2d675','#c9e3ff'][s % 3];
     }
   } else if (v !== 0 && v !== 1) fundo = FUNDOS_DE_CAVERNA[estado.andares[andar].nome[0]] || FUNDO;
+  if (v >= 52 && v <= 54){ // gruta gelada: gelo brilha, neve cobre, geleira é parede de cristal
+    const s = semente(x, y);
+    if (v === 52){ fundo = '#12263a'; ch = s % 7 === 0 ? '∙' : s % 5 === 0 ? '·' : ' '; }
+    else if (v === 53){ fundo = '#1e3144'; ch = s % 3 ? ' ' : '.'; }
+    else { fundo = '#1d3f58'; ch = s % 4 ? '▓' : '▒'; }
+  }
   if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
