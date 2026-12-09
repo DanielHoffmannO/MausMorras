@@ -87,9 +87,14 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
             }
     }
 
-    public object Fotografar(int andar, bool comMapa)
+    public byte[] Celulas(int andar)
     {
-        lock (_trava) return Quadro.De(_mundo, andar, comMapa, Velocidade);
+        lock (_trava) return Quadro.Celulas(_mundo, andar);
+    }
+
+    public object Fotografar(int andar, byte[]? celulas, bool completo)
+    {
+        lock (_trava) return Quadro.De(_mundo, andar, celulas, Velocidade, completo);
     }
 }
 

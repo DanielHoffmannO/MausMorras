@@ -35,9 +35,17 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
         var quadro = 0;
         while (socket.State == WebSocketState.Open && !leitura.IsCompleted)
         {
-            // o mapa é pesado: vai ao trocar de andar e depois a cada ~2s; o resto vai em todo quadro
-            var comMapa = visao.PedirMapa() || quadro % 10 == 0;
-            var bytes = JsonSerializer.SerializeToUtf8Bytes(relogio.Fotografar(visao.Andar, comMapa), JsonSerializerOptions.Web);
+            // o mapa é pesado: vai ao trocar de andar e depois só quando algo nele mudou (conferido a cada ~2s);
+            // os detalhes de cada pessoa vão uma vez por segundo, e nos outros quadros só as posições
+            var forcar = visao.PedirMapa();
+            byte[]? celulas = null;
+            if (forcar || quadro % 10 == 0)
+            {
+                var atual = relogio.Celulas(visao.Andar);
+                if (forcar || visao.UltimoMapa is null || !atual.AsSpan().SequenceEqual(visao.UltimoMapa)) { celulas = atual; visao.UltimoMapa = atual; }
+            }
+            var completo = forcar || celulas is not null || quadro % 5 == 0;
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(relogio.Fotografar(visao.Andar, celulas, completo), JsonSerializerOptions.Web);
             await socket.SendAsync(bytes, WebSocketMessageType.Text, true, contexto.RequestAborted);
             quadro++;
             await Task.Delay(200, contexto.RequestAborted);

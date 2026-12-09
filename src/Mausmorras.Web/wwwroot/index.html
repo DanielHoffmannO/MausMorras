@@ -182,7 +182,11 @@ function conectar(){
   if (document.hidden || ws && ws.readyState <= 1) return;
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => enviar({andar});
-  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) { celulas = Uint8Array.from(atob(d.mapa), c => c.charCodeAt(0)); mapaNovo = true; } if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
+  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return;
+    // quadro leve: só posições; o resto da pessoa vem do último quadro completo
+    if (!d.completo && estado){ const antes = new Map(estado.habitantes.map(g => [g.id, g])); d.habitantes = d.habitantes.map(l => Object.assign({nome:'…', idade:0, nivel:1, titulo:null, chefes:0, vida:1, vidaMaxima:1, arma:0, armadura:0, fome:0, acao:''}, antes.get(l.id), l)); }
+    estado = d;
+    if (d.mapa) { const bin = atob(d.mapa), n = bin.length; if (!celulas || celulas.length !== n) celulas = new Uint8Array(n); for (let i = 0; i < n; i++) celulas[i] = bin.charCodeAt(i); mapaNovo = true; } if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
     atualizar(); sujo = true; };
   ws.onclose = e => {
     if (e.target !== ws) return;
@@ -436,16 +440,17 @@ function desenharMini(vista){
   if (mapaNovo || terreno.width !== L || terreno.height !== A){
     mapaNovo = false;
     terreno.width = L; terreno.height = A;
-    const c = terreno.getContext('2d'), imagem = c.createImageData(L, A), cores = new Map();
+    const c = terreno.getContext('2d'), imagem = c.createImageData(L, A), pixels = new Uint32Array(imagem.data.buffer), cores = new Map();
     for (let i = 0; i < L*A; i++){
       const v = celulas[i];
       if (v === 255 || v === 0) continue;
       let cor = cores.get(v);
-      if (!cor){
+      if (cor === undefined){
         const hex = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1];
-        cores.set(v, cor = [1, 3, 5].map(j => parseInt(hex.slice(j, j+2), 16)));
+        const [r, g, b] = [1, 3, 5].map(j => parseInt(hex.slice(j, j+2), 16));
+        cores.set(v, cor = (255 << 24 | b << 16 | g << 8 | r) >>> 0); // RGBA em memória, little-endian
       }
-      imagem.data.set([cor[0], cor[1], cor[2], 255], i*4);
+      pixels[i] = cor;
     }
     c.putImageData(imagem, 0, 0);
   }

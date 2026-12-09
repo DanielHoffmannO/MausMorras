@@ -12,6 +12,9 @@ sealed class Visao
 
     public int Andar => _andar;
 
+    /// <summary>O último mapa mandado: só se manda de novo quando mudou.</summary>
+    public byte[]? UltimoMapa { get; set; }
+
     /// <summary>Verdadeiro uma vez depois de cada troca de andar: o mapa precisa ser reenviado.</summary>
     public bool PedirMapa()
     {

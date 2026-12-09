@@ -5,7 +5,7 @@ namespace Mausmorras.Web;
 /// <summary>O que vai pela rede: uma fotografia do mundo, do ponto de vista de um andar.</summary>
 static class Quadro
 {
-    public static object De(Mundo mundo, int andar, bool comMapa, int velocidade)
+    public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true)
     {
         var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
         return new
@@ -14,7 +14,8 @@ static class Quadro
             largura = a.Mapa.Largura,
             altura = a.Mapa.Altura,
             chegada = new[] { a.Chegada.X, a.Chegada.Y },
-            mapa = comMapa ? Mapa(a) : null,
+            mapa = celulas is null ? null : Convert.ToBase64String(celulas),
+            completo,
             // as bocas das masmorras, pra tela escrever o nome de cada uma
             lugares = mundo.Andares[0].Descidas
                 .Select(d => new { x = d.Key.X, y = d.Key.Y, nome = "Masmorra " + mundo.Andares[d.Value].Nome[..1] }).ToArray(),
@@ -58,7 +59,9 @@ static class Quadro
                 gente = mundo.Habitantes.Count(h => h.Andar == x.Indice),
                 explorado = 100 * x.TotalExplorado / x.TotalCaminhavel
             }).ToArray(),
-            habitantes = mundo.Habitantes.Select(h => new
+            // quadro leve: só o que se mexe; o resto (nome, vida, ação...) vai uma vez por segundo
+            habitantes = !completo ? mundo.Habitantes.Select(h => (object)new { h.Id, oficio = (int)h.Oficio, h.Crianca, h.Expedicao, h.Andar, x = h.Posicao.X, y = h.Posicao.Y }).ToArray()
+            : mundo.Habitantes.Select(h => (object)new
             {
                 h.Id, nome = h.NomeCompleto, oficio = (int)h.Oficio, h.Crianca, h.Expedicao, h.Andar,
                 x = h.Posicao.X, y = h.Posicao.Y,
@@ -84,13 +87,19 @@ static class Quadro
     }
 
     // um byte por célula; 255 = ainda não explorada
-    private static string Mapa(Andar andar)
+    public static byte[] Celulas(Mundo mundo, int andar)
+    {
+        var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
+        return Celulas(a);
+    }
+
+    private static byte[] Celulas(Andar andar)
     {
         int largura = andar.Mapa.Largura, altura = andar.Mapa.Altura;
         var celulas = new byte[largura * altura];
         for (var y = 0; y < altura; y++)
             for (var x = 0; x < largura; x++)
                 celulas[y * largura + x] = andar.Mapa.FoiExplorada(x, y) ? (byte)andar.Mapa[x, y] : (byte)255;
-        return Convert.ToBase64String(celulas);
+        return celulas;
     }
 }
