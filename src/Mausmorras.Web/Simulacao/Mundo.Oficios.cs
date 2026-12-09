@@ -5,16 +5,37 @@ public sealed partial class Mundo
 {
     private const int TrocasPorDia = 4;
 
-    private static readonly (Oficio Oficio, double Parte)[] Divisao =
+    /// <summary>Em que a vila põe a sua gente: o jogador escolhe, e a redistribuição diária segue.</summary>
+    public static readonly string[] Focos = { "Equilibrado", "Colheita", "Guerra", "Exploração" };
+
+    // por foco: guerreira, explorador, lenhador, coletor, pescador
+    private static readonly double[][] PartesDoFoco =
     {
-        (Oficio.Guerreira, 0.28), (Oficio.Explorador, 0.36), (Oficio.Lenhador, 0.12), (Oficio.Coletor, 0.12), (Oficio.Pescador, 0.12)
+        new[] { 0.28, 0.36, 0.12, 0.12, 0.12 },
+        new[] { 0.18, 0.20, 0.20, 0.24, 0.18 },
+        new[] { 0.45, 0.25, 0.10, 0.10, 0.10 },
+        new[] { 0.25, 0.50, 0.09, 0.08, 0.08 }
     };
 
-    private void RedistribuirOficios()
+    public int Foco { get; private set; }
+
+    private (Oficio Oficio, double Parte)[] Divisao => new[] { Oficio.Guerreira, Oficio.Explorador, Oficio.Lenhador, Oficio.Coletor, Oficio.Pescador }
+        .Zip(PartesDoFoco[Foco], (oficio, parte) => (oficio, parte)).ToArray();
+
+    public void MudarFoco(int foco)
+    {
+        if (foco < 0 || foco >= Focos.Length || foco == Foco) return;
+        Foco = foco;
+        Anotar($"(você) A vila muda de foco: {Focos[foco].ToLower()}.");
+        // a mudança vale já, não aos poucos
+        RedistribuirOficios(30);
+    }
+
+    private void RedistribuirOficios(int trocas = TrocasPorDia)
     {
         var adultos = Habitantes.Where(h => !h.Crianca).ToList();
         var recrutas = 0;
-        for (var i = 0; i < TrocasPorDia; i++)
+        for (var i = 0; i < trocas; i++)
         {
             // quanto cada ofício passa (+) ou falta (-) em relação ao ideal
             var sobra = Divisao.ToDictionary(d => d.Oficio, d => adultos.Count(h => h.Oficio == d.Oficio) - d.Parte * adultos.Count);
@@ -31,7 +52,7 @@ public sealed partial class Mundo
             TrocarOficio(voluntario, falta.Key);
             if (falta.Key == Oficio.Guerreira) recrutas++;
         }
-        if (recrutas >= 3 && Dia % DiasPorEstacao == 0) Anotar($"A vila arma {recrutas} novas guerreiras.");
+        if (recrutas >= 3 && (Dia % DiasPorEstacao == 0 || trocas > TrocasPorDia)) Anotar($"A vila arma {recrutas} novas guerreiras.");
     }
 
     private static void TrocarOficio(Habitante h, Oficio oficio)

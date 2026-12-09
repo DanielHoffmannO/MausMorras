@@ -76,6 +76,7 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                 case "expedicao": _mundo.MandarExpedicao(Inteiro("andar")); break;
                 case "retirada": _mundo.ChamarDeVolta(); break;
                 case "furia": _mundo.InvocarFuria(); break;
+                case "foco": _mundo.MudarFoco(Inteiro("opcao")); break;
                 case "presente": _mundo.Presentear(Texto("cidade")); break;
                 case "novo": _mundo = new Mundo(Environment.TickCount); break;
             }

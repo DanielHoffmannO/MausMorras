@@ -28,6 +28,8 @@ static class Quadro
             era = mundo.Era,
             proximaObra = mundo.ProximaObra,
             casasDePedra = mundo.CasasDePedra,
+            foco = mundo.Foco,
+            focos = Mundo.Focos,
             arena = mundo.TemArena,
             mercado = mundo.TemMercado,
             vivos = mundo.Habitantes.Count,

@@ -67,6 +67,8 @@ static class Teste
         }
         Console.WriteLine("decisões ok · " + string.Join(" | ", mundo.Cronica.Where(l => l.Contains("refugiado") || l.Contains("baú") || l.Contains("festa") || l.Contains("resgate") || l.Contains("mercador")).TakeLast(5)));
 
+        for (var foco = 1; foco < Mundo.Focos.Length; foco++) { mundo.MudarFoco(foco); Console.WriteLine($"foco {Mundo.Focos[foco]}: guerreiras {mundo.Habitantes.Count(x => x.Oficio == Oficio.Guerreira)} exploradores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Explorador)} coletores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Coletor)}"); }
+        mundo.MudarFoco(0);
         foreach (var tipo in new[] { "biblioteca", "estatua", "castelo" }) mundo.ConstruirEm(tipo, new Posicao(praca.X + 30, praca.Y - 20));
         mundo.Presentear(mundo.Cidades[0].Nome);
         Console.WriteLine("cidades: " + string.Join(" | ", mundo.Cidades.Select(c => $"{c.Nome} {Mundo.Estagios[c.Estagio]} {c.Gente} hab {c.Casas} casas")) + $" · caravanas na estrada {mundo.Caravanas.Count}");

@@ -112,6 +112,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   <fieldset id="selecionado" hidden><legend>Selecionado</legend><div id="ficha"></div><div class="grupo" id="oficios"></div><button id="b-soltar">soltar</button></fieldset>
   <details class="caixa" id="cx-ferramentas"><summary>Construir e mandar</summary>
     <div class="grupo" id="modos"></div>
+    <div style="color:var(--apoio);font-size:12px;margin-top:6px">Foco da vila (onde a gente trabalha)</div><div class="grupo" id="focos"></div>
     <div id="dica"></div>
     <div style="color:var(--apoio);font-size:12px;margin-top:4px">Teclas: espaço pausa · 1 2 3 velocidade · setas ou WASD movem · + − zoom · M mini-mapa · P painel · C centro · ? legenda · Esc solta</div>
     <details><summary>Poderes</summary><div class="grupo" id="poderes"></div></details>
@@ -349,6 +350,7 @@ function listar(d){
 }
 function ferramentas(h){
   botoes($('modos'), MODOS.map(([texto, m]) => ({texto, ativo:modo===m, clique:() => { modo = m; sujo = true; if (estado) atualizar(); }})));
+  if (estado) botoes($('focos'), estado.focos.map((nome, i) => ({texto:nome, ativo:estado.foco===i, clique:() => enviar({cmd:'foco', opcao:i})})));
   $('dica').textContent = DICAS[modo] + (modo === 'ordenar' && h ? ' (mandando ' + h.nome + ')' : '');
   const oficios = h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];
   $('oficios').style.display = oficios.length ? '' : 'none';
