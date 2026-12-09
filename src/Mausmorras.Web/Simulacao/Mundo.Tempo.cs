@@ -9,15 +9,16 @@ public sealed partial class Mundo
     public bool Noite => Ciclo % CiclosPorDia >= InicioDaNoite;
     public Estacao Estacao => (Estacao)(Ciclo / CiclosPorDia / DiasPorEstacao % 4);
 
-    private double FomePorCiclo => (TemTemplo ? 0.09 : 0.12) * (Estacao == Estacao.Inverno ? 1.35 : 1) * FatorDeFome;
+    private double FomePorCiclo => (TemTemplo ? 0.09 : 0.12) * (Estacao == Estacao.Inverno ? 1.35 : 1) * FatorDeFome * FatorDeClima;
 
     /// <summary>Chance de uma colheita render num ciclo: o inverno é magro, o verão farto.</summary>
-    private int SorteioDaColheita => Estacao switch { Estacao.Inverno => 6, Estacao.Verao => 2, _ => 3 };
+    private int SorteioDaColheita => Estacao switch { Estacao.Inverno => 6, Estacao.Verao => 2, _ => 3 } - (Clima == 1 ? 1 : 0);
 
     private void AvancarTempo()
     {
         if (Ciclo % CiclosPorDia == InicioDaNoite && Dia % 2 == 0) Invadir();
         if (Ciclo % 350 == 0) Desabar();
+        if (Ciclo % 300 == 100) MudarOClima();
         if (Ciclo % CiclosPorDia == 0)
         {
             AnunciarDia();

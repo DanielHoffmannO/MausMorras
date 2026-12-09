@@ -18,10 +18,9 @@ O jogo de terminal continua como está.
 |---|-------|--------------------|---------|
 | 1 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
 | 2 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
-| 3 | **Clima**: chuva, neve e tempestade com efeito na colheita e na visão | O mapa muda mesmo quando nada de grave acontece | médio |
-| 4 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
-| 5 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
-| 6 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
+| 3 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
+| 4 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
+| 5 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
 
 ## Feitas
 
@@ -37,6 +36,7 @@ O jogo de terminal continua como está.
 - Chefes: painel com a vida de cada um e onde está; você escolhe quem enfrentar, paga a fúria de batalha (300 de tesouro) ou chama a expedição de volta; ao matar o dragão você decide dividir ou guardar o tesouro.
 - Seleção em grupo: modo Grupo (tecla G) arrasta uma caixa no mapa, Shift+clique soma gente; o grupo todo recebe ordem ou ofício de uma vez.
 - Decretos: racionamento (come menos, luta pior) e jornada dupla (traz mais, passa mais fome), um por vez.
+- Clima: chuva (colheita melhor), neve e tempestade (mais fome), com chuva, neve e raios desenhados por cima do mapa.
 
 ## Notas para o Daniel
 

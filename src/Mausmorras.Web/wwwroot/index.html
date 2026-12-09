@@ -30,6 +30,7 @@ button.ativo{background:var(--destaque);color:var(--bg)}
 #legenda{position:absolute;left:6px;top:6px;max-width:min(440px,70%);padding:6px 10px;border:1px solid var(--borda);background:rgba(13,14,18,.94);color:var(--apoio);font-size:12px}
 #mapa{display:flex;padding:2px 4px 4px}
 #palco{position:relative;flex:1;min-width:0;min-height:0;height:100%}
+#clima{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #mini{position:absolute;right:6px;top:6px;width:180px;border:1px solid var(--borda);background:var(--bg);touch-action:none;cursor:pointer}
 #alternar{position:absolute;right:6px;bottom:6px;background:rgba(13,14,18,.85);font-size:12px}
@@ -107,7 +108,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   </div>
   <div id="detalhes" hidden></div>
 </header>
-<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="legenda" hidden><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>Ç caravana · ♜ torre · ▤ biblioteca · ♞ estátua · ♛ castelo · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div><div id="cursor"></div><div id="decisao" hidden><b id="d-titulo"></b><p id="d-texto"></p><button id="d-sim"></button> <button id="d-nao"></button><progress id="d-prazo" max="100"></progress></div></div></fieldset>
+<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="clima"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="legenda" hidden><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>Ç caravana · ♜ torre · ▤ biblioteca · ♞ estátua · ♛ castelo · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div><div id="cursor"></div><div id="decisao" hidden><b id="d-titulo"></b><p id="d-texto"></p><button id="d-sim"></button> <button id="d-nao"></button><progress id="d-prazo" max="100"></progress></div></div></fieldset>
 <aside>
   <fieldset id="selecionado" hidden><legend>Selecionado</legend><div id="ficha"></div><div id="ficha-grupo" hidden></div><div class="grupo" id="oficios"></div><button id="b-soltar">soltar</button></fieldset>
   <details class="caixa" id="cx-ferramentas"><summary>Construir e mandar</summary>
@@ -222,7 +223,7 @@ function atualizar(){
   atualizarAndares(d);
   perguntar(d.decisao);
   botoes($('velocidades'), [['❚❚',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
-  $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')])
+  $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')+(d.clima ? ' · '+['','chuva','neve','tempestade'][d.clima] : '')])
     + (d.expedicaoTotal ? ' · <span style="color:var(--destaque)">⚔ expedição '+d.expedicaoTotal+'</span>' : '')
     + (andar === 0 && d.invasores > 5 ? ' · <span class="alerta">‼ vila sob ataque</span>' : '');
   if (hud.mais) $('detalhes').innerHTML = comNumeros([d.era.toUpperCase(),'crianças '+d.criancas,'guerreiras '+d.guerreiras,'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'expedição '+d.expedicao,'ameaça ×'+d.ameaca,'casas de pedra '+d.casasDePedra,'invasores '+d.invasores,'invasões '+d.invasoes,'chefes abatidos '+d.chefes,'abates '+d.abates,'mortes '+d.mortes]);
@@ -656,7 +657,33 @@ tela.onpointerup = tela.onpointercancel = e => {
   const perto = estado.habitantes.filter(h => h.andar === andar).map(h => [Math.hypot(h.x+.5-x, (h.y+.5-y)*PROPORCAO), h.id]).sort((a,b) => a[0]-b[0])[0];
   if (perto && perto[0]*zoom < 18) seguir(perto[1], e.shiftKey || modo === 'grupo');
 };
-conectar(); desenhar();
+const ceu = $('clima'), pincel = ceu.getContext('2d'), gotas = Array.from({length:160}, () => ({x:Math.random(), y:Math.random(), v:.4 + Math.random()*.6}));
+let ultimoCeu = 0, raio = 0;
+function chover(t){
+  requestAnimationFrame(chover);
+  if (t - ultimoCeu < 50) return; // uns 20 quadros por segundo bastam
+  const dt = Math.min(.15, (t - ultimoCeu) / 1000); ultimoCeu = t;
+  const r = ceu.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (ceu.width !== Math.round(r.width*dpr) || ceu.height !== Math.round(r.height*dpr)){ ceu.width = Math.round(r.width*dpr); ceu.height = Math.round(r.height*dpr); }
+  pincel.clearRect(0, 0, ceu.width, ceu.height);
+  const clima = estado && andar === 0 ? estado.clima : 0;
+  if (!clima) return;
+  if (clima === 3 && Math.random() < .004) raio = 1;
+  if (raio > 0){ pincel.fillStyle = `rgba(255,255,255,${raio*.35})`; pincel.fillRect(0, 0, ceu.width, ceu.height); raio -= .25; }
+  pincel.fillStyle = pincel.strokeStyle = clima === 2 ? 'rgba(235,240,255,.8)' : 'rgba(150,190,255,.55)';
+  pincel.lineWidth = dpr;
+  for (const g of gotas){
+    g.y += g.v * dt * (clima === 2 ? .35 : clima === 3 ? 1.6 : 1.1);
+    g.x += dt * (clima === 2 ? .02 : .12);
+    if (g.y > 1){ g.y = 0; g.x = Math.random(); }
+    if (g.x > 1) g.x = 0;
+    const x = g.x*ceu.width, y = g.y*ceu.height;
+    if (clima === 2) pincel.fillRect(x, y, 2*dpr, 2*dpr);
+    else { pincel.beginPath(); pincel.moveTo(x, y); pincel.lineTo(x - 3*dpr, y + 9*dpr); pincel.stroke(); }
+  }
+  if (clima === 3){ pincel.fillStyle = 'rgba(10,15,30,.18)'; pincel.fillRect(0, 0, ceu.width, ceu.height); }
+}
+conectar(); desenhar(); requestAnimationFrame(chover);
 </script>
 </body>
 </html>

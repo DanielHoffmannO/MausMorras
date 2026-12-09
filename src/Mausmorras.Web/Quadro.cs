@@ -24,6 +24,7 @@ static class Quadro
                 : null,
             dia = mundo.Dia,
             noite = mundo.Noite,
+            clima = mundo.Clima,
             estacao = mundo.Estacao.ToString(),
             era = mundo.Era,
             proximaObra = mundo.ProximaObra,
