@@ -37,6 +37,7 @@ public sealed partial class Mundo
         DeixarMarca(h);
         Habitantes.Remove(h);
         Mortes++;
+        Lembrar(h, "de velhice");
         if (h.Nivel >= NivelDeVeterano)
             Anotar($"† {h.NomeCompleto}, {NomeDoOficio(h)} de nível {h.Nivel}, morre de velhice aos {IdadeDe(h)} anos." +
                    (herdeiro is null ? "" : $" {herdeiro.NomeCompleto} herda as armas."), Em(h));

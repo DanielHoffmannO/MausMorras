@@ -22,6 +22,9 @@ public sealed class Habitante
     public int Experiencia { get; set; }
     public int Vida { get; set; } = 30;
     public int VidaMaxima => Crianca ? 15 : 25 + Nivel * 6 + (Oficio == Oficio.Guerreira ? 20 : 0);
+    /// <summary>Chefes derrubados, e o título que isso rendeu.</summary>
+    public int Chefes { get; set; }
+    public string? Titulo { get; set; }
     public int Arma { get; set; }
     public int Armadura { get; set; }
     public double Fome { get; set; }

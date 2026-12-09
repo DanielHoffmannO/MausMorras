@@ -16,13 +16,16 @@ O jogo de terminal continua como está.
 
 | # | Ideia | Por que acrescenta | Tamanho |
 |---|-------|--------------------|---------|
-| 1 | **Salão dos heróis**: títulos para quem matou dragão ou gigante, e os grandes mortos lembrados | Cria personagens para acompanhar entre as gerações | pequeno |
-| 2 | **Obras caras** (biblioteca, estátua, farol) pagas com tesouro | O tesouro acumulado passa a ter destino e muda o mapa | médio |
-| 3 | **Clima**: chuva, neve e tempestade com efeito na colheita e na visão | O mapa muda mesmo quando nada de grave acontece | médio |
-| 4 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
-| 5 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
-| 6 | **Masmorra nova** que se abre quando as três estão exploradas | Evita o fim de jogo parado | grande |
-| 7 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
+| 1 | **Mapa bem maior e outras cidades**, que crescem sozinhas, com estradas e caravanas (pedido) | O mundo deixa de ser uma vila só | grande |
+| 2 | **Progressão da cidade**: novas eras, obras grandes pagas com tesouro e casas que evoluem (pedido) | Sempre há um próximo passo, e o tesouro ganha destino | médio |
+| 3 | **Tela e controles mais jogáveis**, bons no celular (pedido) | Jogar com o dedo, sem caçar botão pequeno | médio |
+| 4 | **Chefes com algo para você fazer**: aviso, barra de vida e escolhas na luta (pedido) | A luta vira um momento, não uma linha na crônica | médio |
+| 5 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
+| 6 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
+| 7 | **Clima**: chuva, neve e tempestade com efeito na colheita e na visão | O mapa muda mesmo quando nada de grave acontece | médio |
+| 8 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
+| 9 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
+| 10 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
 
 ## Feitas
 
@@ -31,3 +34,4 @@ O jogo de terminal continua como está.
 - O mundo fica parado quando nenhuma tela está aberta.
 - Decisões para você: refugiados, mercador, festa e resgate aparecem na tela; sem resposta, vale a opção prudente.
 - Clicar numa notícia da crônica leva a câmera até o lugar, com um quadro piscando.
+- Salão dos heróis: quem derruba um chefe ganha título, e os grandes mortos ficam lembrados.

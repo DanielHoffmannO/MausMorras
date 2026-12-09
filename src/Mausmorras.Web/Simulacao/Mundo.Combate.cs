@@ -194,6 +194,7 @@ public sealed partial class Mundo
     private void AbaterChefe(Habitante h, Monstro m)
     {
         ChefesAbatidos++;
+        Consagrar(h, m.Especie);
         Tesouro += m.Especie == Especie.Dragao ? 5000 : 1500;
         foreach (var outro in Habitantes) outro.Expedicao = false;
         if (m.Especie != Especie.Gigante) Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **", Em(h));

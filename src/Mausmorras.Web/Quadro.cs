@@ -54,11 +54,12 @@ static class Quadro
             {
                 h.Id, nome = h.NomeCompleto, oficio = (int)h.Oficio, h.Crianca, h.Expedicao, h.Andar,
                 x = h.Posicao.X, y = h.Posicao.Y,
-                idade = mundo.IdadeDe(h), h.Nivel, h.Vida, h.VidaMaxima, h.Arma, h.Armadura, fome = (int)h.Fome, h.Acao
+                idade = mundo.IdadeDe(h), h.Nivel, h.Titulo, h.Chefes, h.Vida, h.VidaMaxima, h.Arma, h.Armadura, fome = (int)h.Fome, h.Acao
             }).ToArray(),
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
                 .Select(m => new[] { m.Posicao.X, m.Posicao.Y, (int)m.Especie }).ToArray(),
+            memoria = mundo.Memoria,
             cronica = mundo.Cronica.Reverse().Select(texto => new { texto, onde = mundo.OndeFoi(texto) }).ToArray()
         };
     }

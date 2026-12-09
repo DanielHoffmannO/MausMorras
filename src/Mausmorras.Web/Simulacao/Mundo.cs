@@ -72,6 +72,7 @@ public sealed partial class Mundo
             DeixarMarca(h);
             Habitantes.Remove(h);
             Mortes++;
+            Lembrar(h, ComoMorreu(h));
             if (h.Nivel >= NivelDeVeterano && !h.Crianca) Anotar(Epitafio(h), Em(h));
         }
     }
@@ -79,9 +80,11 @@ public sealed partial class Mundo
     private string Epitafio(Habitante h)
     {
         var onde = h.Andar == 0 ? "na vila" : $"na caverna {Andares[h.Andar].Nome}";
-        var como = h.Fome >= 100 ? "de fome" : h.Ferimento ?? "em combate";
-        return $"† {h.NomeCompleto}, {NomeDoOficio(h)} de nível {h.Nivel}, morreu {como} {onde}.";
+        var titulo = h.Titulo is null ? "" : $" {h.Titulo},";
+        return $"† {h.NomeCompleto},{titulo} {NomeDoOficio(h)} de nível {h.Nivel}, morreu {ComoMorreu(h)} {onde}.";
     }
+
+    private static string ComoMorreu(Habitante h) => h.Fome >= 100 ? "de fome" : h.Ferimento ?? "em combate";
 
     private void Reabastecer()
     {

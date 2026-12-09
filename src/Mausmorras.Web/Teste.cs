@@ -67,6 +67,7 @@ static class Teste
         }
         Console.WriteLine("decisões ok · " + string.Join(" | ", mundo.Cronica.Where(l => l.Contains("refugiado") || l.Contains("baú") || l.Contains("festa") || l.Contains("resgate") || l.Contains("mercador")).TakeLast(5)));
 
+        Console.WriteLine($"heróis vivos {mundo.Habitantes.Count(x => x.Titulo is not null)} · na memória {mundo.Memoria.Count} · {mundo.Memoria.FirstOrDefault()}");
         Console.WriteLine($"crônica com lugar: {mundo.Cronica.Count(l => mundo.OndeFoi(l) is not null)} de {mundo.Cronica.Count}");
 
         var dados = mundo.Salvar();
