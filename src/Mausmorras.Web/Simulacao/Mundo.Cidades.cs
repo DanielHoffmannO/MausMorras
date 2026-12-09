@@ -165,9 +165,12 @@ public sealed partial class Mundo
             if (++v.Passo < v.Rota.Count - 1) continue;
 
             Caravanas.Remove(v);
-            Comida += v.Carga * 2;
-            Tesouro += v.Carga * 3;
-            Anotar($"A caravana de {v.Origem} chega: +{v.Carga * 2} comida, +{v.Carga * 3} tesouro.", Praca);
+            // a estátua dos heróis dá fama à vila, e as caravanas vêm mais carregadas
+            var comida = v.Carga * (TemEstatua ? 3 : 2);
+            var tesouro = v.Carga * (TemEstatua ? 5 : 3);
+            Comida += comida;
+            Tesouro += tesouro;
+            Anotar($"A caravana de {v.Origem} chega: +{comida} comida, +{tesouro} tesouro.", Praca);
         }
     }
 

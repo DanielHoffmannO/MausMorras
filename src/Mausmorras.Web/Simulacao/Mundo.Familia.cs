@@ -18,7 +18,7 @@ public sealed partial class Mundo
     };
     private static readonly string[] Sobrenomes = { "Pedra", "do Vale", "Ferreiro", "da Mata", "Corvo", "Lume", "Rocha", "Brisa" };
 
-    public int LimiteDePopulacao => Math.Min(230, Populacao + Math.Max(0, Casas - 60));
+    public int LimiteDePopulacao => Math.Min(330, Populacao + Math.Max(0, Casas - 60) + CasasDePedra / 2);
 
     private Habitante NovoHabitante(bool crianca, string? sobrenome = null)
     {

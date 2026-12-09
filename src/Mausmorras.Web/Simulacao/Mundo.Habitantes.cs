@@ -170,7 +170,8 @@ public sealed partial class Mundo
     private void Forjar(Habitante h)
     {
         // guarda uma reserva até a arena e o mercado existirem
-        if (!TemFerraria || Tesouro < 60 + (TemArena && TemMercado ? 0 : 100)) return;
+        // e, depois, a reserva da próxima obra grande
+        if (!TemFerraria || Tesouro < 60 + (TemArena && TemMercado ? 0 : 100) + Reserva) return;
         var guerreira = h.Oficio == Oficio.Guerreira;
         // cada melhoria custa mais que a anterior
         if (h.Arma < (guerreira ? 14 : 6) && Tesouro >= PrecoDaForja(h.Arma)) { Tesouro -= PrecoDaForja(h.Arma); h.Arma++; }

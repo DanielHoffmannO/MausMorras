@@ -9,6 +9,8 @@ public sealed partial class Mundo
     private readonly Queue<Posicao> _obraDaMuralha = new();
     private List<bool> _temAcampamento = new();
 
+    private const int MaximoDeCasas = 260;
+
     public int Casas { get; private set; }
     public int Lavouras { get; private set; }
     public int Torres { get; private set; }
@@ -38,7 +40,7 @@ public sealed partial class Mundo
         }
     }
 
-    public string Era => TemMuralha && TemTemplo ? "Fortaleza" : TemTaverna && TemFerraria ? "Cidade" : Casas >= 15 ? "Vila" : "Acampamento";
+    public string Era => TemCastelo ? "Reino" : TemMuralha && TemTemplo ? "Fortaleza" : TemTaverna && TemFerraria ? "Cidade" : Casas >= 15 ? "Vila" : "Acampamento";
 
     /// <summary>Efeito de pisar numa célula: armadilhas, cogumelos, altares, tesouros e trilhas.</summary>
     private void Pisar(Habitante h)
@@ -109,10 +111,13 @@ public sealed partial class Mundo
         else if (!TemArena && Casas >= 30 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Arena, 150)) { TemArena = true; Anotar("++ A arena de treino abre as portas.", _ultimaObra); } }
         else if (!TemMercado && Casas >= 25 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Mercado, 120)) { TemMercado = true; Anotar("++ O mercado abre; caravanas virão comerciar.", _ultimaObra); } }
         else if (!TemTemplo && Casas >= 45) { if (Erguer(TipoDeCelula.Templo, 250)) { TemTemplo = true; Anotar("++ O templo fica pronto.", _ultimaObra); } }
+        else if (!TemBiblioteca && Casas >= 60 && Tesouro >= PrecoDaBiblioteca) ErguerCaro(TipoDeCelula.Biblioteca);
+        else if (TemBiblioteca && !TemEstatua && TemHeroi && Tesouro >= PrecoDaEstatua) ErguerCaro(TipoDeCelula.Estatua);
+        else if (TemBiblioteca && !TemCastelo && TemFortaleza && Casas >= 100 && Tesouro >= PrecoDoCastelo) ErguerCaro(TipoDeCelula.Castelo);
         else if (_obraDaMuralha.Count > 0 && Madeira < 120) return;
         else if (Torres < Math.Min(12, Invasoes) && Ciclo % 100 == 0) { if (Erguer(TipoDeCelula.Torre, 80)) Anotar($"++ Torre de vigia {Torres} de pé.", _ultimaObra); }
         else if (Lavouras < 4 + Habitantes.Count / 15 && Lavouras < 24 && Ciclo % 50 == 0) { if (Semear() && Lavouras % 5 == 1) Anotar($"++ Lavouras plantadas: {Lavouras}.", _ultimaObra); }
-        else if (Casas < 180) Construir();
+        else if (Casas < MaximoDeCasas) Construir();
     }
 
     /// <summary>Procura um terreno livre perto da vila.</summary>
@@ -168,6 +173,7 @@ public sealed partial class Mundo
             PosicoesDasTorres.Add(p);
             return;
         }
+        if (tipo is TipoDeCelula.Estatua or TipoDeCelula.Castelo) { EdificarObraCara(tipo, p); return; }
         // as bordas são casas; o símbolo do prédio fica no meio
         Preencher(p, 5, 3, (i, j) => i is >= 1 and <= 3 && j == 1 ? tipo : TipoDeCelula.Casa);
     }

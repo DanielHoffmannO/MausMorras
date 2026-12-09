@@ -5,7 +5,7 @@ namespace Mausmorras.Web.Simulacao;
 /// <summary>O que o jogador pode fazer: dar ordens, mudar ofícios, construir e invocar eventos.</summary>
 public sealed partial class Mundo
 {
-    private const int LimiteMaximoDePessoas = 260;
+    private const int LimiteMaximoDePessoas = 360;
 
     private Habitante? Adulto(int id) => Habitantes.FirstOrDefault(h => h.Id == id && !h.Crianca);
 
@@ -41,6 +41,16 @@ public sealed partial class Mundo
 
     public void ConstruirEm(string tipo, Posicao p)
     {
+        var cara = tipo switch { "biblioteca" => TipoDeCelula.Biblioteca, "estatua" => TipoDeCelula.Estatua, "castelo" => TipoDeCelula.Castelo, _ => (TipoDeCelula?)null };
+        if (cara is { } obra)
+        {
+            var (l, a, m, t) = ObraCara(obra)!.Value;
+            if (JaExiste(obra)) { Anotar($"(você) Só pode haver uma obra assim: {tipo}."); return; }
+            if (Madeira < m || Tesouro < t) { Anotar($"(você) {char.ToUpper(tipo[0])}{tipo[1..]} custa {m} de madeira e {t} de tesouro."); return; }
+            if (!LoteLivre(p.X, p.Y, l, a) || !ErguerCaro(obra, p)) Anotar($"(você) Não dá pra construir {tipo} ali.");
+            return;
+        }
+
         var (largura, altura, custo) = tipo switch
         {
             "casa" => (2, 2, 30),

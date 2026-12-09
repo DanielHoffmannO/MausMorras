@@ -26,6 +26,8 @@ static class Quadro
             noite = mundo.Noite,
             estacao = mundo.Estacao.ToString(),
             era = mundo.Era,
+            proximaObra = mundo.ProximaObra,
+            casasDePedra = mundo.CasasDePedra,
             arena = mundo.TemArena,
             mercado = mundo.TemMercado,
             vivos = mundo.Habitantes.Count,

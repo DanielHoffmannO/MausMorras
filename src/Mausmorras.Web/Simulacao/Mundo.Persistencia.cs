@@ -61,6 +61,7 @@ public sealed partial class Mundo
         Habitantes.AddRange(s.Habitantes);
         Memoria.AddRange(s.Memoria ?? new());
         Cidades.AddRange(s.Cidades ?? new());
+        ReconhecerObras();
         Monstros.AddRange(s.Monstros);
         foreach (var linha in s.Cronica) Cronica.Enqueue(linha);
         foreach (var (linha, onde) in s.OndeFoi ?? new()) _ondeFoi[linha] = onde;

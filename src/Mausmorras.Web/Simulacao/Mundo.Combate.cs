@@ -32,6 +32,7 @@ public sealed partial class Mundo
 
     private void GanharExperiencia(Habitante h, int pontos)
     {
+        if (TemBiblioteca) pontos += (pontos + 1) / 2;
         h.Experiencia += pontos;
         if (h.Experiencia < h.Nivel * 4) return;
         h.Experiencia = 0;

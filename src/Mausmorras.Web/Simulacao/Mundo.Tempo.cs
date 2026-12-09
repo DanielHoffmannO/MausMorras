@@ -29,6 +29,7 @@ public sealed partial class Mundo
             SortearAcontecimento();
             ReporTesouroDasRuinas();
             CrescerCidades();
+            MelhorarCasas();
         }
         // vila esvaziada se repõe mais depressa
         if (Ciclo % (Habitantes.Count < LimiteDePopulacao * 3 / 4 ? 40 : 90) == 0) Procriar();
@@ -41,7 +42,7 @@ public sealed partial class Mundo
     private void Festejar()
     {
         var custo = Habitantes.Count * 20;
-        if (!TemTaverna || Tesouro < custo) return;
+        if (!TemTaverna || Tesouro < custo + Reserva) return;
 
         Tesouro -= custo;
         foreach (var h in Habitantes)

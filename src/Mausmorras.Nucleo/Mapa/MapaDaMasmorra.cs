@@ -35,13 +35,13 @@ public sealed class MapaDaMasmorra
     {
         TipoDeCelula.Parede or TipoDeCelula.ParedeDecorada or TipoDeCelula.Pedra or TipoDeCelula.Casa or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Plantacao
             or TipoDeCelula.Muralha or TipoDeCelula.Torre or TipoDeCelula.Enfermaria or TipoDeCelula.Ferraria or TipoDeCelula.Taverna or TipoDeCelula.Templo
-            or TipoDeCelula.Arena or TipoDeCelula.Mercado => false,
+            or TipoDeCelula.Arena or TipoDeCelula.Mercado or TipoDeCelula.Biblioteca or TipoDeCelula.Estatua or TipoDeCelula.Castelo or TipoDeCelula.CasaDePedra => false,
         _ => true
     };
 
     public bool EhCaminhavel(Posicao p) => EhCaminhavel(p.X, p.Y);
 
-    public bool EhOpaca(int x, int y) => !DentroDosLimites(x, y) || this[x, y] is TipoDeCelula.Parede or TipoDeCelula.ParedeDecorada or TipoDeCelula.Casa;
+    public bool EhOpaca(int x, int y) => !DentroDosLimites(x, y) || this[x, y] is TipoDeCelula.Parede or TipoDeCelula.ParedeDecorada or TipoDeCelula.Casa or TipoDeCelula.CasaDePedra;
 
     public bool FoiExplorada(int x, int y) => DentroDosLimites(x, y) && _explorada[x, y];
 

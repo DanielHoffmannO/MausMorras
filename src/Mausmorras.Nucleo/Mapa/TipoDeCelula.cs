@@ -45,5 +45,9 @@ public enum TipoDeCelula
     Areia,
     Estrada,
     Ponte,
-    Flor
+    Flor,
+    Biblioteca,
+    Estatua,
+    Castelo,
+    CasaDePedra
 }
