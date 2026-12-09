@@ -22,6 +22,7 @@ public sealed partial class Mundo
         h.Acao = $"lutando contra {m.Nome}";
         var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
         if (Decreto == 1) golpe = golpe * 85 / 100;
+        if (h.Expedicao && CapitaLidera) golpe = golpe * 115 / 100 + (h.Id == CapitaId ? 3 : 0);
         m.Vida -= h.FuriaAte > Ciclo ? golpe * 3 / 2 : golpe;
         if (m.Vida > 0) return;
 
@@ -200,6 +201,12 @@ public sealed partial class Mundo
             .OrderByDescending(h => h.Nivel)
             .Take(14)
             .ToList();
+        // a capitã vai na frente, mesmo abaixo do nível pedido, se estiver inteira e descansada
+        if (Capita is { Oficio: Oficio.Guerreira, Crianca: false, Voltando: false } capita && capita.Vida >= capita.VidaMaxima * 0.8 && !elite.Contains(capita))
+        {
+            if (elite.Count >= 14) elite.RemoveAt(elite.Count - 1);
+            elite.Add(capita);
+        }
         if (elite.Count < minimo) return false;
 
         foreach (var h in elite) { h.Expedicao = true; h.AndarDaExpedicao = alvo; }

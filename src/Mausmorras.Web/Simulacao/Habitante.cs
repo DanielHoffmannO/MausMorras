@@ -54,5 +54,9 @@ public sealed class Habitante
     [JsonIgnore]
     public string? Ferimento { get; set; }
 
+    /// <summary>Dia da última conversa com o jogador; uma por dia.</summary>
+    [JsonIgnore]
+    public long UltimaConversa { get; set; }
+
     public string NomeCompleto => $"{Nome} {Sobrenome}";
 }

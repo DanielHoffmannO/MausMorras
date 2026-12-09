@@ -89,8 +89,22 @@ static class Teste
         Console.WriteLine($"heróis vivos {mundo.Habitantes.Count(x => x.Titulo is not null)} · na memória {mundo.Memoria.Count} · {mundo.Memoria.FirstOrDefault()}");
         Console.WriteLine($"crônica com lugar: {mundo.Cronica.Count(l => mundo.OndeFoi(l) is not null)} de {mundo.Cronica.Count}");
 
+        {
+            var guerreira = mundo.Habitantes.FirstOrDefault(x => !x.Crianca && x.Oficio == Oficio.Guerreira);
+            if (guerreira is not null)
+            {
+                mundo.DesignarCapita(guerreira.Id);
+                if (mundo.CapitaId != guerreira.Id) throw new Exception("capitã não foi designada");
+                mundo.Conversar(guerreira.Id);
+                if (guerreira.UltimaConversa != mundo.Dia) throw new Exception("conversa não registrada");
+                mundo.Conversar(guerreira.Id);
+                Console.WriteLine($"capitã ok · {guerreira.NomeCompleto} · conversa ok");
+            }
+        }
+
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
+        if (carregado.CapitaId != mundo.CapitaId) throw new Exception("a capitã não voltou do save");
         if (!carregado.Salvar().AsSpan().SequenceEqual(dados)) throw new InvalidOperationException("o save não volta igual");
         for (var i = 0; i < 300; i++) carregado.Avancar();
         Console.WriteLine($"save ok · {dados.Length / 1024} KB · {carregado.Habitantes.Count} habitantes depois de carregar");

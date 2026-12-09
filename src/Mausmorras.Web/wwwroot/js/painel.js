@@ -187,6 +187,7 @@ function ferramentas(h){
   $('dica').textContent = DICAS[modo] + (modo === 'ordenar' ? (grupo.size ? ' (mandando o grupo de ' + grupo.size + ')' : h ? ' (mandando ' + h.nome + ')' : '') : '');
   const emGrupo = grupo.size > 0;
   const oficios = emGrupo ? OFICIOS.map((o, i) => ({texto:o[0], clique:() => enviar({cmd:'grupooficio', ids:[...grupo].join(','), oficio:i})})) : h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];
+  if (!emGrupo && h && !h.crianca) oficios.push({texto:'conversar', clique:() => enviar({cmd:'conversar', id:seguido})}, ...(h.oficio === 3 ? [{texto:'capitã', ativo:estado && estado.capita && estado.capita.id===h.id, clique:() => enviar({cmd:'capita', id:seguido})}] : []));
   $('oficios').style.display = oficios.length ? '' : 'none';
   if (oficios.length) botoes($('oficios'), oficios);
   if (!$('poderes').children.length) botoes($('poderes'), [...PODERES.map(([texto, nome]) => ({texto, clique:() => enviar({cmd:'poder', nome})})),
