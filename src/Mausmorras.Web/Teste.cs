@@ -193,6 +193,7 @@ static class Teste
         ProvarCaca(mundo);
         ProvarBarcos(mundo);
 
+        ProvarPantano(mundo);
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
         if (carregado.CapitaId != mundo.CapitaId) throw new Exception("a capitã não voltou do save");
@@ -215,6 +216,29 @@ static class Teste
         var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 3);
         velho.Avancar();
         if (velho.Presas.Count == 0) throw new Exception("caça: save antigo não ganhou bichos");
+    }
+
+    /// <summary>Bichos do pântano: existem, mordem quem chega perto, morrem pra quem revida e um save sem eles ainda carrega.</summary>
+    private static void ProvarPantano(Mundo mundo)
+    {
+        if (mundo.Pantanos == 0) { Console.WriteLine("pântano: mundo sem brejo, pulei"); return; }
+        if (!mundo.Brejeiros.Any(b => b.Tipo == BichoDoBrejo.Sapo) || !mundo.Brejeiros.Any(b => b.Tipo == BichoDoBrejo.Jacare)) throw new Exception("pântano: faltam sapos ou jacarés");
+        var alvo = mundo.Brejeiros[0];
+        var vitima = mundo.Habitantes.First(h => !h.Crianca && h.Vida > 0);
+        var (andarAntes, posAntes, vidaAntes, nivelAntes, tesouroAntes) = (vitima.Andar, vitima.Posicao, vitima.Vida, vitima.Nivel, mundo.Tesouro);
+        vitima.Andar = 0; vitima.Posicao = alvo.Posicao; vitima.Nivel = 20; vitima.Vida = 100000;
+        var abatidosAntes = mundo.BrejeirosAbatidos;
+        for (var i = 0; i < 40 && mundo.BrejeirosAbatidos == abatidosAntes; i++) mundo.Avancar();
+        if (mundo.BrejeirosAbatidos == abatidosAntes) throw new Exception("pântano: ninguém abateu o bicho");
+        if (vitima.Vida >= 100000) throw new Exception("pântano: o bicho não mordeu");
+        vitima.Andar = andarAntes; vitima.Posicao = posAntes; vitima.Nivel = nivelAntes; vitima.Vida = Math.Min(vidaAntes, vitima.VidaMaxima);
+        Console.WriteLine($"pântano ok · sapos {mundo.Brejeiros.Count(b => b.Tipo == BichoDoBrejo.Sapo)} jacarés {mundo.Brejeiros.Count(b => b.Tipo == BichoDoBrejo.Jacare)} · abatidos {mundo.BrejeirosAbatidos}");
+
+        var antigo = System.Text.Json.Nodes.JsonNode.Parse(mundo.Salvar())!.AsObject();
+        antigo.Remove("Brejeiros");
+        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 3);
+        velho.Avancar();
+        if (velho.Brejeiros.Count == 0) throw new Exception("pântano: save antigo não ganhou bichos");
     }
 
     /// <summary>Píer e barco: constrói numa margem, e pescadores passam a pescar de barco.</summary>

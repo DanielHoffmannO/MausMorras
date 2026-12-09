@@ -87,7 +87,10 @@ static class Quadro
             pieres = mundo.Pieres,
             presas = andar != 0 ? Array.Empty<int[]>() : mundo.Presas
                 .Where(p => a.Mapa.FoiExplorada(p.Posicao.X, p.Posicao.Y))
-                .Select(p => new[] { p.Posicao.X, p.Posicao.Y, (int)p.Tipo }).ToArray(),
+                .Select(p => new[] { p.Posicao.X, p.Posicao.Y, (int)p.Tipo })
+                .Concat(mundo.Brejeiros
+                    .Where(b => a.Mapa.FoiExplorada(b.Posicao.X, b.Posicao.Y))
+                    .Select(b => new[] { b.Posicao.X, b.Posicao.Y, 2 + (int)b.Tipo })).ToArray(),
             cronica = mundo.Cronica.Reverse().Select(texto => new { texto, onde = mundo.OndeFoi(texto) }).ToArray(),
             diplomacia = mundo.Cidades.Select(c => new { c.Nome, c.Aliada, rancor = c.RancorAte > mundo.Ciclo, pronta = mundo.Ciclo >= c.ProximaDiplomacia }).ToArray(),
             bencaoPronta = mundo.BencaoPronta,

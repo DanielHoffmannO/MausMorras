@@ -18,7 +18,7 @@ function descreverCursor(){
   const m = estado.monstros.find(m => m[0] === cursor.x && m[1] === cursor.y);
   if (m) t += ' · ' + MONSTROS[m[2]][2];
   const pr = (estado.presas || []).find(m => m[0] === cursor.x && m[1] === cursor.y);
-  if (pr) t += ' · ' + PRESAS[pr[2]][2] + ' (caça)';
+  if (pr) t += ' · ' + PRESAS[pr[2]][2] + (pr[2] >= 2 ? ' (perigo)' : ' (caça)');
   return t;
 }
 // cada símbolo é desenhado uma vez por tamanho/cor e depois só copiado: dá conta da tela inteira
