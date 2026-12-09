@@ -9,7 +9,17 @@ public sealed partial class Mundo
 
     private void Explorar(Habitante h, Andar andar)
     {
-        if (h.Andar == 0) { Descer(h, andar, "indo pra caverna"); return; }
+        if (h.Andar == 0)
+        {
+            // quem passa perto de uma ruína com tesouro faz um desvio
+            if (andar.Distancia(Alvo.Ouro, h.Posicao) is > 0 and < 40)
+            {
+                h.Acao = "saqueando ruínas";
+                Caminhar(h, andar, Alvo.Ouro);
+            }
+            else Descer(h, andar, "indo pra caverna");
+            return;
+        }
 
         if (andar.Distancia(Alvo.Ouro, h.Posicao) < 14)
         {

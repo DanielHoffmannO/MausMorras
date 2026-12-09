@@ -15,6 +15,9 @@ static class Quadro
             altura = a.Mapa.Altura,
             chegada = new[] { a.Chegada.X, a.Chegada.Y },
             mapa = comMapa ? Mapa(a) : null,
+            // as bocas das masmorras, pra tela escrever o nome de cada uma
+            lugares = mundo.Andares[0].Descidas
+                .Select(d => new { x = d.Key.X, y = d.Key.Y, nome = "Masmorra " + mundo.Andares[d.Value].Nome[..1] }).ToArray(),
             velocidade,
             dia = mundo.Dia,
             noite = mundo.Noite,

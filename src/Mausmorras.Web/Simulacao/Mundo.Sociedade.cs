@@ -47,7 +47,7 @@ public sealed partial class Mundo
         int x = h.Posicao.X, y = h.Posicao.Y;
         switch (mapa[x, y])
         {
-            case TipoDeCelula.Grama or TipoDeCelula.Terra when h.Andar == 0:
+            case TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Flor when h.Andar == 0:
                 if (++_pisadas[y * LarguraDaVila + x] >= PisadasParaTrilha) mapa[x, y] = TipoDeCelula.Terra;
                 break;
             case TipoDeCelula.Armadilha:
@@ -73,6 +73,7 @@ public sealed partial class Mundo
                 else h.Armadura = Math.Min(8, h.Armadura + 1);
                 h.Carga += 4;
                 mapa[x, y] = TipoDeCelula.Chao;
+                if (h.Andar == 0) Anotar($"{h.NomeCompleto} acha um tesouro nas ruínas da mata.");
                 break;
             case TipoDeCelula.Altar when h.Vida < h.VidaMaxima:
                 h.Vida = h.VidaMaxima;
@@ -139,7 +140,7 @@ public sealed partial class Mundo
         if (vila.Descidas.Keys.Any(e => Distancia(centro, e) < 8)) return false;
         for (var i = -1; i <= largura; i++)
             for (var j = -1; j <= altura; j++)
-                if (vila.Mapa[x + i, y + j] is not (TipoDeCelula.Grama or TipoDeCelula.Chao or TipoDeCelula.Terra or TipoDeCelula.Arvore)
+                if (vila.Mapa[x + i, y + j] is not (TipoDeCelula.Grama or TipoDeCelula.Chao or TipoDeCelula.Terra or TipoDeCelula.Arvore or TipoDeCelula.Flor)
                     || Habitantes.Any(h => h.Andar == 0 && h.Posicao.X == x + i && h.Posicao.Y == y + j))
                     return false;
 
@@ -233,7 +234,7 @@ public sealed partial class Mundo
     {
         var p = _obraDaMuralha.Dequeue();
         var mapa = Andares[0].Mapa;
-        if (mapa[p.X, p.Y] is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao or TipoDeCelula.Arvore
+        if (mapa[p.X, p.Y] is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao or TipoDeCelula.Arvore or TipoDeCelula.Flor
             && !Habitantes.Any(h => h.Andar == 0 && h.Posicao == p) && !Monstros[0].Any(m => m.Posicao == p))
         {
             mapa[p.X, p.Y] = TipoDeCelula.Muralha;

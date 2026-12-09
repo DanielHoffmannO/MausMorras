@@ -22,7 +22,9 @@ button.ativo{background:var(--destaque);color:var(--bg)}
 #numeros b{color:var(--verde);font-weight:normal}
 #mapa{display:flex;padding:2px 4px 4px}
 #palco{position:relative;flex:1;min-width:0;min-height:0;height:100%}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#mini{position:absolute;right:6px;top:6px;width:180px;border:1px solid var(--borda);background:var(--bg);touch-action:none;cursor:pointer}
+#alternar{position:absolute;right:6px;bottom:6px;background:rgba(13,14,18,.85);font-size:12px}
 aside{display:flex;flex-direction:column;gap:6px;min-height:0}
 #ficha{min-height:4.2em}
 #cursor{position:absolute;left:6px;bottom:6px;padding:1px 6px;background:rgba(13,14,18,.85);color:var(--apoio);font-size:12px;pointer-events:none;max-width:90%}
@@ -36,7 +38,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #lista div:hover,#lista div.ativo{background:#25262e}
 #lista div.ativo b::before{content:"> "}
 #lista span{color:var(--apoio);font-size:12px}
-@media (max-width:760px){body{grid-template:auto minmax(0,1fr) 40%/minmax(0,1fr)}aside{overflow:auto}#gente{flex:none}}
+@media (max-width:760px){#mini{width:110px}body{grid-template:auto minmax(0,1fr) 40%/minmax(0,1fr)}aside{overflow:auto}#gente{flex:none}}
 </style>
 </head>
 <body>
@@ -44,9 +46,9 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   <div class="grupo" id="andares"></div>
   <div class="grupo" id="velocidades"></div>
   <div id="numeros">conectando…</div>
-  <div style="color:var(--apoio);font-size:12px"><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos</div>
+  <div style="color:var(--apoio);font-size:12px"><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div>
 </fieldset></header>
-<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><div id="cursor"></div></div></fieldset>
+<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="cursor"></div></div></fieldset>
 <aside>
   <fieldset><legend>Selecionado</legend><div id="ficha">Clique num @ ou num nome pra acompanhar.</div></fieldset>
   <fieldset><legend>Ferramentas</legend>
@@ -64,20 +66,38 @@ const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a']
   ['$','#d4af37'],['!','#b57edc'],['"','#6b4630'],['o','#8c8478'],['⌂','#a0623c'],['♣','#3f6b34'],['▼','#e8622e'],['▲','#c9974a'],
   ['.','#a0623c'],['^','#e8833a'],['♣','#8a9f4a'],['z','#6a5a7a'],['b','#7a5a2a'],['✿','#c9a23a'],
   ['█','#7d7a72'],['♜','#f2d675'],['✚','#ff6b6b'],['¥','#e8833a'],['♨','#d4af37'],['Ω','#c9e3ff'],['†','#a9a9b5'],
-  ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c'],['Θ','#c9974a'],['¤','#d4af37']];
+  ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c'],['Θ','#c9974a'],['¤','#d4af37'],
+  ['·','#d9c28a'],['·','#b9a37a'],['=','#d9a55a'],['*','#e58fb8']];
 const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9']];
 // símbolo, cor e nome, na ordem do enum Especie
 const MONSTROS = [['r','#a8887a','rato'],['g','#8fd14f','goblin'],['O','#e8622e','orc'],['T','#ff4d4d','troll'],['D','#ffd23f','DRAGÃO'],['w','#b9c2cc','lobo'],['G','#c98a4b','ogro'],['H','#d45fbf','GIGANTE'],['W','#7fe0ff','WYVERN']];
-const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado'];
+const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado','Areia','Estrada','Ponte','Flores'];
 const MODOS = [['Selecionar','selecionar'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre']];
 const LOTES = {casa:[2,2], lavoura:[6,2], torre:[1,1]};
 const PODERES = [['Invasão','invasao'],['Dragão','dragao'],['Desabamento','desabamento'],['+500 comida','comida'],['+500 madeira','madeira'],['+500 tesouro','tesouro'],['Curar todos','cura'],['Bênção','bencao'],['+10 gente','imigrantes'],['Mais monstros','monstros']];
 const DICAS = {selecionar:'Clique num @ ou num nome pra acompanhar.', ordenar:'Selecione alguém e clique no mapa: ele vai até lá.', casa:'Clique na vila pra construir (precisa de madeira).', lavoura:'Clique na vila pra plantar (precisa de madeira).', torre:'Clique na vila pra erguer uma torre (precisa de madeira).'};
+// cor de fundo de cada tipo de célula na vila (índices do enum TipoDeCelula)
+const FUNDOS = {1:'#1c1b1f',2:'#1a1916',5:'#132017',6:'#10253f',9:'#132017',10:'#221c13',11:'#212126',12:'#2b1b13',13:'#0f1d12',16:'#221a14',17:'#3a2210',18:'#0f1d12',
+  21:'#26200e',22:'#2c2a24',23:'#2c2a24',24:'#2e1c1c',25:'#2e2016',26:'#2c2614',27:'#1c2430',28:'#132017',36:'#2a2016',37:'#2c2614',38:'#2e2817',39:'#2f271b',40:'#3d2c17',41:'#142318'};
+// cada masmorra tem um tom de chão
+const FUNDOS_DE_CAVERNA = {A:'#1d1513', B:'#13171f', C:'#131b14'};
+// o que cada estação muda na vila: [cor do símbolo, cor do fundo]
+const CLIMAS = {
+  Verao:{5:['#86a855','#151f13']},
+  Outono:{5:['#9a8a4a','#1c1b11'],13:['#c9772e','#1d170e'],41:['#c98f5a','#1c1b11']},
+  Inverno:{5:['#aab9c8','#262c35'],9:['#aab9c8','#262c35'],13:['#86a3a8','#222a32'],18:['#a7b58a','#222a32'],41:['#aab9c8','#262c35'],6:['#bfe3f5','#1f3a55'],10:['#8b7f72','#24252a'],28:['#c9c9d5','#262c35']}
+};
+const LUZES = new Set([17,23,26,27,33,34]);
+// cores do mini-mapa; o que não estiver aqui usa a cor do símbolo
+const MINI = {5:'#1f3a24',9:'#1f3a24',13:'#2c5a2a',18:'#3d6a30',6:'#2f6ea8',2:'#4a463c',10:'#4a3c28',38:'#9a8a5a',39:'#b9a37a',40:'#d9a55a',41:'#35543a',11:'#6a6a70',12:'#b0673f',22:'#c9c5b8'};
 const ESTACOES = {Primavera:'primavera',Verao:'verão',Outono:'outono',Inverno:'inverno'};
 const FUNDO = '#0d0e12', PROPORCAO = 1.6;
 const FONTE = getComputedStyle(document.body).fontFamily;
 const $ = id => document.getElementById(id);
 const tela = $('tela'), ctx = tela.getContext('2d');
+const mini = $('mini'), ctxMini = mini.getContext('2d');
+const terreno = document.createElement('canvas');
+let mostrarMini = true, mapaNovo = true;
 let celulas = null, sujo = true;
 const atlas = new Map();
 let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cursor = null, recentrar = true;
@@ -87,7 +107,7 @@ function enviar(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function conectar(){
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => enviar({andar});
-  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) celulas = Uint8Array.from(atob(d.mapa), c => c.charCodeAt(0)); if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
+  ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) { celulas = Uint8Array.from(atob(d.mapa), c => c.charCodeAt(0)); mapaNovo = true; } if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
     atualizar(); sujo = true; };
   ws.onclose = () => { $('numeros').textContent = 'desconectado, tentando de novo…'; setTimeout(conectar, 2000); };
 }
@@ -136,7 +156,7 @@ function celulaSob(clientX, clientY){
 function descreverCursor(){
   if (!cursor || !estado || !celulas || cursor.x < 0 || cursor.y < 0 || cursor.x >= estado.largura || cursor.y >= estado.altura) return '';
   const v = celulas[cursor.y*estado.largura + cursor.x];
-  let t = cursor.x+','+cursor.y+' · '+(v === 255 ? 'inexplorado' : NOMES_DE_CELULA[v] || '?');
+  let t = cursor.x+','+cursor.y+' · '+(v === 255 ? 'inexplorado' : v === 1 && andar === 0 ? 'Ruína' : NOMES_DE_CELULA[v] || '?');
   const g = estado.habitantes.find(g => g.andar === andar && g.x === cursor.x && g.y === cursor.y);
   if (g) t += ' · ' + g.nome + ' (' + g.acao + ')';
   const m = estado.monstros.find(m => m[0] === cursor.x && m[1] === cursor.y);
@@ -144,18 +164,77 @@ function descreverCursor(){
   return t;
 }
 // cada símbolo é desenhado uma vez por tamanho/cor e depois só copiado: dá conta da tela inteira
-function simbolo(ch, cor, w, h){
-  const chave = ch + cor + w + 'x' + h;
+function simbolo(ch, cor, w, h, fundo){
+  const chave = ch + cor + fundo + w + 'x' + h;
   let s = atlas.get(chave);
   if (!s){
-    if (atlas.size > 600) atlas.clear();
+    if (atlas.size > 1500) atlas.clear();
     s = document.createElement('canvas'); s.width = w; s.height = h;
     const c = s.getContext('2d');
+    if (fundo){ c.fillStyle = fundo; c.fillRect(0, 0, w, h); }
     c.fillStyle = cor; c.font = Math.round(Math.min(h*.95, w*1.65)) + 'px ' + FONTE;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, w/2, h/2);
     atlas.set(chave, s);
   }
   return s;
+}
+// sorteio fixo por posição, pra o terreno variar sem piscar
+const semente = (x, y) => ((x*73856093) ^ (y*19349663)) >>> 7;
+function aparencia(v, x, y, onda){
+  let [ch, cor] = CELULAS[v], fundo = FUNDO;
+  if (andar === 0){
+    fundo = FUNDOS[v] || FUNDO;
+    const clima = CLIMAS[estado.estacao]?.[v];
+    if (clima) [cor, fundo] = clima;
+    const s = semente(x, y);
+    if (v === 1){ ch = '▒'; cor = '#8a8578'; }
+    else if (v === 5) ch = [',', "'", '.', ',', ' ', ' '][s % 6];
+    else if (v === 13) ch = s % 3 ? '♣' : '♠';
+    else if (v === 41){
+      if (estado.estacao === 'Inverno') ch = '.';
+      else if (estado.estacao !== 'Outono') cor = ['#e58fb8','#f2d675','#c9e3ff'][s % 3];
+    }
+  } else if (v !== 0 && v !== 1) fundo = FUNDOS_DE_CAVERNA[estado.andares[andar].nome[0]] || FUNDO;
+  if (v === 6){
+    if (andar > 0) fundo = '#10253f';
+    ch = (semente(x, y) + onda) % 4 ? '~' : '≈';
+  }
+  return [ch, cor, fundo];
+}
+const brilho = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,170,70,.34)'); r.addColorStop(1, 'rgba(255,170,70,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return c;
+})();
+function desenharMini(vista){
+  const visivel = mostrarMini && !!estado && !!celulas;
+  mini.style.display = visivel ? '' : 'none';
+  if (!visivel) return;
+  const L = estado.largura, A = estado.altura;
+  if (mapaNovo || terreno.width !== L || terreno.height !== A){
+    mapaNovo = false;
+    terreno.width = L; terreno.height = A;
+    const c = terreno.getContext('2d');
+    for (let y = 0; y < A; y++)
+      for (let x = 0; x < L; x++){
+        const v = celulas[y*L + x];
+        if (v === 255 || v === 0) continue;
+        c.fillStyle = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1];
+        c.fillRect(x, y, 1, 1);
+      }
+  }
+  const alto = Math.round(A*PROPORCAO);
+  if (mini.width !== L || mini.height !== alto){ mini.width = L; mini.height = alto; }
+  ctxMini.imageSmoothingEnabled = false;
+  ctxMini.fillStyle = FUNDO; ctxMini.fillRect(0, 0, L, alto);
+  ctxMini.drawImage(terreno, 0, 0, L, alto);
+  const ponto = (x, y, cor, t) => { ctxMini.fillStyle = cor; ctxMini.fillRect(x - t/2, y*PROPORCAO - t/2, t, t); };
+  estado.monstros.forEach(([x,y,e]) => ponto(x, y, '#ff4d4d', e === 4 || e >= 7 ? 9 : 3));
+  estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? '#f2d675' : '#fff', g.id === seguido ? 9 : 3); });
+  ctxMini.strokeStyle = '#f2d675'; ctxMini.lineWidth = 2;
+  ctxMini.strokeRect(centro.x - vista.largura/2, (centro.y - vista.altura/2)*PROPORCAO, vista.largura, vista.altura*PROPORCAO);
 }
 function desenhar(){
   requestAnimationFrame(desenhar);
@@ -165,20 +244,27 @@ function desenhar(){
   if (!sujo) return;
   sujo = false;
   ctx.fillStyle = FUNDO; ctx.fillRect(0, 0, largura, altura);
-  if (!estado || !celulas) return;
+  if (!estado || !celulas) return desenharMini();
   const escuro = estado.noite && andar === 0;
   // grade em pixels inteiros, como num terminal
   const w = Math.max(2, Math.round(zoom*dpr)), h = Math.round(w*PROPORCAO);
   const ox = Math.round(largura/2 - centro.x*w), oy = Math.round(altura/2 - centro.y*h);
   const x0 = Math.max(0, Math.floor(-ox/w)), x1 = Math.min(estado.largura, Math.ceil((largura-ox)/w));
   const y0 = Math.max(0, Math.floor(-oy/h)), y1 = Math.min(estado.altura, Math.ceil((altura-oy)/h));
+  const onda = Math.floor(Date.now()/900), luzes = [];
   for (let y = y0; y < y1; y++)
     for (let x = x0; x < x1; x++){
-      const v = CELULAS[celulas[y*estado.largura + x]];
-      if (v) ctx.drawImage(simbolo(v[0], v[1], w, h), ox+x*w, oy+y*h);
+      const v = celulas[y*estado.largura + x];
+      if (!CELULAS[v]) continue;
+      const [ch, cor, fundo] = aparencia(v, x, y, onda);
+      ctx.drawImage(simbolo(ch, cor, w, h, fundo), ox+x*w, oy+y*h);
+      // à noite as casas também acendem, uma ou outra janela
+      if (LUZES.has(v) || escuro && v === 12 && semente(x, y) % 9 === 0) luzes.push([x, y]);
     }
   const entidade = (x, y, ch, cor, inverso) => {
-    ctx.fillStyle = inverso ? cor : FUNDO; ctx.fillRect(ox+x*w, oy+y*h, w, h);
+    // quem está em cima mantém o fundo do terreno, pra não abrir buracos pretos no mapa
+    const v = celulas[y*estado.largura + x];
+    ctx.fillStyle = inverso ? cor : CELULAS[v] ? aparencia(v, x, y, onda)[2] : FUNDO; ctx.fillRect(ox+x*w, oy+y*h, w, h);
     ctx.drawImage(simbolo(ch, inverso ? FUNDO : cor, w, h), ox+x*w, oy+y*h);
   };
   estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));
@@ -197,7 +283,30 @@ function desenhar(){
     ctx.strokeRect(ox+cursor.x*w, oy+cursor.y*h, lw*w, lh*h);
   }
   if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.38)'; ctx.fillRect(0, 0, largura, altura); }
+  if (escuro || andar > 0){
+    ctx.globalCompositeOperation = 'lighter';
+    luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-4)*w, oy+(y+.5)*h - 4.5*w, 9*w, 9*w));
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (andar === 0){
+    ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
+    estado.lugares.forEach(l => {
+      const x = ox+(l.x+.5)*w, y = oy+l.y*h - 5*dpr, meia = ctx.measureText(l.nome).width/2 + 4*dpr;
+      ctx.fillStyle = 'rgba(13,14,18,.85)'; ctx.fillRect(x - meia, y - 12*dpr, 2*meia, 16*dpr);
+      ctx.fillStyle = '#f2d675'; ctx.fillText(l.nome, x, y);
+    });
+  }
+  desenharMini({largura: largura/w, altura: altura/h});
 }
+function irPeloMini(e){
+  const r = mini.getBoundingClientRect();
+  seguido = null;
+  centro = {x: (e.clientX - r.left)/r.width*estado.largura, y: (e.clientY - r.top)/r.height*estado.altura};
+  sujo = true;
+}
+mini.onpointerdown = e => { mini.setPointerCapture(e.pointerId); irPeloMini(e); };
+mini.onpointermove = e => { if (e.buttons) irPeloMini(e); };
+$('alternar').onclick = () => { mostrarMini = !mostrarMini; sujo = true; };
 const dedos = new Map(); let arrastou = 0;
 function aproximar(f, x, y){
   const r = tela.getBoundingClientRect(), dx = x - r.left - r.width/2, dy = y - r.top - r.height/2;

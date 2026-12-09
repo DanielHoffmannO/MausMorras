@@ -41,5 +41,9 @@ public enum TipoDeCelula
     Tocha,
     Ossos,
     Arena,
-    Mercado
+    Mercado,
+    Areia,
+    Estrada,
+    Ponte,
+    Flor
 }

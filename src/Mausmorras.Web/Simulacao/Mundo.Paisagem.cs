@@ -1,0 +1,205 @@
+using Mausmorras.Nucleo.Mapa;
+
+namespace Mausmorras.Web.Simulacao;
+
+/// <summary>Geografia que dá cara ao mapa: rio, pontes, estradas, praias, campos de flores, ruínas e lagos.</summary>
+public sealed partial class Mundo
+{
+    private const int RuinasNaMata = 7, CirculosDePedra = 3, CamposDeFlores = 45, LagosPorCaverna = 6;
+
+    /// <summary>
+    /// Vale pro mundo novo e pro save de antes da paisagem: se a vila ainda não tem estrada, desenha tudo,
+    /// só em terreno livre, sem encostar no que a população construiu.
+    /// </summary>
+    private void DesenharPaisagem()
+    {
+        var vila = Andares[0];
+        if (Contar(vila.Mapa, TipoDeCelula.Estrada) > 0) return;
+
+        CavarRio(vila);
+        foreach (var entrada in vila.Descidas.Keys.OrderBy(e => Distancia(e, vila.Chegada))) AbrirEstrada(vila, entrada);
+        FazerPraias(vila.Mapa);
+        for (var i = 0; i < RuinasNaMata; i++) ErguerRuina();
+        for (var i = 0; i < CirculosDePedra; i++) ErguerCirculo();
+        for (var i = 0; i < CamposDeFlores; i++) Semeadura(vila);
+        foreach (var caverna in Andares.Skip(1)) AlagarCaverna(caverna);
+        vila.Reconstruir();
+    }
+
+    private static int Contar(MapaDaMasmorra mapa, TipoDeCelula tipo)
+    {
+        var total = 0;
+        for (var x = 0; x < mapa.Largura; x++)
+            for (var y = 0; y < mapa.Altura; y++)
+                if (mapa[x, y] == tipo) total++;
+        return total;
+    }
+
+    private static bool TerrenoNatural(TipoDeCelula c) => c is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Arvore
+        or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Pedra;
+
+    /// <summary>Um rio serpenteia de norte a sul, a oeste da vila, com pontes de tempos em tempos.</summary>
+    private void CavarRio(Andar vila)
+    {
+        var mapa = vila.Mapa;
+        var fase = _random.NextDouble() * Math.Tau;
+        for (var y = 1; y < mapa.Altura - 1; y++)
+        {
+            var margem = vila.Chegada.X - 80 + (int)Math.Round(8 * Math.Sin(y / 19.0 + fase) + 3 * Math.Sin(y / 7.0));
+            var ponte = y % 40 is 20 or 21;
+            for (var x = margem; x < margem + 4; x++)
+                if (TerrenoNatural(mapa[x, y]) || mapa[x, y] is TipoDeCelula.Chao or TipoDeCelula.Agua)
+                    mapa[x, y] = ponte ? TipoDeCelula.Ponte : TipoDeCelula.Agua;
+        }
+    }
+
+    /// <summary>
+    /// Estrada da boca da masmorra até a praça pelo caminho mais barato: contorna construções, evita pedra
+    /// e água (onde passa por água vira ponte) e aproveita a estrada que já existe.
+    /// </summary>
+    private void AbrirEstrada(Andar vila, Posicao entrada)
+    {
+        var mapa = vila.Mapa;
+        var custo = new Dictionary<Posicao, int> { [entrada] = 0 };
+        var veioDe = new Dictionary<Posicao, Posicao>();
+        var fila = new PriorityQueue<Posicao, int>();
+        fila.Enqueue(entrada, 0);
+
+        while (fila.TryDequeue(out var atual, out var gasto))
+        {
+            if (atual == vila.Chegada) break;
+            if (gasto > custo[atual]) continue;
+            foreach (var lado in Lados)
+            {
+                var n = atual + lado;
+                int passo = mapa[n.X, n.Y] switch
+                {
+                    TipoDeCelula.Estrada or TipoDeCelula.Ponte => 5,
+                    TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao => 10,
+                    TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera => 18,
+                    TipoDeCelula.Agua => 40,
+                    TipoDeCelula.Pedra => 60,
+                    _ => 0
+                };
+                if (passo == 0) continue;
+                // um pouco de irregularidade, senão a estrada sai em linha reta
+                var total = gasto + passo + (n.X * 7 + n.Y * 13) % 5;
+                if (custo.TryGetValue(n, out var antes) && antes <= total) continue;
+                custo[n] = total;
+                veioDe[n] = atual;
+                fila.Enqueue(n, total);
+            }
+        }
+
+        if (!veioDe.ContainsKey(vila.Chegada)) return;
+        for (var p = vila.Chegada; p != entrada; p = veioDe[p])
+        {
+            Pavimentar(mapa, p.X, p.Y);
+            Pavimentar(mapa, p.X + 1, p.Y);
+        }
+    }
+
+    private static void Pavimentar(MapaDaMasmorra mapa, int x, int y)
+    {
+        if (mapa[x, y] == TipoDeCelula.Agua) mapa[x, y] = TipoDeCelula.Ponte;
+        else if (TerrenoNatural(mapa[x, y])) mapa[x, y] = TipoDeCelula.Estrada;
+    }
+
+    private void FazerPraias(MapaDaMasmorra mapa)
+    {
+        for (var x = 1; x < mapa.Largura - 1; x++)
+            for (var y = 1; y < mapa.Altura - 1; y++)
+                if (mapa[x, y] is TipoDeCelula.Grama or TipoDeCelula.Terra && Lados.Any(l => mapa[x + l.X, y + l.Y] == TipoDeCelula.Agua))
+                    mapa[x, y] = TipoDeCelula.Areia;
+    }
+
+    /// <summary>Um canto livre da mata, longe da vila e das masmorras, onde não há ninguém.</summary>
+    private Posicao? ClareiraNaMata(int largura, int altura)
+    {
+        var vila = Andares[0];
+        for (var t = 0; t < 300; t++)
+        {
+            int x = _random.Next(3, LarguraDaVila - largura - 3), y = _random.Next(3, AlturaDaVila - altura - 3);
+            var centro = new Posicao(x + largura / 2, y + altura / 2);
+            if (Distancia(centro, vila.Chegada) < 80 || vila.Descidas.Keys.Any(e => Distancia(centro, e) < 14)) continue;
+
+            var livre = true;
+            for (var i = -1; i <= largura && livre; i++)
+                for (var j = -1; j <= altura && livre; j++)
+                    livre = vila.Mapa[x + i, y + j] is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera;
+            bool Dentro(Posicao p) => p.X >= x && p.X < x + largura && p.Y >= y && p.Y < y + altura;
+            if (livre && !Habitantes.Any(h => h.Andar == 0 && Dentro(h.Posicao)) && !Monstros[0].Any(m => Dentro(m.Posicao)))
+                return new Posicao(x, y);
+        }
+        return null;
+    }
+
+    private void ErguerRuina()
+    {
+        const int largura = 9, altura = 5;
+        if (ClareiraNaMata(largura, altura) is not { } p) return;
+        var mapa = Andares[0].Mapa;
+        for (var i = 0; i < largura; i++)
+            for (var j = 0; j < altura; j++)
+            {
+                var borda = i == 0 || j == 0 || i == largura - 1 || j == altura - 1;
+                // o meio de cada lado fica sempre aberto, pra o tesouro nunca ficar trancado
+                var muro = borda && i != largura / 2 && j != altura / 2 && _random.Next(4) != 0;
+                mapa[p.X + i, p.Y + j] = muro ? TipoDeCelula.ParedeDecorada : _random.Next(9) == 0 ? TipoDeCelula.Ossos : TipoDeCelula.Chao;
+            }
+        mapa[p.X + largura / 2, p.Y + altura / 2] = TipoDeCelula.Bau;
+    }
+
+    private void ErguerCirculo()
+    {
+        if (ClareiraNaMata(11, 7) is not { } p) return;
+        var mapa = Andares[0].Mapa;
+        for (var i = 0; i < 11; i++)
+            for (var j = 0; j < 7; j++)
+                mapa[p.X + i, p.Y + j] = TipoDeCelula.Grama;
+        foreach (var (x, y) in new[] { (5, 0), (5, 6), (0, 3), (10, 3), (2, 1), (8, 1), (2, 5), (8, 5) })
+            mapa[p.X + x, p.Y + y] = TipoDeCelula.Pedra;
+        mapa[p.X + 5, p.Y + 3] = TipoDeCelula.Altar;
+    }
+
+    private void Semeadura(Andar vila)
+    {
+        var centro = new Posicao(_random.Next(6, LarguraDaVila - 6), _random.Next(5, AlturaDaVila - 5));
+        int rx = _random.Next(2, 6), ry = _random.Next(1, 4);
+        for (var x = -rx; x <= rx; x++)
+            for (var y = -ry; y <= ry; y++)
+                if (x * x * ry * ry + y * y * rx * rx <= rx * rx * ry * ry && _random.Next(3) != 0
+                    && vila.Mapa[centro.X + x, centro.Y + y] is TipoDeCelula.Grama or TipoDeCelula.Terra)
+                    vila.Mapa[centro.X + x, centro.Y + y] = TipoDeCelula.Flor;
+    }
+
+    private void AlagarCaverna(Andar caverna)
+    {
+        for (var i = 0; i < LagosPorCaverna; i++)
+        {
+            if (SortearChao(caverna.Mapa, caverna.Chegada, 14) is not { } c) continue;
+            int rx = _random.Next(3, 7), ry = _random.Next(2, 5);
+            for (var x = -rx; x <= rx; x++)
+                for (var y = -ry; y <= ry; y++)
+                    if (x * x * ry * ry + y * y * rx * rx <= rx * rx * ry * ry && caverna.Mapa[c.X + x, c.Y + y] == TipoDeCelula.Chao)
+                        caverna.Mapa[c.X + x, c.Y + y] = TipoDeCelula.Agua;
+        }
+    }
+
+    /// <summary>De vez em quando aparece tesouro novo numa das ruínas.</summary>
+    private void ReporTesouroDasRuinas()
+    {
+        var mapa = Andares[0].Mapa;
+        if (_random.Next(4) != 0 || Contar(mapa, TipoDeCelula.Bau) >= RuinasNaMata) return;
+
+        var cantos = new List<Posicao>();
+        for (var x = 1; x < LarguraDaVila - 1; x++)
+            for (var y = 1; y < AlturaDaVila - 1; y++)
+                if (mapa[x, y] == TipoDeCelula.Chao && Lados.Any(l => mapa[x + l.X, y + l.Y] == TipoDeCelula.ParedeDecorada))
+                    cantos.Add(new Posicao(x, y));
+        if (cantos.Count == 0) return;
+
+        var p = cantos[_random.Next(cantos.Count)];
+        mapa[p.X, p.Y] = TipoDeCelula.Bau;
+    }
+}

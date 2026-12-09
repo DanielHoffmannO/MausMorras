@@ -61,6 +61,7 @@ public sealed partial class Mundo
         foreach (var linha in s.Cronica) Cronica.Enqueue(linha);
 
         AtualizarDescidas();
+        DesenharPaisagem();
         for (var n = 0; n < Andares.Count; n++) MarcarMonstros(n);
     }
 

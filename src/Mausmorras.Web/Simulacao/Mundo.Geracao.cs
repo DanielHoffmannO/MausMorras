@@ -29,6 +29,7 @@ public sealed partial class Mundo
         _andarDoDragao = Andares.Last(a => a.Masmorra == 0).Indice;
         MarcarCaminhoDoCovil();
         AtualizarDescidas();
+        DesenharPaisagem();
         PovoarMonstros();
     }
 
