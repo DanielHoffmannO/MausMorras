@@ -243,3 +243,22 @@ function painelPesquisa(){
     ativo: estado.pesquisaAtual === i, clique: () => { if (!p.pronta && estado.pesquisaAtual < 0) enviar({cmd:'pesquisar', opcao:i}); } })));
   $('pesquisas').title = estado.pesquisas.map(p => p.nome + ': ' + p.efeito).join('\n');
 }
+// ---- guerras entre vizinhas e missões do mapa ----
+function painelGuerra(){
+  if (!estado || estado.guerra === undefined) return;
+  let caixa = $('cx-guerra');
+  if (!caixa){
+    caixa = document.createElement('details');
+    caixa.className = 'caixa'; caixa.id = 'cx-guerra'; caixa.open = true;
+    caixa.innerHTML = '<summary>Guerras e missões</summary><div id="guerra-texto" style="font-size:12px;color:var(--apoio)"></div><div id="guerra-botoes"></div><div id="missao-texto" style="font-size:12px;color:var(--apoio);margin-top:6px"></div><div id="missao-botoes"></div>';
+    $('cx-pesquisa').before(caixa);
+  }
+  const g = estado.guerra, m = estado.missao;
+  $('guerra-texto').textContent = g ? `Guerra: ${g.a} contra ${g.b} (${g.restam} dias)${g.apoio ? ' · você apoia ' + g.apoio : ''}` : 'Sem guerra entre as vizinhas. (' + estado.guerrasVividas + ' já vividas)';
+  botoes($('guerra-botoes'), g ? [{texto:'apaziguar · 200 comida', clique:() => enviar({cmd:'guerra', acao:'apaziguar'})},
+    ...(g.apoio ? [] : [g.a, g.b].map(n => ({texto:'apoiar ' + n + ' · 150', clique:() => enviar({cmd:'guerra', acao:'apoiar', cidade:n})})))] : []);
+  $('missao-texto').textContent = m ? `Missão: ${m.nome} (${m.x}, ${m.y})${m.enviada ? ' · grupo a caminho' : ''}` : 'Nenhuma missão no mapa. (' + estado.missoesCumpridas + ' cumpridas)';
+  botoes($('missao-botoes'), m ? [...(m.enviada ? [] : [{texto:'enviar grupo', clique:() => enviar({cmd:'missao'})}]),
+    {texto:'ver no mapa', clique:() => { if (andar !== 0) irPara(0, false); centro = {x:m.x + .5, y:m.y + .5}; }}] : []);
+}
+{ const painelPesquisaBase = painelPesquisa; painelPesquisa = function(){ painelPesquisaBase(); painelGuerra(); }; }

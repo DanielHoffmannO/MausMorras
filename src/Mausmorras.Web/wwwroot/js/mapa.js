@@ -110,6 +110,7 @@ function desenharMini(vista){
   if (andar === 0){
     estado.cidades.forEach(c => ponto(c.x, c.y, '#f2d675', 12));
     estado.caravanas.forEach(([x,y]) => ponto(x, y, '#ffd23f', 7));
+    if (estado.missao) ponto(estado.missao.x, estado.missao.y, '#ff7ad9', 10);
   }
   ctxMini.strokeStyle = '#f2d675'; ctxMini.lineWidth = 2;
   ctxMini.strokeRect(centro.x - vista.largura/2, (centro.y - vista.altura/2)*PROPORCAO, vista.largura, vista.altura*PROPORCAO);
@@ -160,6 +161,7 @@ function desenhar(){
       }
     });
     estado.caravanas.forEach(([x,y]) => entidade(x, y, 'Ç', '#ffd23f', true));
+    if (estado.missao) entidade(estado.missao.x, estado.missao.y, '!', '#ff7ad9', true);
   }
   (estado.presas || []).forEach(([x,y,e]) => entidade(x, y, PRESAS[e][0], PRESAS[e][1]));
   estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));

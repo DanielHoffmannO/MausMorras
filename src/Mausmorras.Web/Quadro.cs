@@ -98,7 +98,11 @@ static class Quadro
             festa = mundo.EmFesta ? Mundo.NomesDasFestas[mundo.FestaTipo] : null,
             pesquisas = Mundo.Pesquisas.Select((p, i) => new { p.Nome, p.Efeito, p.Madeira, p.Tesouro, p.Dias, pronta = mundo.Pesquisado(i) }).ToArray(),
             pesquisaAtual = mundo.PesquisaAtual,
-            pesquisaRestam = mundo.PesquisaAtual < 0 ? 0 : (int)Math.Ceiling((mundo.PesquisaPronta - mundo.Ciclo) / (double)Mundo.CiclosPorDia)
+            pesquisaRestam = mundo.PesquisaAtual < 0 ? 0 : (int)Math.Ceiling((mundo.PesquisaPronta - mundo.Ciclo) / (double)Mundo.CiclosPorDia),
+            guerra = mundo.GuerraAtual is { } gu ? new { gu.A, gu.B, gu.Apoio, restam = (int)Math.Ceiling((gu.Fim - mundo.Ciclo) / (double)Mundo.CiclosPorDia) } : null,
+            missao = mundo.MissaoAtual is { } mi ? new { mi.Tipo, nome = Mundo.NomesDasMissoes[mi.Tipo], mi.X, mi.Y, enviada = mi.Grupo.Count > 0 } : null,
+            guerrasVividas = mundo.GuerrasVividas,
+            missoesCumpridas = mundo.MissoesCumpridas
         };
     }
 
