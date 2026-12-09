@@ -20,11 +20,12 @@ function atualizar(){
   atualizarAndares(d);
   perguntar(d.decisao);
   botoes($('velocidades'), [['❚❚',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
-  $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')+(d.clima ? ' · '+['','chuva','neve','tempestade'][d.clima] : '')])
+  $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida+(d.comida < Math.max(30, d.vivos * 3) ? ' ⚠' : ''),'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')+(d.clima ? ' · '+['','chuva','neve','tempestade'][d.clima] : '')])
     + (d.expedicaoTotal ? ' · <span style="color:var(--destaque)">⚔ expedição '+d.expedicaoTotal+'</span>' : '')
     + (andar === 0 && d.invasores > 5 ? ' · <span class="alerta">‼ vila sob ataque</span>' : '');
   if (hud.mais) $('detalhes').innerHTML = comNumeros([d.era.toUpperCase(),'crianças '+d.criancas,'guerreiras '+d.guerreiras,'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'expedição '+d.expedicao,'ameaça ×'+d.ameaca,'casas de pedra '+d.casasDePedra,'invasores '+d.invasores,'invasões '+d.invasoes,'chefes abatidos '+d.chefes,'abates '+d.abates,'mortes '+d.mortes]);
   if (hud.mais) $('detalhes').innerHTML += '<br>próxima obra: ' + d.proximaObra;
+  alertar(d);
   $('titulo').textContent = andar ? 'Caverna ' + d.andares[andar].nome : 'Vila';
   const h = d.habitantes.find(h => h.id === seguido);
   for (const id of [...grupo]) if (!d.habitantes.some(g => g.id === id)) grupo.delete(id);
@@ -45,6 +46,22 @@ function atualizar(){
   if (hud.cidades) vizinhar(d.cidades);
   if (hud.gente) listar(d);
 }
+// avisos que valem em qualquer andar (a vila continua lá em cima)
+function alertar(d){
+  const gente = d.habitantes.filter(h => !h.crianca), faminta = gente.filter(h => h.fome >= 80).length, ferida = gente.filter(h => h.vidaMaxima > 1 && h.vida < h.vidaMaxima * .3).length;
+  const lista = [];
+  if (d.invasores > 0) lista.push([`‼ ${d.invasores} invasores${andar ? ' na vila' : ''}`, d.invasores > 5]);
+  if (d.comida < Math.max(30, d.vivos * 3)) lista.push([d.comida <= 0 ? '⚠ sem comida' : `⚠ comida baixa (${d.comida})`, d.comida <= 0]);
+  if (faminta) lista.push([`${faminta} com muita fome`, false]);
+  if (ferida) lista.push([`${ferida} quase morrendo`, false]);
+  const chave = JSON.stringify(lista);
+  if (chave !== alertado){
+    alertado = chave;
+    $('alertas').replaceChildren(...lista.map(([t, p]) => Object.assign(document.createElement('span'), {textContent:t, className:p ? 'pisca' : ''})));
+    document.title = (lista.some(a => a[1]) ? '‼ ' : '') + 'Mausmorras';
+  }
+}
+let alertado = '';
 function perguntar(q){
   $('decisao').hidden = !q;
   if (!q) return;
@@ -139,13 +156,22 @@ function homenagear(d){
     ...(d.memoria.length ? d.memoria.map(m => linha('div', `${m.nome}${m.titulo ? ', ' + m.titulo : ''} · nível ${m.nivel} · morreu ${m.como} no dia ${m.dia}`))
       : [linha('div', 'A vila ainda não perdeu nenhum grande.')]));
 }
+function barra(nome, f, texto, malSeCheio){
+  const el = document.createElement('span'), cheios = Math.max(0, Math.min(10, Math.round(10 * f)));
+  const ruim = malSeCheio ? f >= .8 : f < .3, medio = malSeCheio ? f >= .5 : f < .6;
+  el.className = 'medidor ' + (ruim ? 'ruim' : medio ? 'medio' : 'bom');
+  el.textContent = `${nome.padEnd(4)} ${'█'.repeat(cheios)}${'░'.repeat(10 - cheios)} ${texto}`;
+  return el;
+}
 function fichaDe(h, d){
   const linha = (tipo, texto) => Object.assign(document.createElement(tipo), {textContent:texto});
   if (!h) return $('ficha').replaceChildren(linha('span', 'Não está mais entre nós.'));
   const onde = h.andar ? 'caverna ' + d.andares[h.andar].nome : 'vila';
   $('ficha').replaceChildren(linha('b', h.titulo ? `★ ${h.nome}, ${h.titulo}` : h.nome),
     linha('span', `${h.crianca ? 'Criança' : OFICIOS[h.oficio][0]} · ${h.idade} anos · nível ${h.nivel}`),
-    linha('span', `vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura}`),
+    barra('vida', h.vida / h.vidaMaxima, `${h.vida}/${h.vidaMaxima}`, false),
+    barra('fome', h.fome / 100, h.fome >= 80 ? 'faminto!' : h.fome >= 50 ? 'com fome' : 'bem', true),
+    linha('span', `arma +${h.arma} · armadura +${h.armadura} · ${h.chefes ? h.chefes + ' chefes abatidos' : 'nenhum chefe abatido'}`),
     linha('span', `${h.acao} (${onde})${h.expedicao ? ' · em expedição' : ''}`));
 }
 function listar(d){

@@ -33,6 +33,12 @@ aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
 .caixa[open]{padding-bottom:6px}
 #ficha b{font-weight:normal;color:var(--destaque)}
 #ficha span{color:var(--apoio);display:block}
+#ficha .medidor{white-space:pre}
+#ficha .bom{color:var(--verde)}#ficha .medio{color:var(--destaque)}#ficha .ruim{color:#ff6b6b}
+#alertas{position:absolute;left:6px;bottom:32px;display:flex;flex-direction:column;gap:3px;pointer-events:none;max-width:90%}
+#alertas span{align-self:flex-start;padding:2px 8px;border:1px solid #ff6b6b;background:rgba(40,12,12,.9);color:#ff9b9b;font-size:12px}
+#alertas span.pisca{animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{background:rgba(110,20,20,.95);color:#fff}}
 #cursor:empty{display:none}
 #decisao{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(430px,92%);padding:8px 12px;border:2px solid var(--destaque);background:rgba(13,14,18,.96);z-index:2}
 #decisao b{font-weight:normal;color:var(--destaque);text-transform:uppercase}
@@ -68,6 +74,8 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #lista div.ativo b::before{content:"> "}
 #lista span{color:var(--apoio);font-size:12px}
 /* dedo: alvos maiores */
+#aba,#fechar{display:none}
+#legenda{max-height:80%;overflow:auto}
 @media (pointer:coarse){
   button{padding:8px 10px;font-size:14px}
   .caixa>summary{padding:8px 0}
@@ -79,6 +87,11 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 @media (max-width:760px){
   body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
   #mini{width:110px}
+  #aba{display:block;position:fixed;right:8px;bottom:8px;z-index:4;background:var(--bg);border:1px solid var(--destaque);color:var(--destaque);padding:10px 14px}
+  #fechar{display:block;position:sticky;top:-6px;z-index:1;background:var(--bg);border:1px solid var(--destaque);color:var(--destaque);padding:9px;margin:-2px 0 2px;width:100%}
+  body:not(.sem-painel) #aba{display:none}
+  #alertas{bottom:44px}
+  #cursor{bottom:6px;max-width:55%}
   aside{position:fixed;left:0;right:0;bottom:0;max-height:55vh;background:var(--bg);border-top:2px solid var(--destaque);padding:6px;z-index:5}
   .barra{gap:4px 10px}
   .barra .grupo{flex-wrap:nowrap;overflow-x:auto;max-width:100%}

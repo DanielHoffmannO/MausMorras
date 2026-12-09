@@ -14,5 +14,5 @@ const atlas = new Map();
 const grupo = new Set();
 let mapaRemendos = null;
 let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cursor = null, recentrar = true;
-let zoom = 10, centro = {x:120, y:80};
+let zoom = innerWidth <= 760 ? 15 : 10, centro = {x:120, y:80};
 
