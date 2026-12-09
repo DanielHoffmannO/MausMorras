@@ -67,7 +67,8 @@ static class Quadro
                 h.Id, nome = h.NomeCompleto, oficio = (int)h.Oficio, h.Crianca, h.Expedicao, h.Andar,
                 x = h.Posicao.X, y = h.Posicao.Y,
                 idade = mundo.IdadeDe(h), h.Nivel, h.Titulo, h.Chefes, h.Vida, h.VidaMaxima, h.Arma, h.Armadura, fome = (int)h.Fome, h.Acao,
-                parentes = Parentes(mundo, h)
+                parentes = Parentes(mundo, h),
+                pagina = mundo.PaginaDe(h)
             }).ToArray(),
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
@@ -104,7 +105,9 @@ static class Quadro
             missao = mundo.MissaoAtual is { } mi ? new { mi.Tipo, nome = Mundo.NomesDasMissoes[mi.Tipo], mi.X, mi.Y, enviada = mi.Grupo.Count > 0 } : null,
             guerrasVividas = mundo.GuerrasVividas,
             missoesCumpridas = mundo.MissoesCumpridas,
-            historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro }).ToArray() : null
+            historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro }).ToArray() : null,
+            livros = mundo.Livros,
+            prestigio = mundo.Prestigio
         };
     }
 

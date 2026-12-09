@@ -26,9 +26,12 @@ public sealed partial class Mundo
             var partes = new[] { Oficio.Guerreira, Oficio.Explorador, Oficio.Lenhador, Oficio.Coletor, Oficio.Pescador }
                 .Zip(PartesDoFoco[Foco], (oficio, parte) => (oficio, parte)).ToArray();
             // com minas no mapa, uma pequena parte da vila vira minerador (tirada dos exploradores)
-            if (_minas == 0) return partes;
-            partes[1].parte -= PorcaoDeMineradores;
-            return partes.Append((Oficio.Minerador, PorcaoDeMineradores)).ToArray();
+            var extras = new List<(Oficio, double)>();
+            if (_minas > 0) { partes[1].parte -= PorcaoDeMineradores; extras.Add((Oficio.Minerador, PorcaoDeMineradores)); }
+            // com taverna a vila ganha bardos; com biblioteca, escritores (também tirados dos exploradores)
+            if (TemTaverna) { partes[1].parte -= PorcaoDeBardos; extras.Add((Oficio.Bardo, PorcaoDeBardos)); }
+            if (TemBiblioteca) { partes[1].parte -= PorcaoDeEscritores; extras.Add((Oficio.Escritor, PorcaoDeEscritores)); }
+            return partes.Concat(extras).ToArray();
         }
     }
 

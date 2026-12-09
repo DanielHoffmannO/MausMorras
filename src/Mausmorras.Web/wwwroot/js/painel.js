@@ -310,3 +310,13 @@ function painelHistoria(){
     Object.assign(document.createElement('div'), {textContent: `dias ${dias[0][0]} a ${ultimo[0]} (cada linha na própria escala)`}));
 }
 { const painelPesquisaBase2 = painelPesquisa; painelPesquisa = function(){ painelPesquisaBase2(); painelHistoria(); }; }
+// livros: página de história do herói na ficha e "Livros: N" no painel
+{ const fichaLivro = fichaDe; fichaDe = function(h, d){
+  fichaLivro(h, d);
+  if (h && h.pagina) $('ficha').append(Object.assign(document.createElement('span'), {textContent: h.pagina, style: 'white-space:pre-line;font-size:12px'}));
+}; }
+{ const atualizarLivro = atualizar; atualizar = function(){
+  atualizarLivro();
+  const d = estado;
+  if (d && d.livros > 0) $('numeros').innerHTML += ' · ' + comNumeros(['Livros: ' + d.livros + (d.prestigio ? ' (prestígio ' + d.prestigio + ')' : '')]);
+}; }

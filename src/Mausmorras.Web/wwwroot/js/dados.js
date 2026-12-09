@@ -8,7 +8,7 @@ const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a']
   ['≈','#5f8a4a'],['|','#a3b35a'],['♀','#3fb58a'],['≡','#a8793f'],['υ','#e8c27a'],
   ['·','#8fd3f0'],['*','#e6f4ff'],['▓','#7fc4e4'],
   ['≈','#ff6a1a'],['▓','#3b3436'],['·','#8a8480']]; // gelo, neve, geleira (gruta gelada); lava, basalto, cinzas (vulcão)
-const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9'],['Minerador','#d9a066']];
+const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9'],['Minerador','#d9a066'],['Bardo','#e6c84a'],['Escritor','#9fd6a0']];
 // símbolo, cor e nome, na ordem do enum Especie
 const MONSTROS = [['r','#a8887a','rato'],['g','#8fd14f','goblin'],['O','#e8622e','orc'],['T','#ff4d4d','troll'],['D','#ffd23f','DRAGÃO'],['w','#b9c2cc','lobo'],['G','#c98a4b','ogro'],['H','#d45fbf','GIGANTE'],['W','#7fe0ff','WYVERN'],['v','#9fd8ff','morcego de gelo'],['L','#cfe8f7','lobo gelado'],['Y','#ffffff','yeti'],['C','#5fd0ff','COLOSSO DE GELO'],['i','#ff7a3a','diabrete'],['S','#ffb02e','salamandra'],['M','#d9663a','golem de magma'],['Ж','#ff3d1f','TITÃ DE MAGMA'],['Ł','#ffe9a8','lobo alfa']];
 // bichos de caça, na ordem do enum Caca: símbolo, cor e nome
