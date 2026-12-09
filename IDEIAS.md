@@ -20,6 +20,12 @@ O jogo de terminal continua como está.
 | 2 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
 | 3 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
 | 4 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
+| 5 | **Estações com festas e feiras**: festival da colheita, feira do inverno, com efeito e decisão | O ano ganha ritmo e datas para esperar | médio |
+| 6 | **Guerras entre cidades vizinhas** que o jogador pode apaziguar ou aproveitar | As cidades deixam de ser só números | grande |
+| 7 | **Pesquisa e oficinas** (arco, aço, medicina) com custo e prazo | Dá um rumo de longo prazo à vila | médio |
+| 8 | **Missões do mapa**: ruínas com enigmas, covis de bandidos, caravanas a escoltar | Motivo para explorar além do dragão | médio |
+| 9 | **Casamentos, rivalidades e linhagens** que aparecem na crônica | Pessoas com história própria | médio |
+| 10 | **Modo foto/replay**: guardar o resumo de cada dia e mostrar um gráfico da vila | Ver a história do mundo | pequeno |
 
 ## Feitas
 
@@ -43,3 +49,7 @@ O jogo de terminal continua como está.
 ## Notas para o Daniel
 
 - Depois do castelo a progressão acaba (por volta do dia 20 de um mundo novo). Falta decidir o que vem depois do reino: nova era, vassalagem das cidades vizinhas ou outra coisa.
+  Propostas para escolher (nenhuma foi implementada):
+  1. **Era do Império**: o reino pode conquistar ou fazer vassalas as cidades vizinhas (tributo em caravanas, exércitos, rebeliões). A vitória é dominar todas.
+  2. **Grandes obras e legado**: obras como catedral, observatório e porto, cada uma com um benefício permanente; ao completar a última a vila vira uma "maravilha" e o mundo pode recomeçar com um herói herdado.
+  3. **Crise crescente**: depois do reino, ondas de invasão e um segundo dragão ficam mais fortes a cada ano; o jogo vira sobreviver o máximo de anos e bater o recorde do mundo anterior.
