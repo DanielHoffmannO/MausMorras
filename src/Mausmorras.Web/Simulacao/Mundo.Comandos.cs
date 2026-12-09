@@ -29,6 +29,37 @@ public sealed partial class Mundo
         if (caminho.Count == 0) Anotar($"(você) {h.Nome} não consegue chegar lá.", Em(h));
     }
 
+    /// <summary>Ordem em grupo: todos vão pro mesmo lugar, com uma linha só na crônica.</summary>
+    public void OrdenarGrupo(IEnumerable<int> ids, Posicao destino)
+    {
+        var enviados = 0;
+        foreach (var id in ids.Take(120))
+        {
+            var h = Adulto(id);
+            if (h is null || !Andares[h.Andar].Mapa.DentroDosLimites(destino.X, destino.Y)) continue;
+            var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
+            if (caminho.Count == 0) continue;
+            Interromper(h);
+            foreach (var p in caminho) h.Ordem.Enqueue(p);
+            enviados++;
+        }
+        if (enviados > 0) Anotar($"(você) {enviados} pessoas marcham juntas.", new Lugar(0, destino.X, destino.Y));
+    }
+
+    public void MudarOficioDoGrupo(IEnumerable<int> ids, Oficio oficio)
+    {
+        var trocados = 0;
+        foreach (var id in ids.Take(120))
+        {
+            var h = Adulto(id);
+            if (h is null || h.Oficio == oficio) continue;
+            TrocarOficio(h, oficio);
+            h.EscolhidoPeloJogador = true;
+            trocados++;
+        }
+        if (trocados > 0) Anotar($"(você) {trocados} pessoas mudam de ofício.");
+    }
+
     public void MudarOficio(int id, Oficio oficio)
     {
         var h = Adulto(id);

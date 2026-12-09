@@ -69,6 +69,16 @@ static class Teste
 
         for (var foco = 1; foco < Mundo.Focos.Length; foco++) { mundo.MudarFoco(foco); Console.WriteLine($"foco {Mundo.Focos[foco]}: guerreiras {mundo.Habitantes.Count(x => x.Oficio == Oficio.Guerreira)} exploradores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Explorador)} coletores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Coletor)}"); }
         mundo.MudarFoco(0);
+        {
+            var gente = mundo.Habitantes.Where(x => !x.Crianca && x.Andar == 0).Take(10).ToList();
+            var ids = gente.Select(x => x.Id).ToList();
+            mundo.MudarOficioDoGrupo(ids, Oficio.Pescador);
+            if (gente.Any(x => x.Oficio != Oficio.Pescador)) throw new Exception("grupo: ofício não trocou");
+            var destino = mundo.Andares[0].Chegada;
+            mundo.OrdenarGrupo(ids, destino);
+            if (gente.Count(x => x.Ordem.Count > 0 || x.Posicao == destino) < 8) throw new Exception("grupo: poucos receberam a ordem");
+            Console.WriteLine("grupo ok");
+        }
         foreach (var tipo in new[] { "biblioteca", "estatua", "castelo" }) mundo.ConstruirEm(tipo, new Posicao(praca.X + 30, praca.Y - 20));
         mundo.Presentear(mundo.Cidades[0].Nome);
         Console.WriteLine("cidades: " + string.Join(" | ", mundo.Cidades.Select(c => $"{c.Nome} {Mundo.Estagios[c.Estagio]} {c.Gente} hab {c.Casas} casas")) + $" · caravanas na estrada {mundo.Caravanas.Count}");

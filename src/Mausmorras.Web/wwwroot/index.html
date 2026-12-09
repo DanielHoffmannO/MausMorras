@@ -109,12 +109,12 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 </header>
 <fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="legenda" hidden><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>Ç caravana · ♜ torre · ▤ biblioteca · ♞ estátua · ♛ castelo · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div><div id="cursor"></div><div id="decisao" hidden><b id="d-titulo"></b><p id="d-texto"></p><button id="d-sim"></button> <button id="d-nao"></button><progress id="d-prazo" max="100"></progress></div></div></fieldset>
 <aside>
-  <fieldset id="selecionado" hidden><legend>Selecionado</legend><div id="ficha"></div><div class="grupo" id="oficios"></div><button id="b-soltar">soltar</button></fieldset>
+  <fieldset id="selecionado" hidden><legend>Selecionado</legend><div id="ficha"></div><div id="ficha-grupo" hidden></div><div class="grupo" id="oficios"></div><button id="b-soltar">soltar</button></fieldset>
   <details class="caixa" id="cx-ferramentas"><summary>Construir e mandar</summary>
     <div class="grupo" id="modos"></div>
     <div style="color:var(--apoio);font-size:12px;margin-top:6px">Foco da vila (onde a gente trabalha)</div><div class="grupo" id="focos"></div>
     <div id="dica"></div>
-    <div style="color:var(--apoio);font-size:12px;margin-top:4px">Teclas: espaço pausa · 1 2 3 velocidade · setas ou WASD movem · + − zoom · M mini-mapa · P painel · C centro · ? legenda · Esc solta</div>
+    <div style="color:var(--apoio);font-size:12px;margin-top:4px">Teclas: espaço pausa · 1 2 3 velocidade · setas ou WASD movem · + − zoom · M mini-mapa · P painel · C centro · ? legenda · G grupo · Esc solta</div>
     <details><summary>Poderes</summary><div class="grupo" id="poderes"></div></details>
   </details>
   <details class="caixa" id="cx-cronica" open><summary>Crônica</summary><div id="cronica"></div></details>
@@ -135,10 +135,10 @@ const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b5
 // símbolo, cor e nome, na ordem do enum Especie
 const MONSTROS = [['r','#a8887a','rato'],['g','#8fd14f','goblin'],['O','#e8622e','orc'],['T','#ff4d4d','troll'],['D','#ffd23f','DRAGÃO'],['w','#b9c2cc','lobo'],['G','#c98a4b','ogro'],['H','#d45fbf','GIGANTE'],['W','#7fe0ff','WYVERN']];
 const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado','Areia','Estrada','Ponte','Flores','Biblioteca','Estátua','Castelo','Casa de pedra'];
-const MODOS = [['Selecionar','selecionar'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre'],['Biblioteca · 800','biblioteca'],['Estátua · 1500','estatua'],['Castelo · 4000','castelo']];
+const MODOS = [['Selecionar','selecionar'],['Grupo','grupo'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre'],['Biblioteca · 800','biblioteca'],['Estátua · 1500','estatua'],['Castelo · 4000','castelo']];
 const LOTES = {casa:[2,2], lavoura:[6,2], torre:[1,1], biblioteca:[5,3], estatua:[1,1], castelo:[9,5]};
 const PODERES = [['Invasão','invasao'],['Dragão','dragao'],['Desabamento','desabamento'],['+500 comida','comida'],['+500 madeira','madeira'],['+500 tesouro','tesouro'],['Curar todos','cura'],['Bênção','bencao'],['+10 gente','imigrantes'],['Mais monstros','monstros']];
-const DICAS = {selecionar:'Clique num @ pra acompanhar.', ordenar:'Selecione alguém e clique no mapa: ele vai até lá.', casa:'Clique na vila pra construir (precisa de madeira).', lavoura:'Clique na vila pra plantar (precisa de madeira).', torre:'Clique na vila pra erguer uma torre (precisa de madeira).', biblioteca:'O povo aprende mais depressa. Custa madeira e tesouro; só uma.', estatua:'Homenageia os heróis e enche as caravanas. Só uma.', castelo:'Faz da vila um reino e atira nos invasores. Só um.'};
+const DICAS = {grupo:'Arraste uma caixa no mapa pra pegar várias pessoas (ou clique em cada uma). Depois use Ordenar ou troque o ofício de todas.', selecionar:'Clique num @ pra acompanhar. Shift+clique soma ao grupo.', ordenar:'Selecione alguém e clique no mapa: ele vai até lá.', casa:'Clique na vila pra construir (precisa de madeira).', lavoura:'Clique na vila pra plantar (precisa de madeira).', torre:'Clique na vila pra erguer uma torre (precisa de madeira).', biblioteca:'O povo aprende mais depressa. Custa madeira e tesouro; só uma.', estatua:'Homenageia os heróis e enche as caravanas. Só uma.', castelo:'Faz da vila um reino e atira nos invasores. Só um.'};
 // cor de fundo de cada tipo de célula na vila (índices do enum TipoDeCelula)
 const FUNDOS = {1:'#1c1b1f',2:'#1a1916',5:'#132017',6:'#10253f',9:'#132017',10:'#221c13',11:'#212126',12:'#2b1b13',13:'#0f1d12',16:'#221a14',17:'#3a2210',18:'#0f1d12',
   21:'#26200e',22:'#2c2a24',23:'#2c2a24',24:'#2e1c1c',25:'#2e2016',26:'#2c2614',27:'#1c2430',28:'#132017',36:'#2a2016',37:'#2c2614',38:'#2e2817',39:'#2f271b',40:'#3d2c17',41:'#142318',42:'#2c2630',43:'#1f2a2a',44:'#2e2e34',45:'#2a2623'};
@@ -168,6 +168,7 @@ mostrarMini = hud.mini;
 function lembrar(){ try { localStorage.setItem('mausmorras-hud', JSON.stringify(hud)); } catch {} }
 let celulas = null, sujo = true;
 const atlas = new Map();
+const grupo = new Set();
 let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cursor = null, recentrar = true;
 let zoom = 10, centro = {x:120, y:80};
 
@@ -189,7 +190,9 @@ function conectar(){
 }
 document.onvisibilitychange = () => { if (document.hidden) ws?.close(); else conectar(); };
 function irPara(n, recentralizar = true){ if (n === andar) return; andar = n; celulas = null; sujo = true; recentrar = recentralizar; enviar({andar}); }
-function seguir(id){
+function seguir(id, somar){
+  if (somar){ if (grupo.has(id)) grupo.delete(id); else grupo.add(id); sujo = true; atualizar(); return; }
+  grupo.clear();
   seguido = id;
   if (estreito() && hud.painel){ hud.painel = false; arrumar(); }
   const h = estado.habitantes.find(h => h.id === id);
@@ -225,7 +228,11 @@ function atualizar(){
   if (hud.mais) $('detalhes').innerHTML += '<br>próxima obra: ' + d.proximaObra;
   $('titulo').textContent = andar ? 'Caverna ' + d.andares[andar].nome : 'Vila';
   const h = d.habitantes.find(h => h.id === seguido);
-  $('selecionado').hidden = !seguido;
+  for (const id of [...grupo]) if (!d.habitantes.some(g => g.id === id)) grupo.delete(id);
+  $('selecionado').hidden = !seguido && !grupo.size;
+  $('ficha-grupo').hidden = !grupo.size;
+  $('ficha').hidden = !seguido;
+  if (grupo.size) $('ficha-grupo').textContent = `Grupo: ${grupo.size} pessoas` + (seguido ? '' : ' · ordene no mapa (modo Ordenar)');
   if (seguido) fichaDe(h, d);
   // com a gaveta fechada, um resumo do selecionado fica no rodapé do mapa
   if (estreito() && !hud.painel && h) $('cursor').textContent = `${h.nome} · ${h.acao} · vida ${h.vida}/${h.vidaMaxima}`;
@@ -351,8 +358,9 @@ function listar(d){
 function ferramentas(h){
   botoes($('modos'), MODOS.map(([texto, m]) => ({texto, ativo:modo===m, clique:() => { modo = m; sujo = true; if (estado) atualizar(); }})));
   if (estado) botoes($('focos'), estado.focos.map((nome, i) => ({texto:nome, ativo:estado.foco===i, clique:() => enviar({cmd:'foco', opcao:i})})));
-  $('dica').textContent = DICAS[modo] + (modo === 'ordenar' && h ? ' (mandando ' + h.nome + ')' : '');
-  const oficios = h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];
+  $('dica').textContent = DICAS[modo] + (modo === 'ordenar' ? (grupo.size ? ' (mandando o grupo de ' + grupo.size + ')' : h ? ' (mandando ' + h.nome + ')' : '') : '');
+  const emGrupo = grupo.size > 0;
+  const oficios = emGrupo ? OFICIOS.map((o, i) => ({texto:o[0], clique:() => enviar({cmd:'grupooficio', ids:[...grupo].join(','), oficio:i})})) : h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];
   $('oficios').style.display = oficios.length ? '' : 'none';
   if (oficios.length) botoes($('oficios'), oficios);
   if (!$('poderes').children.length) botoes($('poderes'), [...PODERES.map(([texto, nome]) => ({texto, clique:() => enviar({cmd:'poder', nome})})),
@@ -501,7 +509,7 @@ function desenhar(){
   const gente = estado.habitantes.filter(g => g.andar === andar);
   gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));
   gente.forEach(g => {
-    if (g.id === seguido) entidade(g.x, g.y, g.crianca ? 'c' : '@', '#f2d675', true);
+    if (g.id === seguido || grupo.has(g.id)) entidade(g.x, g.y, g.crianca ? 'c' : '@', '#f2d675', true);
     if (zoom >= 16 || g.id === seguido){
       ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
       ctx.fillStyle = '#e8e2d0'; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
@@ -566,12 +574,13 @@ document.onkeydown = e => {
   else if (tecla === 'm') $('alternar').onclick();
   else if (tecla === 'p') $('b-painel').onclick();
   else if (tecla === 'c') $('b-centro').onclick();
+  else if (tecla === 'g'){ modo = modo === 'grupo' ? 'selecionar' : 'grupo'; sujo = true; atualizar(); }
   else if (tecla === '?' || tecla === 'h') $('b-legenda').onclick();
-  else if (tecla === 'Escape'){ seguido = null; modo = 'selecionar'; confirmar = null; arrumar(); }
+  else if (tecla === 'Escape'){ seguido = null; grupo.clear(); modo = 'selecionar'; confirmar = null; arrumar(); }
   else return;
   e.preventDefault();
 };
-$('b-soltar').onclick = () => { seguido = null; arrumar(); };
+$('b-soltar').onclick = () => { seguido = null; grupo.clear(); sujo = true; arrumar(); };
 for (const nome of ['ferramentas','cronica','chefes','cidades','herois','gente']){
   const caixa = $('cx-' + nome);
   caixa.open = hud[nome];
@@ -590,7 +599,10 @@ function aproximar(f, x, y){
   centro.x += dx/zoom - dx/novo; centro.y += (dy/zoom - dy/novo)/PROPORCAO; zoom = novo; sujo = true;
 }
 tela.onwheel = e => { e.preventDefault(); aproximar(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); };
-tela.onpointerdown = e => { tela.setPointerCapture(e.pointerId); dedos.set(e.pointerId, e); if (dedos.size === 1) arrastou = 0; };
+const caixaDoGrupo = Object.assign(document.createElement('div'), {style:'position:fixed;border:1px dashed #f2d675;background:rgba(242,214,117,.12);pointer-events:none;display:none;z-index:4'});
+document.body.append(caixaDoGrupo);
+let inicioDaCaixa = null;
+tela.onpointerdown = e => { tela.setPointerCapture(e.pointerId); dedos.set(e.pointerId, e); if (dedos.size === 1){ arrastou = 0; inicioDaCaixa = modo === 'grupo' ? {x:e.clientX, y:e.clientY} : null; } else inicioDaCaixa = null; };
 tela.onpointermove = e => {
   cursor = celulaSob(e.clientX, e.clientY);
   $('cursor').textContent = descreverCursor();
@@ -600,14 +612,32 @@ tela.onpointermove = e => {
   const dx = e.clientX - antes.clientX, dy = e.clientY - antes.clientY;
   arrastou += Math.abs(dx) + Math.abs(dy);
   if (outro){ const a = Math.hypot(antes.clientX-outro.clientX, antes.clientY-outro.clientY), b = Math.hypot(e.clientX-outro.clientX, e.clientY-outro.clientY); if (a) aproximar(b/a, (e.clientX+outro.clientX)/2, (e.clientY+outro.clientY)/2); }
+  else if (inicioDaCaixa){
+    const a = inicioDaCaixa;
+    Object.assign(caixaDoGrupo.style, {display:'block', left:Math.min(a.x, e.clientX)+'px', top:Math.min(a.y, e.clientY)+'px', width:Math.abs(e.clientX-a.x)+'px', height:Math.abs(e.clientY-a.y)+'px'});
+  }
   else if (arrastou > 4){ if (modo === 'selecionar') seguido = null; centro.x -= dx/zoom; centro.y -= dy/(zoom*PROPORCAO); sujo = true; }
   dedos.set(e.pointerId, e);
 };
 tela.onpointerup = tela.onpointercancel = e => {
   dedos.delete(e.pointerId);
+  caixaDoGrupo.style.display = 'none';
+  if (inicioDaCaixa && arrastou > 4 && estado && e.type === 'pointerup'){
+    const a = celulaSob(inicioDaCaixa.x, inicioDaCaixa.y), b = celulaSob(e.clientX, e.clientY);
+    const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)], [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+    if (!e.shiftKey) grupo.clear();
+    estado.habitantes.forEach(g => { if (g.andar === andar && !g.crianca && g.x >= x0 && g.x <= x1 && g.y >= y0 && g.y <= y1) grupo.add(g.id); });
+    seguido = null; inicioDaCaixa = null; sujo = true; atualizar();
+    return;
+  }
+  inicioDaCaixa = null;
   if (arrastou > 4 || !estado || e.type !== 'pointerup') return;
   const alvo = celulaSob(e.clientX, e.clientY);
-  if (modo === 'ordenar') { if (seguido) enviar({cmd:'ordem', id:seguido, x:alvo.x, y:alvo.y}); return; }
+  if (modo === 'ordenar'){
+    if (grupo.size) enviar({cmd:'grupoordem', ids:[...grupo].join(','), x:alvo.x, y:alvo.y});
+    else if (seguido) enviar({cmd:'ordem', id:seguido, x:alvo.x, y:alvo.y});
+    return;
+  }
   if (LOTES[modo]) {
     if (andar !== 0) return;
     // no toque, o primeiro toque só mostra onde vai ser e o segundo, no mesmo lugar, constrói
@@ -622,7 +652,7 @@ tela.onpointerup = tela.onpointercancel = e => {
   }
   const x = alvo.x + .5, y = alvo.y + .5;
   const perto = estado.habitantes.filter(h => h.andar === andar).map(h => [Math.hypot(h.x+.5-x, (h.y+.5-y)*PROPORCAO), h.id]).sort((a,b) => a[0]-b[0])[0];
-  if (perto && perto[0]*zoom < 18) seguir(perto[1]);
+  if (perto && perto[0]*zoom < 18) seguir(perto[1], e.shiftKey || modo === 'grupo');
 };
 conectar(); desenhar();
 </script>

@@ -62,6 +62,8 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
         int Inteiro(string campo) => comando.TryGetProperty(campo, out var v) && v.TryGetInt32(out var n) ? n : -1;
         string Texto(string campo) => comando.TryGetProperty(campo, out var v) ? v.GetString() ?? "" : "";
 
+        IEnumerable<int> Ids() => Texto("ids").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => int.TryParse(t, out var n) ? n : -1).ToList();
+
         _mudou = true;
         lock (_trava)
             switch (nome.GetString())
@@ -76,6 +78,8 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                 case "expedicao": _mundo.MandarExpedicao(Inteiro("andar")); break;
                 case "retirada": _mundo.ChamarDeVolta(); break;
                 case "furia": _mundo.InvocarFuria(); break;
+                case "grupoordem": _mundo.OrdenarGrupo(Ids(), new Posicao(Inteiro("x"), Inteiro("y"))); break;
+                case "grupooficio" when Enum.IsDefined(typeof(Oficio), Inteiro("oficio")): _mundo.MudarOficioDoGrupo(Ids(), (Oficio)Inteiro("oficio")); break;
                 case "foco": _mundo.MudarFoco(Inteiro("opcao")); break;
                 case "presente": _mundo.Presentear(Texto("cidade")); break;
                 case "novo": _mundo = new Mundo(Environment.TickCount); break;
