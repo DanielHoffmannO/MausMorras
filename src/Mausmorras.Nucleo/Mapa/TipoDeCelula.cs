@@ -49,5 +49,6 @@ public enum TipoDeCelula
     Biblioteca,
     Estatua,
     Castelo,
-    CasaDePedra
+    CasaDePedra,
+    Mina
 }

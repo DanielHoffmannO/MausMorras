@@ -101,6 +101,19 @@ static class Teste
                 Console.WriteLine($"capitã ok · {guerreira.NomeCompleto} · conversa ok");
             }
         }
+        if (mundo.Minas == 0) throw new Exception("minas: nenhuma mina no mapa");
+        {
+            var mineiros = mundo.Habitantes.Where(x => !x.Crianca && x.Andar == 0 && !x.Expedicao).Take(6).Select(x => x.Id).ToList();
+            mundo.MudarOficioDoGrupo(mineiros, Oficio.Minerador);
+            var minerou = false;
+            for (var i = 0; i < 1500 && !minerou; i++)
+            {
+                mundo.Avancar();
+                minerou = mundo.Habitantes.Any(x => mineiros.Contains(x.Id) && x.Oficio == Oficio.Minerador && x.Acao == "minerando");
+            }
+            if (!minerou) throw new Exception("minas: ninguém chegou a minerar");
+            Console.WriteLine($"minas ok · {mundo.Minas} minas, mineradores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Minerador)}");
+        }
 
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);

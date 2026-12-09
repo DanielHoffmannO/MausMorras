@@ -27,7 +27,7 @@ public sealed partial class Mundo
         if (h.Vida < h.VidaMaxima * limiar || h.Fome > 65 || h.Carga >= 12) h.Voltando = true;
         if (h.Voltando) { Voltar(h, andar); return; }
 
-        if (Noite && h.Andar == 0 && h.Oficio is Oficio.Lenhador or Oficio.Coletor or Oficio.Pescador) { Dormir(h, andar); return; }
+        if (Noite && h.Andar == 0 && h.Oficio is Oficio.Lenhador or Oficio.Coletor or Oficio.Pescador or Oficio.Minerador) { Dormir(h, andar); return; }
         if (h.Treino > 0) { Treinar(h, andar); return; }
         if (h.Oficio == Oficio.Guerreira) { Guerrear(h, andar); return; }
 
@@ -44,6 +44,7 @@ public sealed partial class Mundo
             case Oficio.Coletor: Colher(h, andar, Alvo.Comida); break;
             case Oficio.Lenhador: Colher(h, andar, Alvo.Madeira); break;
             case Oficio.Pescador: Colher(h, andar, Alvo.Peixe); break;
+            case Oficio.Minerador: Colher(h, andar, Alvo.Minerio); break;
         }
     }
 
@@ -139,6 +140,7 @@ public sealed partial class Mundo
         switch (h.Oficio)
         {
             case Oficio.Coletor or Oficio.Pescador: Comida += CargaRendida(h.Carga); break;
+            case Oficio.Minerador: Tesouro += h.Carga * 6; break;
             case Oficio.Lenhador: Madeira += CargaRendida(h.Carga) * 3; break;
             default: Tesouro += h.Carga * 5; break;
         }

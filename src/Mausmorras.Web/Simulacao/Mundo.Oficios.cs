@@ -19,8 +19,18 @@ public sealed partial class Mundo
 
     public int Foco { get; private set; }
 
-    private (Oficio Oficio, double Parte)[] Divisao => new[] { Oficio.Guerreira, Oficio.Explorador, Oficio.Lenhador, Oficio.Coletor, Oficio.Pescador }
-        .Zip(PartesDoFoco[Foco], (oficio, parte) => (oficio, parte)).ToArray();
+    private (Oficio Oficio, double Parte)[] Divisao
+    {
+        get
+        {
+            var partes = new[] { Oficio.Guerreira, Oficio.Explorador, Oficio.Lenhador, Oficio.Coletor, Oficio.Pescador }
+                .Zip(PartesDoFoco[Foco], (oficio, parte) => (oficio, parte)).ToArray();
+            // com minas no mapa, uma pequena parte da vila vira minerador (tirada dos exploradores)
+            if (_minas == 0) return partes;
+            partes[1].parte -= PorcaoDeMineradores;
+            return partes.Append((Oficio.Minerador, PorcaoDeMineradores)).ToArray();
+        }
+    }
 
     public void MudarFoco(int foco)
     {
@@ -44,8 +54,8 @@ public sealed partial class Mundo
 
             // só mulheres viram guerreiras, e a mais experiente se apresenta primeiro
             var voluntario = adultos
-                .Where(h => sobra[h.Oficio] > 0 && !h.Expedicao && !h.EscolhidoPeloJogador && (falta.Key != Oficio.Guerreira || h.Feminino))
-                .OrderByDescending(h => sobra[h.Oficio]).ThenByDescending(h => h.Nivel)
+                .Where(h => sobra.GetValueOrDefault(h.Oficio) > 0 && !h.Expedicao && !h.EscolhidoPeloJogador && (falta.Key != Oficio.Guerreira || h.Feminino))
+                .OrderByDescending(h => sobra.GetValueOrDefault(h.Oficio)).ThenByDescending(h => h.Nivel)
                 .FirstOrDefault();
             if (voluntario is null) break;
 

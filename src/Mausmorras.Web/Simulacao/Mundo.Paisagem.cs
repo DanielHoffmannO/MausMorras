@@ -5,7 +5,7 @@ namespace Mausmorras.Web.Simulacao;
 /// <summary>Geografia que dá cara ao mapa: rio, pontes, estradas, praias, campos de flores, ruínas e lagos.</summary>
 public sealed partial class Mundo
 {
-    private const int RuinasNaMata = 18, CirculosDePedra = 7, CamposDeFlores = 120, LagosPorCaverna = 6;
+    private const int MinasNasSerras = 16, RuinasNaMata = 18, CirculosDePedra = 7, CamposDeFlores = 120, LagosPorCaverna = 6;
 
     /// <summary>
     /// Vale pro mundo novo e pro save de antes da paisagem: se a vila ainda não tem estrada, desenha tudo,
@@ -14,7 +14,7 @@ public sealed partial class Mundo
     private void DesenharPaisagem()
     {
         var vila = Andares[0];
-        if (Contar(vila.Mapa, TipoDeCelula.Estrada) > 0) return;
+        if (Contar(vila.Mapa, TipoDeCelula.Estrada) > 0) { AbrirMinas(vila); return; }
 
         CavarRio(vila);
         foreach (var entrada in vila.Descidas.Keys.OrderBy(e => Distancia(e, vila.Chegada))) AbrirEstrada(vila, entrada);
@@ -24,8 +24,43 @@ public sealed partial class Mundo
         for (var i = 0; i < CirculosDePedra; i++) ErguerCirculo();
         for (var i = 0; i < CamposDeFlores; i++) Semeadura(vila);
         foreach (var caverna in Andares.Skip(1)) AlagarCaverna(caverna);
+        AbrirMinas(vila);
         vila.Reconstruir();
     }
+
+    /// <summary>
+    /// Nas bordas das serras, onde dá pra chegar andando, abrem-se minas. Vale pro mundo novo e pro save antigo
+    /// (só abre se ainda não houver nenhuma).
+    /// </summary>
+    private void AbrirMinas(Andar vila)
+    {
+        _minas = Contar(vila.Mapa, TipoDeCelula.Mina);
+        if (_minas > 0) return;
+
+        var mapa = vila.Mapa;
+        var alcancaveis = CalcularAlcancaveis(mapa, vila.Chegada);
+        var candidatas = new List<Posicao>();
+        for (var x = 1; x < mapa.Largura - 1; x++)
+            for (var y = 1; y < mapa.Altura - 1; y++)
+                if (mapa[x, y] == TipoDeCelula.Pedra && Lados.Any(l => alcancaveis.Contains(new Posicao(x + l.X, y + l.Y)))
+                    && !PertoDeCidade(new Posicao(x, y)) && Distancia(new Posicao(x, y), vila.Chegada) > 25)
+                    candidatas.Add(new Posicao(x, y));
+
+        var abertas = new List<Posicao>();
+        for (var t = 0; t < candidatas.Count * 2 && abertas.Count < MinasNasSerras; t++)
+        {
+            var p = candidatas[_random.Next(candidatas.Count)];
+            if (abertas.Any(a => Distancia(a, p) < 12)) continue;
+            abertas.Add(p);
+            mapa[p.X, p.Y] = TipoDeCelula.Mina;
+        }
+        _minas = abertas.Count;
+        vila.Reconstruir();
+    }
+
+    private int _minas;
+    public int Minas => _minas;
+    private const double PorcaoDeMineradores = 0.06;
 
     private static int Contar(MapaDaMasmorra mapa, TipoDeCelula tipo)
     {

@@ -12,7 +12,7 @@ public sealed partial class Mundo
     private void Colher(Habitante h, Andar andar, Alvo alvo)
     {
         // com o estoque cheio não há por que ficar colhendo: a pessoa passeia pela vila
-        if ((alvo == Alvo.Madeira ? Madeira : Comida) > EstoqueCheio)
+        if (alvo != Alvo.Minerio && (alvo == Alvo.Madeira ? Madeira : Comida) > EstoqueCheio)
         {
             h.Acao = "passeando";
             if (Distancia(h.Posicao, andar.Chegada) > 45) Caminhar(h, andar, Alvo.Subir);
@@ -22,14 +22,14 @@ public sealed partial class Mundo
 
         if (andar.Distancia(alvo, h.Posicao) > 0)
         {
-            h.Acao = alvo switch { Alvo.Comida => "procurando frutas", Alvo.Peixe => "procurando um bom lago", _ => "procurando madeira" };
+            h.Acao = alvo switch { Alvo.Comida => "procurando frutas", Alvo.Peixe => "procurando um bom lago", Alvo.Minerio => "procurando uma mina", _ => "procurando madeira" };
             if (!Caminhar(h, andar, alvo)) Passear(h, andar);
             return;
         }
 
-        h.Acao = alvo switch { Alvo.Comida => "colhendo frutas", Alvo.Peixe => "pescando", _ => "cortando madeira" };
+        h.Acao = alvo switch { Alvo.Comida => "colhendo frutas", Alvo.Peixe => "pescando", Alvo.Minerio => "minerando", _ => "cortando madeira" };
         // o peixe não tem estação; fruta e lavoura rendem conforme o clima
-        var sorte = alvo == Alvo.Peixe ? 4 : alvo == Alvo.Madeira ? 3 : SorteioDaColheita;
+        var sorte = alvo == Alvo.Peixe ? 4 : alvo == Alvo.Minerio ? 3 : alvo == Alvo.Madeira ? 3 : SorteioDaColheita;
         if (_random.Next(sorte) != 0) return;
 
         h.Carga += 2;

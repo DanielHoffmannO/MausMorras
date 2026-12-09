@@ -87,6 +87,7 @@ public sealed partial class Mundo
         Oficio.Lenhador => h.Feminino ? "lenhadora" : "lenhador",
         Oficio.Coletor => h.Feminino ? "coletora" : "coletor",
         Oficio.Pescador => h.Feminino ? "pescadora" : "pescador",
+        Oficio.Minerador => h.Feminino ? "mineradora" : "minerador",
         _ => "guerreira"
     };
 }

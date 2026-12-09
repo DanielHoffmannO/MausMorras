@@ -96,7 +96,7 @@ public sealed class Andar
         _vencidos.Add(Alvo.Fronteira);
         if (_renovacoes % 2 == 0) _vencidos.Add(Alvo.Ouro);
         // árvores, lavouras e peixe mudam devagar: refazer o mapa todo toda vez era o maior gasto da simulação
-        if (++_renovacoes % 3 == 0) _vencidos.UnionWith(new[] { Alvo.Comida, Alvo.Madeira, Alvo.Peixe });
+        if (++_renovacoes % 3 == 0) _vencidos.UnionWith(new[] { Alvo.Comida, Alvo.Madeira, Alvo.Peixe, Alvo.Minerio });
     }
 
     private int _renovacoes;
@@ -218,6 +218,7 @@ public sealed class Andar
         Alvo.Madeira => AoLadoDe(x, y, TipoDeCelula.Arvore),
         Alvo.Peixe => Mapa[x, y] != TipoDeCelula.Agua && AoLadoDe(x, y, TipoDeCelula.Agua),
         Alvo.Arena => AoLadoDe(x, y, TipoDeCelula.Arena),
+        Alvo.Minerio => AoLadoDe(x, y, TipoDeCelula.Mina),
         Alvo.Acampamento => Mapa[x, y] == TipoDeCelula.Acampamento,
         _ => false
     };
