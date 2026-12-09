@@ -56,6 +56,7 @@ public sealed partial class Mundo
 
         Reabastecer(); Marcar(5);
         Evoluir(); Marcar(6);
+        AvancarCaca();
     }
 
     // índice dos monstros por célula, refeito a cada ciclo: ninguém precisa varrer a lista toda pra achar um vizinho

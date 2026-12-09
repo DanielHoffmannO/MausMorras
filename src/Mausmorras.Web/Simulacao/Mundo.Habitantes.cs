@@ -40,7 +40,7 @@ public sealed partial class Mundo
 
         switch (h.Oficio)
         {
-            case Oficio.Explorador: Explorar(h, andar); break;
+            case Oficio.Explorador: if (!Cacar(h, andar)) Explorar(h, andar); break;
             case Oficio.Coletor: Colher(h, andar, Alvo.Comida); break;
             case Oficio.Lenhador: Colher(h, andar, Alvo.Madeira); break;
             case Oficio.Pescador: Colher(h, andar, Alvo.Peixe); break;
@@ -136,6 +136,7 @@ public sealed partial class Mundo
 
     private void Descarregar(Habitante h)
     {
+        if (h.Carne > 0) { Comida += h.Carne; h.Carne = 0; }
         if (h.Carga == 0) return;
         switch (h.Oficio)
         {

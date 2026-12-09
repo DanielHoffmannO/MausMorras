@@ -84,6 +84,9 @@ static class Quadro
             furiaAcesa = mundo.Habitantes.Any(h => h.Expedicao && h.FuriaAte > mundo.Ciclo),
             cidades = mundo.Cidades.Select(c => new { c.Nome, c.X, c.Y, c.Gente, estagio = Mundo.Estagios[c.Estagio] }).ToArray(),
             caravanas = mundo.Caravanas.Select(v => new[] { v.Posicao.X, v.Posicao.Y }).ToArray(),
+            presas = andar != 0 ? Array.Empty<int[]>() : mundo.Presas
+                .Where(p => a.Mapa.FoiExplorada(p.Posicao.X, p.Posicao.Y))
+                .Select(p => new[] { p.Posicao.X, p.Posicao.Y, (int)p.Tipo }).ToArray(),
             cronica = mundo.Cronica.Reverse().Select(texto => new { texto, onde = mundo.OndeFoi(texto) }).ToArray(),
             diplomacia = mundo.Cidades.Select(c => new { c.Nome, c.Aliada, rancor = c.RancorAte > mundo.Ciclo, pronta = mundo.Ciclo >= c.ProximaDiplomacia }).ToArray(),
             bencaoPronta = mundo.BencaoPronta,

@@ -10,6 +10,8 @@ function descreverCursor(){
   if (g) t += ' · ' + g.nome + ' (' + g.acao + ')';
   const m = estado.monstros.find(m => m[0] === cursor.x && m[1] === cursor.y);
   if (m) t += ' · ' + MONSTROS[m[2]][2];
+  const pr = (estado.presas || []).find(m => m[0] === cursor.x && m[1] === cursor.y);
+  if (pr) t += ' · ' + PRESAS[pr[2]][2] + ' (caça)';
   return t;
 }
 // cada símbolo é desenhado uma vez por tamanho/cor e depois só copiado: dá conta da tela inteira
@@ -151,6 +153,7 @@ function desenhar(){
     });
     estado.caravanas.forEach(([x,y]) => entidade(x, y, 'Ç', '#ffd23f', true));
   }
+  (estado.presas || []).forEach(([x,y,e]) => entidade(x, y, PRESAS[e][0], PRESAS[e][1]));
   estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));
   const gente = estado.habitantes.filter(g => g.andar === andar);
   gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));

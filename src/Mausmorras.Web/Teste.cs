@@ -190,6 +190,7 @@ static class Teste
             }
             Console.WriteLine($"interações ok · {viz.Nome} aliada · tributo pago · {mundo.Reforcadas.Count} torres reforçadas · templo {(mundo.TemTemplo ? "curou" : "ainda não existe")}");
         }
+        ProvarCaca(mundo);
 
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
@@ -199,5 +200,19 @@ static class Teste
         Console.WriteLine($"save ok · {dados.Length / 1024} KB · {carregado.Habitantes.Count} habitantes depois de carregar");
 
         Console.WriteLine("comandos ok · " + string.Join(" | ", mundo.Cronica.Reverse().Take(6)));
+    }
+
+    /// <summary>Bichos de caça: existem, são abatidos e um save sem eles (formato antigo) ainda carrega.</summary>
+    private static void ProvarCaca(Mundo mundo)
+    {
+        if (!mundo.Presas.Any(p => p.Tipo == Caca.Cervo) || !mundo.Presas.Any(p => p.Tipo == Caca.Javali)) throw new Exception("caça: faltam cervos ou javalis na mata");
+        if (mundo.Cacadas == 0) throw new Exception("caça: ninguém chegou a abater um bicho");
+        Console.WriteLine($"caça ok · cervos {mundo.Presas.Count(p => p.Tipo == Caca.Cervo)} javalis {mundo.Presas.Count(p => p.Tipo == Caca.Javali)} · abatidos {mundo.Cacadas}");
+
+        var antigo = System.Text.Json.Nodes.JsonNode.Parse(mundo.Salvar())!.AsObject();
+        antigo.Remove("Presas");
+        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 3);
+        velho.Avancar();
+        if (velho.Presas.Count == 0) throw new Exception("caça: save antigo não ganhou bichos");
     }
 }

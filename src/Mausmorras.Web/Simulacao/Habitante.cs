@@ -30,6 +30,8 @@ public sealed class Habitante
     public double Fome { get; set; }
 
     public int Carga { get; set; }
+    /// <summary>Carne de caça que o caçador carrega até a praça (vira comida).</summary>
+    public int Carne { get; set; }
     public bool Voltando { get; set; }
     /// <summary>Passos que faltam numa caminhada solta, antes de voltar ao trabalho.</summary>
     public int Folga { get; set; }
