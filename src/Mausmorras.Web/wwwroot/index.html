@@ -8,57 +8,70 @@
 :root{--bg:#0d0e12;--borda:#4a4a52;--texto:#e8e2d0;--apoio:#9a9488;--destaque:#f2d675;--verde:#6a9b5e;--fonte:"DejaVu Sans Mono","Cascadia Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--borda) var(--bg)}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--texto);font:13px/1.4 var(--fonte);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;gap:6px;padding:6px;overflow:hidden}
+body{background:var(--bg);color:var(--texto);font:13px/1.4 var(--fonte);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;gap:6px;padding:6px;overflow:hidden}
 fieldset{border:1px solid var(--borda);margin:0;padding:4px 8px 6px;min-width:0;min-height:0}
 legend{padding:0 6px;color:var(--destaque);text-transform:uppercase;font-size:12px}
 header{grid-column:1/-1}
-header fieldset{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center}
+.barra{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;border:1px solid var(--borda);padding:4px 8px}
+.direita{margin-left:auto}
 .grupo{display:flex;gap:2px 6px;flex-wrap:wrap}
+[hidden]{display:none!important}
+body.sem-painel{grid-template-columns:minmax(0,1fr)}
+body.sem-painel aside{display:none}
 button{background:none;color:var(--apoio);border:0;padding:1px 2px;font:inherit;cursor:pointer}
 button::before{content:"[ "}button::after{content:" ]"}
 button:hover{color:var(--texto)}
 button.ativo{background:var(--destaque);color:var(--bg)}
-#numeros{color:var(--apoio);flex-basis:100%}
-#numeros b{color:var(--verde);font-weight:normal}
+#numeros,#detalhes{color:var(--apoio)}
+#numeros b,#detalhes b{color:var(--verde);font-weight:normal}
+#numeros .alerta{color:#ff6b6b}
+#detalhes{border:1px solid var(--borda);border-top:0;padding:3px 8px;font-size:12px}
+#legenda{position:absolute;left:6px;top:6px;max-width:min(440px,70%);padding:6px 10px;border:1px solid var(--borda);background:rgba(13,14,18,.94);color:var(--apoio);font-size:12px}
 #mapa{display:flex;padding:2px 4px 4px}
 #palco{position:relative;flex:1;min-width:0;min-height:0;height:100%}
 #tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #mini{position:absolute;right:6px;top:6px;width:180px;border:1px solid var(--borda);background:var(--bg);touch-action:none;cursor:pointer}
 #alternar{position:absolute;right:6px;bottom:6px;background:rgba(13,14,18,.85);font-size:12px}
-aside{display:flex;flex-direction:column;gap:6px;min-height:0}
-#ficha{min-height:4.2em}
+aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.caixa{border:1px solid var(--borda);padding:3px 8px}
+.caixa>summary{color:var(--destaque);text-transform:uppercase;font-size:12px;margin:0;cursor:pointer}
+.caixa[open]{padding-bottom:6px}
+#ficha b{font-weight:normal;color:var(--destaque)}
+#ficha span{color:var(--apoio);display:block}
+#cursor:empty{display:none}
 #cursor{position:absolute;left:6px;bottom:6px;padding:1px 6px;background:rgba(13,14,18,.85);color:var(--apoio);font-size:12px;pointer-events:none;max-width:90%}
 details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #dica{color:var(--apoio);font-size:12px;margin-top:4px}
-#cronica{height:140px;overflow:auto;color:var(--apoio);font-size:12px}
-#gente{flex:1;display:flex;flex-direction:column;padding:2px 0 4px}
-#lista{height:100%;overflow:auto}
+#cronica{max-height:180px;overflow:auto;color:var(--apoio);font-size:12px;margin-top:4px}
+#lista{max-height:45vh;overflow:auto;margin:4px -8px 0}
 #lista div{padding:0 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #lista b{font-weight:normal;overflow:hidden;text-overflow:ellipsis}
 #lista div:hover,#lista div.ativo{background:#25262e}
 #lista div.ativo b::before{content:"> "}
 #lista span{color:var(--apoio);font-size:12px}
-@media (max-width:760px){#mini{width:110px}body{grid-template:auto minmax(0,1fr) 40%/minmax(0,1fr)}aside{overflow:auto}#gente{flex:none}}
+@media (max-width:760px){#mini{width:110px}body{grid-template:auto minmax(0,1fr) 40%/minmax(0,1fr)}body.sem-painel{grid-template-rows:auto minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header><fieldset><legend>Mausmorras</legend>
-  <div class="grupo" id="andares"></div>
-  <div class="grupo" id="velocidades"></div>
-  <div id="numeros">conectando…</div>
-  <div style="color:var(--apoio);font-size:12px"><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div>
-</fieldset></header>
-<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="cursor"></div></div></fieldset>
+<header>
+  <div class="barra">
+    <div class="grupo" id="andares"></div>
+    <div class="grupo" id="subandares"></div>
+    <div id="numeros">conectando…</div>
+    <div class="grupo direita"><div class="grupo" id="velocidades"></div><button id="b-mais">mais</button><button id="b-legenda">?</button><button id="b-painel">painel</button></div>
+  </div>
+  <div id="detalhes" hidden></div>
+</header>
+<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="legenda" hidden><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div><div id="cursor"></div></div></fieldset>
 <aside>
-  <fieldset><legend>Selecionado</legend><div id="ficha">Clique num @ ou num nome pra acompanhar.</div></fieldset>
-  <fieldset><legend>Ferramentas</legend>
+  <fieldset id="selecionado" hidden><legend>Selecionado</legend><div id="ficha"></div><div class="grupo" id="oficios"></div><button id="b-soltar">soltar</button></fieldset>
+  <details class="caixa" id="cx-ferramentas"><summary>Construir e mandar</summary>
     <div class="grupo" id="modos"></div>
-    <div class="grupo" id="oficios"></div>
     <div id="dica"></div>
     <details><summary>Poderes</summary><div class="grupo" id="poderes"></div></details>
-  </fieldset>
-  <fieldset><legend>Crônica</legend><div id="cronica"></div></fieldset>
-  <fieldset id="gente"><legend>Habitantes</legend><div id="lista"></div></fieldset>
+  </details>
+  <details class="caixa" id="cx-cronica" open><summary>Crônica</summary><div id="cronica"></div></details>
+  <details class="caixa" id="cx-gente"><summary>Habitantes (<span id="total">0</span>)</summary><div id="lista"></div></details>
 </aside>
 <script>
 // mesmos símbolos e cores do jogo de terminal, na ordem do enum TipoDeCelula; 255 = não explorado
@@ -75,7 +88,7 @@ const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Gr
 const MODOS = [['Selecionar','selecionar'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre']];
 const LOTES = {casa:[2,2], lavoura:[6,2], torre:[1,1]};
 const PODERES = [['Invasão','invasao'],['Dragão','dragao'],['Desabamento','desabamento'],['+500 comida','comida'],['+500 madeira','madeira'],['+500 tesouro','tesouro'],['Curar todos','cura'],['Bênção','bencao'],['+10 gente','imigrantes'],['Mais monstros','monstros']];
-const DICAS = {selecionar:'Clique num @ ou num nome pra acompanhar.', ordenar:'Selecione alguém e clique no mapa: ele vai até lá.', casa:'Clique na vila pra construir (precisa de madeira).', lavoura:'Clique na vila pra plantar (precisa de madeira).', torre:'Clique na vila pra erguer uma torre (precisa de madeira).'};
+const DICAS = {selecionar:'Clique num @ pra acompanhar.', ordenar:'Selecione alguém e clique no mapa: ele vai até lá.', casa:'Clique na vila pra construir (precisa de madeira).', lavoura:'Clique na vila pra plantar (precisa de madeira).', torre:'Clique na vila pra erguer uma torre (precisa de madeira).'};
 // cor de fundo de cada tipo de célula na vila (índices do enum TipoDeCelula)
 const FUNDOS = {1:'#1c1b1f',2:'#1a1916',5:'#132017',6:'#10253f',9:'#132017',10:'#221c13',11:'#212126',12:'#2b1b13',13:'#0f1d12',16:'#221a14',17:'#3a2210',18:'#0f1d12',
   21:'#26200e',22:'#2c2a24',23:'#2c2a24',24:'#2e1c1c',25:'#2e2016',26:'#2c2614',27:'#1c2430',28:'#132017',36:'#2a2016',37:'#2c2614',38:'#2e2817',39:'#2f271b',40:'#3d2c17',41:'#142318'};
@@ -98,6 +111,11 @@ const tela = $('tela'), ctx = tela.getContext('2d');
 const mini = $('mini'), ctxMini = mini.getContext('2d');
 const terreno = document.createElement('canvas');
 let mostrarMini = true, mapaNovo = true;
+// o que a pessoa deixou aberto, lembrado por este navegador
+let hud = {mais:false, painel:true, mini:true, ferramentas:false, cronica:true, gente:false};
+try { Object.assign(hud, JSON.parse(localStorage.getItem('mausmorras-hud'))); } catch {}
+mostrarMini = hud.mini;
+function lembrar(){ try { localStorage.setItem('mausmorras-hud', JSON.stringify(hud)); } catch {} }
 let celulas = null, sujo = true;
 const atlas = new Map();
 let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cursor = null, recentrar = true;
@@ -120,21 +138,48 @@ function seguir(id){
 }
 function botoes(el, itens){
   while (el.children.length < itens.length) el.appendChild(document.createElement('button'));
+  while (el.children.length > itens.length) el.lastChild.remove();
   itens.forEach((it, i) => { const b = el.children[i]; b.textContent = it.texto; b.className = it.ativo ? 'ativo' : ''; b.onpointerdown = it.clique; });
+}
+// "rótulo 12" vira rótulo apagado com o número aceso
+const comNumeros = itens => itens.map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
+function atualizarAndares(d){
+  // na barra só aparece cada masmorra; os andares dela surgem quando se entra
+  const masmorra = andar ? d.andares[andar].nome[0] : null;
+  const letras = [...new Set(d.andares.slice(1).map(a => a.nome[0]))];
+  const daLetra = l => d.andares.map((a,i) => ({...a, i})).filter(a => a.i && a.nome[0] === l);
+  const ir = i => () => { seguido = null; irPara(i); };
+  botoes($('andares'), [{texto:'Vila', ativo:andar===0, clique:ir(0)},
+    ...letras.map(l => ({texto:'▼'+l, ativo:masmorra===l, clique:ir(daLetra(l)[0].i)}))]);
+  botoes($('subandares'), masmorra ? daLetra(masmorra).map(a => ({texto:a.nome+' '+a.explorado+'%'+(a.gente ? ' · '+a.gente : ''), ativo:a.i===andar, clique:ir(a.i)})) : []);
 }
 function atualizar(){
   const d = estado;
-  botoes($('andares'), d.andares.map((a,i) => ({texto:(i ? a.nome+' · '+a.explorado+'%' : 'Vila')+' · '+a.gente, ativo:i===andar, clique:() => { seguido = null; irPara(i); }})));
-  botoes($('velocidades'), [['Pausa',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
-  $('numeros').innerHTML = ['vivos '+d.vivos,'crianças '+d.criancas,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' · '+ESTACOES[d.estacao]+' · '+(d.noite ? 'noite' : 'dia'),d.era.toUpperCase(),'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'guerreiras '+d.guerreiras,'expedição '+d.expedicao,'chefes abatidos '+d.chefes,'abates '+d.abates,'invasões '+d.invasoes,'invasores '+d.invasores,'ameaça ×'+d.ameaca,'mortes '+d.mortes]
-    .map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
-  $('titulo').textContent = d.andares[andar].nome === 'Vila' ? 'Vila' : 'Caverna ' + d.andares[andar].nome;
+  atualizarAndares(d);
+  botoes($('velocidades'), [['❚❚',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
+  $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')])
+    + (andar === 0 && d.invasores > 5 ? ' · <span class="alerta">‼ vila sob ataque</span>' : '');
+  if (hud.mais) $('detalhes').innerHTML = comNumeros([d.era.toUpperCase(),'crianças '+d.criancas,'guerreiras '+d.guerreiras,'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'expedição '+d.expedicao,'ameaça ×'+d.ameaca,'invasores '+d.invasores,'invasões '+d.invasoes,'chefes abatidos '+d.chefes,'abates '+d.abates,'mortes '+d.mortes]);
+  $('titulo').textContent = andar ? 'Caverna ' + d.andares[andar].nome : 'Vila';
   const h = d.habitantes.find(h => h.id === seguido);
-  $('ficha').textContent = h ? `${h.nome} — ${h.crianca ? 'Criança' : OFICIOS[h.oficio][0] + (h.expedicao ? ' (em expedição)' : '')}, ${h.idade} anos, nível ${h.nivel} · vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura} · ${h.acao} (${d.andares[h.andar].nome === 'Vila' ? 'vila' : 'caverna '+d.andares[h.andar].nome})`
-    : seguido ? 'Não está mais entre nós.' : DICAS.selecionar;
+  $('selecionado').hidden = !seguido;
+  if (seguido) fichaDe(h, d);
   if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
   ferramentas(h);
-  $('cronica').replaceChildren(...d.cronica.map(t => Object.assign(document.createElement('div'), {textContent:t})));
+  if (hud.cronica) $('cronica').replaceChildren(...d.cronica.map(t => Object.assign(document.createElement('div'), {textContent:t})));
+  $('total').textContent = d.vivos;
+  if (hud.gente) listar(d);
+}
+function fichaDe(h, d){
+  const linha = (tipo, texto) => Object.assign(document.createElement(tipo), {textContent:texto});
+  if (!h) return $('ficha').replaceChildren(linha('span', 'Não está mais entre nós.'));
+  const onde = h.andar ? 'caverna ' + d.andares[h.andar].nome : 'vila';
+  $('ficha').replaceChildren(linha('b', h.nome),
+    linha('span', `${h.crianca ? 'Criança' : OFICIOS[h.oficio][0]} · ${h.idade} anos · nível ${h.nivel}`),
+    linha('span', `vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura}`),
+    linha('span', `${h.acao} (${onde})${h.expedicao ? ' · em expedição' : ''}`));
+}
+function listar(d){
   const lista = $('lista'), gente = [...d.habitantes].sort((a,b) => b.nivel - a.nivel || a.id - b.id);
   while (lista.children.length < gente.length){ const l = document.createElement('div'); l.append(document.createElement('b'), document.createElement('span')); lista.appendChild(l); }
   while (lista.children.length > gente.length) lista.lastChild.remove();
@@ -142,7 +187,7 @@ function atualizar(){
 }
 function ferramentas(h){
   botoes($('modos'), MODOS.map(([texto, m]) => ({texto, ativo:modo===m, clique:() => { modo = m; sujo = true; if (estado) atualizar(); }})));
-  $('dica').textContent = DICAS[modo] + (modo === 'ordenar' && seguido && h ? ' (mandando ' + h.nome + ')' : '');
+  $('dica').textContent = DICAS[modo] + (modo === 'ordenar' && h ? ' (mandando ' + h.nome + ')' : '');
   const oficios = h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];
   $('oficios').style.display = oficios.length ? '' : 'none';
   if (oficios.length) botoes($('oficios'), oficios);
@@ -306,7 +351,30 @@ function irPeloMini(e){
 }
 mini.onpointerdown = e => { mini.setPointerCapture(e.pointerId); irPeloMini(e); };
 mini.onpointermove = e => { if (e.buttons) irPeloMini(e); };
-$('alternar').onclick = () => { mostrarMini = !mostrarMini; sujo = true; };
+$('alternar').onclick = () => { mostrarMini = hud.mini = !mostrarMini; lembrar(); sujo = true; };
+function arrumar(){
+  document.body.classList.toggle('sem-painel', !hud.painel);
+  $('detalhes').hidden = !hud.mais;
+  $('b-mais').className = hud.mais ? 'ativo' : '';
+  $('b-legenda').className = $('legenda').hidden ? '' : 'ativo';
+  sujo = true;
+  if (estado) atualizar();
+}
+$('b-mais').onclick = () => { hud.mais = !hud.mais; lembrar(); arrumar(); };
+$('b-painel').onclick = () => { hud.painel = !hud.painel; lembrar(); arrumar(); };
+$('b-legenda').onclick = () => { $('legenda').hidden = !$('legenda').hidden; arrumar(); };
+$('b-soltar').onclick = () => { seguido = null; arrumar(); };
+for (const nome of ['ferramentas','cronica','gente']){
+  const caixa = $('cx-' + nome);
+  caixa.open = hud[nome];
+  caixa.ontoggle = () => {
+    hud[nome] = caixa.open; lembrar();
+    // fechar as ferramentas não pode deixar um modo de construção ligado sem aviso
+    if (nome === 'ferramentas' && !caixa.open) modo = 'selecionar';
+    arrumar();
+  };
+}
+arrumar();
 const dedos = new Map(); let arrastou = 0;
 function aproximar(f, x, y){
   const r = tela.getBoundingClientRect(), dx = x - r.left - r.width/2, dy = y - r.top - r.height/2;
