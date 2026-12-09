@@ -79,6 +79,7 @@ public sealed partial class Mundo
         Historia.AddRange((s.Historia ?? new()).TakeLast(DiasDeHistoria));
         ReconhecerObras();
         ReconhecerBarcos();
+        ReconhecerFogo();
         Presas.AddRange(s.Presas ?? new());
         _presasPovoadas = s.Presas is not null; // save antigo: a caça nasce no primeiro ciclo
         Brejeiros.AddRange(s.Brejeiros ?? new());

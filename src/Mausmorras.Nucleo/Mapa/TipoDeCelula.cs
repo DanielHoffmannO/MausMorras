@@ -61,5 +61,7 @@ public enum TipoDeCelula
     Geleira,
     Lava,
     Basalto,
-    Cinzas
+    Cinzas,
+    Fogo,
+    Queimado
 }

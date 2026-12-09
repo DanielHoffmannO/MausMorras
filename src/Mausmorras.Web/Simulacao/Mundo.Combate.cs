@@ -82,6 +82,7 @@ public sealed partial class Mundo
                 {
                     presa!.Vida -= DanoNoHabitante(m, presa);
                     presa.Ferimento = m.Especie == Especie.Dragao ? "nas garras do DRAGÃO" : $"nas garras de {m.Nome}";
+                    if (n == 0) SoprarFogo(m, presa.Posicao);
                 }
                 continue;
             }
