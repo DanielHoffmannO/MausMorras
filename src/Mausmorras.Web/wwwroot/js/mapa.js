@@ -63,6 +63,12 @@ function aparencia(v, x, y, onda){
     else if (v === 53){ fundo = '#1e3144'; ch = s % 3 ? ' ' : '.'; }
     else { fundo = '#1d3f58'; ch = s % 4 ? '▓' : '▒'; }
   }
+  if (v >= 55 && v <= 57){ // vulcão: lava pulsa, basalto é parede escura, cinzas cobrem o chão
+    const s = semente(x, y);
+    if (v === 55){ fundo = (s + onda) % 3 ? '#8a2a0c' : '#b83c10'; ch = (s + onda) % 4 ? '≈' : '~'; cor = (s + onda) % 5 ? '#ff7a2a' : '#ffd23f'; }
+    else if (v === 56){ fundo = '#2a2224'; ch = s % 4 ? '▓' : '▒'; }
+    else { fundo = '#241a18'; ch = s % 5 === 0 ? '·' : s % 7 === 0 ? ',' : ' '; }
+  }
   if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';

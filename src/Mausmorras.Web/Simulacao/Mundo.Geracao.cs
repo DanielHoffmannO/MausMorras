@@ -32,6 +32,7 @@ public sealed partial class Mundo
         DesenharPaisagem();
         PovoarMonstros();
         PrepararGelo(povoar: true);
+        PrepararLava(povoar: true);
     }
 
     // --- superfície ---------------------------------------------------------------------------
@@ -220,7 +221,7 @@ public sealed partial class Mundo
     private void NascerMonstro(int andarIndice, Especie? especie = null)
     {
         var andar = Andares[andarIndice];
-        especie ??= andar.Masmorra == MasmorraDoGelo ? EspecieDoGelo(andar.Profundidade) : andar.Profundidade switch
+        especie ??= andar.Masmorra == MasmorraDoGelo ? EspecieDoGelo(andar.Profundidade) : andar.Masmorra == MasmorraDaLava ? EspecieDaLava(andar.Profundidade) : andar.Profundidade switch
         {
             1 => _random.Next(3) == 0 ? Especie.Goblin : Especie.Rato,
             2 => _random.Next(4) == 0 ? Especie.Orc : Especie.Goblin,

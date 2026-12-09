@@ -75,7 +75,7 @@ static class Quadro
             memoria = mundo.Memoria,
             chefesVivos = mundo.Monstros.SelectMany((lista, n) => lista.Where(m => m.EhChefe).Select(m => new
             {
-                nome = m.Especie == Especie.Dragao ? "Dragão" : m.Especie == Especie.Gigante ? "Gigante" : m.Especie == Especie.Colosso ? "Colosso" : "Wyvern",
+                nome = m.Especie == Especie.Dragao ? "Dragão" : m.Especie == Especie.Gigante ? "Gigante" : m.Especie == Especie.Colosso ? "Colosso" : m.Especie == Especie.Tita ? "Titã" : "Wyvern",
                 andar = n, onde = n == 0 ? "mata" : "caverna " + mundo.Andares[n].Nome,
                 x = m.Posicao.X, y = m.Posicao.Y, vida = Math.Max(0, m.Vida), vidaMaxima = Math.Max(m.VidaMaxima, m.Vida)
             })).OrderBy(c => c.nome == "Dragão" ? 0 : c.nome == "Wyvern" ? 1 : 2).ThenBy(c => (double)c.vida / c.vidaMaxima).Take(8).ToArray(),

@@ -38,6 +38,9 @@ public sealed class Andar
     /// <summary>As escadas que levam à gruta gelada (não vão pro save: refeitas ao carregar).</summary>
     public HashSet<Posicao> Gelo { get; } = new();
     public bool NoCaminhoDoGelo { get; set; }
+    /// <summary>As escadas que levam ao vulcão (não vão pro save: refeitas ao carregar).</summary>
+    public HashSet<Posicao> Lava { get; } = new();
+    public bool NoCaminhoDaLava { get; set; }
 
     public int TotalCaminhavel { get; }
     public int TotalExplorado { get; private set; }
@@ -181,6 +184,7 @@ public sealed class Andar
             Alvo.Chefe => _chefes,
             Alvo.Covil => Covil,
             Alvo.Gelo => Gelo,
+            Alvo.Lava => Lava,
             Alvo.Descer => _descidasAtivas.Count > 0 ? _descidasAtivas : Descidas.Keys,
             _ => null
         };

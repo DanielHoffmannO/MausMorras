@@ -58,5 +58,8 @@ public enum TipoDeCelula
     Barco,
     Gelo,
     Neve,
-    Geleira
+    Geleira,
+    Lava,
+    Basalto,
+    Cinzas
 }

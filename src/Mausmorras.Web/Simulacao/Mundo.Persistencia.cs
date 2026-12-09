@@ -83,6 +83,7 @@ public sealed partial class Mundo
         _brejeirosPovoados = s.Brejeiros is not null; // save antigo: os bichos do pântano nascem no primeiro ciclo
         Monstros.AddRange(s.Monstros);
         PrepararGelo(povoar: true); // save antigo: a gruta gelada é aberta ao carregar
+        PrepararLava(povoar: true); // idem o vulcão
         foreach (var linha in s.Cronica) Cronica.Enqueue(linha);
         foreach (var (linha, onde) in s.OndeFoi ?? new()) _ondeFoi[linha] = onde;
 

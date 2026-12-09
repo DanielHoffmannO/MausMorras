@@ -49,6 +49,7 @@ O jogo de terminal continua como está.
 - Clima: chuva (colheita melhor), neve e tempestade (mais fome), com chuva, neve e raios desenhados por cima do mapa.
 - Capitã da guarda e conversa com a gente da vila (frente combate).
 - Gruta Gelada (masmorra D, três andares de gelo, neve e geleiras; morcegos, lobos gelados, yetis e o Colosso de Gelo no fundo). Save antigo ganha a gruta ao carregar.
+- Vulcão (masmorra E, três andares de cinzas, basalto e poças de lava que queimam quem pisa; diabretes, salamandras, golens e o Titã de Magma no fundo). Save antigo ganha o vulcão ao carregar.
 - Minas nas serras e o ofício de minerador (frente mapas).
 - HUD: avisos no mapa, ficha com barras, gaveta do painel no celular, noite mais legível (frente telas).
 

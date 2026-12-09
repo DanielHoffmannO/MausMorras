@@ -52,6 +52,9 @@ public sealed partial class Mundo
             case TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Flor when h.Andar == 0:
                 if (++_pisadas[y * LarguraDaVila + x] >= PisadasParaTrilha) mapa[x, y] = TipoDeCelula.Terra;
                 break;
+            case TipoDeCelula.Lava:
+                QueimarNaLava(h);
+                break;
             case TipoDeCelula.Armadilha:
                 h.Vida -= _random.Next(6, 10 + h.Andar * 4);
                 h.Ferimento = "numa armadilha";

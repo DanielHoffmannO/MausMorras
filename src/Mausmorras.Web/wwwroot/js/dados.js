@@ -6,13 +6,14 @@ const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a']
   ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c'],['Θ','#c9974a'],['¤','#d4af37'],
   ['·','#d9c28a'],['·','#b9a37a'],['=','#d9a55a'],['*','#e58fb8'],['▤','#e0d6ff'],['♞','#f2d675'],['♛','#ffd23f'],['⌂','#b9b2a4'],['∩','#e0b25a'],
   ['≈','#5f8a4a'],['|','#a3b35a'],['♀','#3fb58a'],['≡','#a8793f'],['υ','#e8c27a'],
-  ['·','#8fd3f0'],['*','#e6f4ff'],['▓','#7fc4e4']]; // gelo, neve, geleira (gruta gelada)
+  ['·','#8fd3f0'],['*','#e6f4ff'],['▓','#7fc4e4'],
+  ['≈','#ff6a1a'],['▓','#3b3436'],['·','#8a8480']]; // gelo, neve, geleira (gruta gelada); lava, basalto, cinzas (vulcão)
 const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9'],['Minerador','#d9a066']];
 // símbolo, cor e nome, na ordem do enum Especie
-const MONSTROS = [['r','#a8887a','rato'],['g','#8fd14f','goblin'],['O','#e8622e','orc'],['T','#ff4d4d','troll'],['D','#ffd23f','DRAGÃO'],['w','#b9c2cc','lobo'],['G','#c98a4b','ogro'],['H','#d45fbf','GIGANTE'],['W','#7fe0ff','WYVERN'],['v','#9fd8ff','morcego de gelo'],['L','#cfe8f7','lobo gelado'],['Y','#ffffff','yeti'],['C','#5fd0ff','COLOSSO DE GELO']];
+const MONSTROS = [['r','#a8887a','rato'],['g','#8fd14f','goblin'],['O','#e8622e','orc'],['T','#ff4d4d','troll'],['D','#ffd23f','DRAGÃO'],['w','#b9c2cc','lobo'],['G','#c98a4b','ogro'],['H','#d45fbf','GIGANTE'],['W','#7fe0ff','WYVERN'],['v','#9fd8ff','morcego de gelo'],['L','#cfe8f7','lobo gelado'],['Y','#ffffff','yeti'],['C','#5fd0ff','COLOSSO DE GELO'],['i','#ff7a3a','diabrete'],['S','#ffb02e','salamandra'],['M','#d9663a','golem de magma'],['Ж','#ff3d1f','TITÃ DE MAGMA']];
 // bichos de caça, na ordem do enum Caca: símbolo, cor e nome
 const PRESAS = [['ψ','#e0b878','cervo'],['j','#b0623a','javali'],['s','#d4ff4a','sapo-gigante','#7a2a8a'],['J','#ffe14a','jacaré','#9a2f1a']];
-const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado','Areia','Estrada','Ponte','Flores','Biblioteca','Estátua','Castelo','Casa de pedra','Mina','Brejo','Juncos','Mangue','Píer','Barco de pesca','Gelo','Neve','Geleira'];
+const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado','Areia','Estrada','Ponte','Flores','Biblioteca','Estátua','Castelo','Casa de pedra','Mina','Brejo','Juncos','Mangue','Píer','Barco de pesca','Gelo','Neve','Geleira','Lava','Basalto','Cinzas'];
 const MODOS = [['Selecionar','selecionar'],['Grupo','grupo'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre'],['Biblioteca · 800','biblioteca'],['Estátua · 1500','estatua'],['Castelo · 4000','castelo'],['Píer · 60','pier']];
 const LOTES = {casa:[2,2], lavoura:[6,2], torre:[1,1], biblioteca:[5,3], estatua:[1,1], castelo:[9,5], pier:[1,1]};
 const PODERES = [['Invasão','invasao'],['Dragão','dragao'],['Desabamento','desabamento'],['+500 comida','comida'],['+500 madeira','madeira'],['+500 tesouro','tesouro'],['Curar todos','cura'],['Bênção','bencao'],['+10 gente','imigrantes'],['Mais monstros','monstros']];
@@ -21,7 +22,7 @@ const DICAS = {grupo:'Arraste uma caixa no mapa pra pegar várias pessoas (ou cl
 const FUNDOS = {1:'#1c1b1f',2:'#1a1916',5:'#132017',6:'#10253f',9:'#132017',10:'#221c13',11:'#212126',12:'#2b1b13',13:'#0f1d12',16:'#221a14',17:'#3a2210',18:'#0f1d12',
   21:'#26200e',22:'#2c2a24',23:'#2c2a24',24:'#2e1c1c',25:'#2e2016',26:'#2c2614',27:'#1c2430',28:'#132017',36:'#2a2016',37:'#2c2614',38:'#2e2817',39:'#2f271b',40:'#3d2c17',41:'#142318',42:'#2c2630',43:'#1f2a2a',44:'#2e2e34',45:'#2a2623',46:'#2b2622',47:'#1a2a1c',48:'#1c2a1a',49:'#12241a',50:'#2e2415',51:'#10253f'};
 // cada masmorra tem um tom de chão
-const FUNDOS_DE_CAVERNA = {A:'#1d1513', B:'#13171f', C:'#131b14', D:'#0f1923'};
+const FUNDOS_DE_CAVERNA = {A:'#1d1513', B:'#13171f', C:'#131b14', D:'#0f1923', E:'#1c1210'};
 // o que cada estação muda na vila: [cor do símbolo, cor do fundo]
 const CLIMAS = {
   Verao:{5:['#86a855','#151f13']},
@@ -30,6 +31,6 @@ const CLIMAS = {
 };
 const LUZES = new Set([17,23,26,27,33,34,44]);
 // cores do mini-mapa; o que não estiver aqui usa a cor do símbolo
-const MINI = {5:'#1f3a24',9:'#1f3a24',13:'#2c5a2a',18:'#3d6a30',6:'#2f6ea8',2:'#4a463c',10:'#4a3c28',38:'#9a8a5a',39:'#b9a37a',40:'#d9a55a',41:'#35543a',11:'#6a6a70',12:'#b0673f',22:'#c9c5b8',46:'#e0b25a',47:'#3a5a34',48:'#5a6a30',49:'#1f4a2c',50:'#8a6a3a',51:'#c9a05a',52:'#3a5a74',53:'#8fa9b8',54:'#7fc4e4'};
+const MINI = {5:'#1f3a24',9:'#1f3a24',13:'#2c5a2a',18:'#3d6a30',6:'#2f6ea8',2:'#4a463c',10:'#4a3c28',38:'#9a8a5a',39:'#b9a37a',40:'#d9a55a',41:'#35543a',11:'#6a6a70',12:'#b0673f',22:'#c9c5b8',46:'#e0b25a',47:'#3a5a34',48:'#5a6a30',49:'#1f4a2c',50:'#8a6a3a',51:'#c9a05a',52:'#3a5a74',53:'#8fa9b8',54:'#7fc4e4',55:'#e0531a',56:'#3b3436',57:'#4a4543'};
 const ESTACOES = {Primavera:'primavera',Verao:'verão',Outono:'outono',Inverno:'inverno'};
 const FUNDO = '#0d0e12', PROPORCAO = 1.6;
