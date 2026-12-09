@@ -253,6 +253,10 @@ static class Teste
             if (m.Parente(h.ConjugeId) is not { } c || c.ConjugeId != h.Id || c.Feminino == h.Feminino) throw new Exception("família: casamento sem volta");
         foreach (var h in m.Habitantes.Where(h => h.RivalId != 0))
             if (m.Parente(h.RivalId) is not { } r || r.RivalId != h.Id || r.Id == h.ConjugeId) throw new Exception("família: rivalidade sem volta");
+        // o efeito só vale para rival que está na vila: põe os rivais na vila e dá alguns dias para a experiência subir
+        foreach (var r in m.Habitantes.Where(h => h.RivalId != 0)) { r.Andar = 0; r.Expedicao = false; if (r.Vida <= 0) r.Vida = 1; }
+        xp = m.Habitantes.Sum(h => h.Experiencia + h.Nivel * 1000);
+        for (var i = 0; i < 5; i++) m.CuidarDasFamiliasParaTeste();
         if (m.Habitantes.Sum(h => h.Experiencia + h.Nivel * 1000) <= xp) throw new Exception("família: a rivalidade não teve efeito");
 
         var (mae, pai, filho) = m.CasarEDarFilho();
