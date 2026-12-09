@@ -61,7 +61,7 @@ static class Quadro
                 explorado = 100 * x.TotalExplorado / x.TotalCaminhavel
             }).ToArray(),
             // quadro leve: só o que se mexe; o resto (nome, vida, ação...) vai uma vez por segundo
-            habitantes = !completo ? mundo.Habitantes.Select(h => (object)new { h.Id, oficio = (int)h.Oficio, h.Crianca, h.Expedicao, h.Andar, x = h.Posicao.X, y = h.Posicao.Y }).ToArray()
+            habitantes = !completo ? mundo.Habitantes.Select(h => (object)new[] { h.Id, (int)h.Oficio, (h.Crianca ? 1 : 0) | (h.Expedicao ? 2 : 0), h.Andar, h.Posicao.X, h.Posicao.Y }).ToArray()
             : mundo.Habitantes.Select(h => (object)new
             {
                 h.Id, nome = h.NomeCompleto, oficio = (int)h.Oficio, h.Crianca, h.Expedicao, h.Andar,
