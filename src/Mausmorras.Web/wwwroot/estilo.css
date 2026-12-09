@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   #cursor{bottom:6px;max-width:55%}
   aside{position:fixed;left:0;right:0;bottom:0;max-height:55vh;background:var(--bg);border-top:2px solid var(--destaque);padding:6px;z-index:5}
   .barra{gap:4px 10px}
-  .barra .grupo{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+  .barra .grupo{flex-wrap:wrap;max-width:100%}
   #numeros{flex-basis:100%;font-size:12px}
   .direita{margin-left:0;gap:4px 6px}
   #legenda{max-width:92%}

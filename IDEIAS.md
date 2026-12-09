@@ -19,8 +19,7 @@ O jogo de terminal continua como está.
 | 1 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
 | 2 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
 | 3 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
-| 4 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
-| 5 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
+| 4 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
 
 ## Feitas
 
@@ -37,6 +36,9 @@ O jogo de terminal continua como está.
 - Seleção em grupo: modo Grupo (tecla G) arrasta uma caixa no mapa, Shift+clique soma gente; o grupo todo recebe ordem ou ofício de uma vez.
 - Decretos: racionamento (come menos, luta pior) e jornada dupla (traz mais, passa mais fome), um por vez.
 - Clima: chuva (colheita melhor), neve e tempestade (mais fome), com chuva, neve e raios desenhados por cima do mapa.
+- Capitã da guarda e conversa com a gente da vila (frente combate).
+- Minas nas serras e o ofício de minerador (frente mapas).
+- HUD: avisos no mapa, ficha com barras, gaveta do painel no celular, noite mais legível (frente telas).
 
 ## Notas para o Daniel
 
