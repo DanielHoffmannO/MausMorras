@@ -14,7 +14,7 @@ public sealed partial class Mundo
     private void DesenharPaisagem()
     {
         var vila = Andares[0];
-        if (Contar(vila.Mapa, TipoDeCelula.Estrada) > 0) { AbrirMinas(vila); return; }
+        if (Contar(vila.Mapa, TipoDeCelula.Estrada) > 0) { AbrirMinas(vila); AbrirPantanos(vila); return; }
 
         CavarRio(vila);
         foreach (var entrada in vila.Descidas.Keys.OrderBy(e => Distancia(e, vila.Chegada))) AbrirEstrada(vila, entrada);
@@ -25,6 +25,7 @@ public sealed partial class Mundo
         for (var i = 0; i < CamposDeFlores; i++) Semeadura(vila);
         foreach (var caverna in Andares.Skip(1)) AlagarCaverna(caverna);
         AbrirMinas(vila);
+        AbrirPantanos(vila);
         vila.Reconstruir();
     }
 
@@ -57,6 +58,49 @@ public sealed partial class Mundo
         _minas = abertas.Count;
         vila.Reconstruir();
     }
+
+    private const int PantanosNaMata = 4;
+    public int Pantanos { get; private set; }
+
+    /// <summary>
+    /// Pântanos: manchas de brejo (dá pra andar, é lugar de pesca), juncos e mangues (bloqueiam) na mata, longe da vila,
+    /// das entradas e das cidades. Vale pro mundo novo e pro save antigo (só cria se ainda não houver brejo).
+    /// </summary>
+    private void AbrirPantanos(Andar vila)
+    {
+        var mapa = vila.Mapa;
+        Pantanos = Contar(mapa, TipoDeCelula.Brejo) > 0 ? 1 : 0;
+        if (Pantanos > 0) return;
+
+        var feitos = new List<Posicao>();
+        for (var t = 0; t < 600 && feitos.Count < PantanosNaMata; t++)
+        {
+            int rx = _random.Next(14, 22), ry = _random.Next(7, 12);
+            var c = new Posicao(_random.Next(rx + 4, LarguraDaVila - rx - 4), _random.Next(ry + 4, AlturaDaVila - ry - 4));
+            if (Distancia(c, vila.Chegada) < 70 || vila.Descidas.Keys.Any(e => Distancia(e, c) < rx + 12)
+                || Cidades.Any(k => Distancia(c, Centro(k)) < rx + 25) || feitos.Any(f => Distancia(f, c) < 60)) continue;
+
+            for (var x = -rx; x <= rx; x++)
+                for (var y = -ry; y <= ry; y++)
+                {
+                    // borda irregular, e o miolo é mais alagado que a margem
+                    var d = (double)(x * x) / (rx * rx) + (double)(y * y) / (ry * ry);
+                    if (d > 0.8 + (SementeFixa(x, y) % 5) * 0.04) continue;
+                    var p = new Posicao(c.X + x, c.Y + y);
+                    if (!(TerrenoNatural(mapa[p.X, p.Y]) && mapa[p.X, p.Y] != TipoDeCelula.Pedra) && mapa[p.X, p.Y] != TipoDeCelula.Areia) continue;
+                    var sorte = _random.Next(100);
+                    mapa[p.X, p.Y] = d < 0.45
+                        ? sorte < 70 ? TipoDeCelula.Brejo : sorte < 80 ? TipoDeCelula.Junco : sorte < 88 ? TipoDeCelula.Mangue : TipoDeCelula.Agua
+                        : sorte < 45 ? TipoDeCelula.Brejo : sorte < 70 ? TipoDeCelula.Junco : sorte < 80 ? TipoDeCelula.Mangue : TipoDeCelula.Grama;
+                }
+            feitos.Add(c);
+        }
+        Pantanos = feitos.Count;
+        vila.Reconstruir();
+    }
+
+    // sorteio fixo por posição
+    private static int SementeFixa(int x, int y) => (int)(((uint)(x * 73856093) ^ (uint)(y * 19349663)) >> 7);
 
     private int _minas;
     public int Minas => _minas;

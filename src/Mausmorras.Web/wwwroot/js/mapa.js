@@ -44,6 +44,12 @@ function aparencia(v, x, y, onda){
       else if (estado.estacao !== 'Outono') cor = ['#e58fb8','#f2d675','#c9e3ff'][s % 3];
     }
   } else if (v !== 0 && v !== 1) fundo = FUNDOS_DE_CAVERNA[estado.andares[andar].nome[0]] || FUNDO;
+  if (andar === 0 && v >= 47){
+    const s = semente(x, y);
+    if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
+    else if (v === 48) ch = (s + onda) % 3 ? '|' : '¦';
+    else if (s % 4 === 0) ch = '♣';
+  }
   if (v === 6){
     if (andar > 0) fundo = '#10253f';
     ch = (semente(x, y) + onda) % 4 ? '~' : '≈';

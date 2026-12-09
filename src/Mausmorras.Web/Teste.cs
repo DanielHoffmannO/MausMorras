@@ -115,6 +115,37 @@ static class Teste
             Console.WriteLine($"minas ok · {mundo.Minas} minas, mineradores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Minerador)}");
         }
 
+        {
+            // pântanos: existem, dá pra chegar neles andando e o save antigo (sem brejo) ganha pântanos ao carregar
+            var mapa = mundo.Andares[0].Mapa;
+            int brejos = 0, mangues = 0, alcancados = 0;
+            var vistos = new HashSet<Posicao>();
+            var fila = new Queue<Posicao>();
+            fila.Enqueue(mundo.Andares[0].Chegada); vistos.Add(mundo.Andares[0].Chegada);
+            while (fila.TryDequeue(out var p))
+                foreach (var l in new[] { new Posicao(1, 0), new Posicao(-1, 0), new Posicao(0, 1), new Posicao(0, -1) })
+                {
+                    var n = new Posicao(p.X + l.X, p.Y + l.Y);
+                    if (mapa.EhCaminhavel(n) && vistos.Add(n)) fila.Enqueue(n);
+                }
+            for (var x = 0; x < mapa.Largura; x++)
+                for (var y = 0; y < mapa.Altura; y++)
+                {
+                    if (mapa[x, y] == TipoDeCelula.Brejo) { brejos++; if (vistos.Contains(new Posicao(x, y))) alcancados++; }
+                    if (mapa[x, y] == TipoDeCelula.Mangue) { mangues++; if (mapa.EhCaminhavel(x, y)) throw new Exception("pântano: mangue passável"); }
+                }
+            if (mundo.Pantanos == 0 || brejos < 100 || mangues == 0) throw new Exception("pântano: nenhum pântano no mapa");
+            if (alcancados < brejos / 2) throw new Exception("pântano: brejo inalcançável");
+            var antigo = Mundo.Carregar(mundo.Salvar(), 3);
+            var mapaAntigo = antigo.Andares[0].Mapa;
+            for (var x = 0; x < mapaAntigo.Largura; x++)
+                for (var y = 0; y < mapaAntigo.Altura; y++)
+                    if (mapaAntigo[x, y] is TipoDeCelula.Brejo or TipoDeCelula.Junco or TipoDeCelula.Mangue) mapaAntigo[x, y] = TipoDeCelula.Grama;
+            var recarregado = Mundo.Carregar(antigo.Salvar(), 4);
+            if (recarregado.Pantanos == 0) throw new Exception("pântano: save antigo não ganhou pântanos");
+            Console.WriteLine($"pântanos ok · {mundo.Pantanos} pântanos, {brejos} brejos ({alcancados} alcançáveis), {mangues} mangues · save antigo recriou {recarregado.Pantanos}");
+        }
+
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
         if (carregado.CapitaId != mundo.CapitaId) throw new Exception("a capitã não voltou do save");

@@ -216,7 +216,7 @@ public sealed class Andar
         Alvo.Ouro => Mapa.FoiExplorada(x, y) && Mapa[x, y] is TipoDeCelula.Ouro or TipoDeCelula.Item or TipoDeCelula.Cristal or TipoDeCelula.Bau,
         Alvo.Comida => AoLadoDe(x, y, TipoDeCelula.ArvoreFrutifera) || AoLadoDe(x, y, TipoDeCelula.Plantacao),
         Alvo.Madeira => AoLadoDe(x, y, TipoDeCelula.Arvore),
-        Alvo.Peixe => Mapa[x, y] != TipoDeCelula.Agua && AoLadoDe(x, y, TipoDeCelula.Agua),
+        Alvo.Peixe => Mapa[x, y] != TipoDeCelula.Agua && (AoLadoDe(x, y, TipoDeCelula.Agua) || AoLadoDe(x, y, TipoDeCelula.Brejo)),
         Alvo.Arena => AoLadoDe(x, y, TipoDeCelula.Arena),
         Alvo.Minerio => AoLadoDe(x, y, TipoDeCelula.Mina),
         Alvo.Acampamento => Mapa[x, y] == TipoDeCelula.Acampamento,

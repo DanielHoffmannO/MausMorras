@@ -50,5 +50,8 @@ public enum TipoDeCelula
     Estatua,
     Castelo,
     CasaDePedra,
-    Mina
+    Mina,
+    Brejo,
+    Junco,
+    Mangue
 }
