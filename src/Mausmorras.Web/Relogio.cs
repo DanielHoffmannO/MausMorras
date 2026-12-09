@@ -10,11 +10,9 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
 {
     private static readonly TimeSpan IntervaloDoSave = TimeSpan.FromMinutes(2);
 
-    // sem ninguém assistindo, o mundo anda um ciclo a cada 20 passos do relógio (3s), pra poupar CPU
-    private const int PassosPorCicloSemPlateia = 20;
-
     private readonly object _trava = new();
     private int _plateia;
+    private volatile bool _mudou = true;
     private Mundo _mundo = arquivo.Carregar() ?? new Mundo(Environment.TickCount);
 
     /// <summary>Multiplicador de cerca de 7 ciclos por segundo; 0 pausa.</summary>
@@ -28,16 +26,15 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(150));
         var ultimoSave = DateTime.UtcNow;
-        var passo = 0;
         while (await timer.WaitForNextTickAsync(parar))
         {
-            passo = (passo + 1) % PassosPorCicloSemPlateia;
-            var ciclos = Volatile.Read(ref _plateia) > 0 ? Velocidade
-                : passo == 0 ? Math.Min(Velocidade, 1) : 0;
+            // sem nenhuma tela aberta o mundo fica parado: nada acontece sem ninguém pra ver
+            var ciclos = Volatile.Read(ref _plateia) > 0 ? Velocidade : 0;
             for (var i = 0; i < ciclos; i++)
                 lock (_trava) _mundo.Avancar();
+            if (ciclos > 0) _mudou = true;
 
-            if (DateTime.UtcNow - ultimoSave < IntervaloDoSave) continue;
+            if (!_mudou || DateTime.UtcNow - ultimoSave < IntervaloDoSave) continue;
             Salvar();
             ultimoSave = DateTime.UtcNow;
         }
@@ -52,6 +49,7 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
     private void Salvar()
     {
         byte[] dados;
+        _mudou = false;
         lock (_trava) dados = _mundo.Salvar();
         arquivo.Gravar(dados);
     }
@@ -64,6 +62,7 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
         int Inteiro(string campo) => comando.TryGetProperty(campo, out var v) && v.TryGetInt32(out var n) ? n : -1;
         string Texto(string campo) => comando.TryGetProperty(campo, out var v) ? v.GetString() ?? "" : "";
 
+        _mudou = true;
         lock (_trava)
             switch (nome.GetString())
             {

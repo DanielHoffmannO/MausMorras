@@ -122,13 +122,22 @@ let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cu
 let zoom = 10, centro = {x:120, y:80};
 
 function enviar(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+let religar = null;
 function conectar(){
+  // aba escondida não conta como plateia: o mundo só anda com a tela à vista
+  clearTimeout(religar);
+  if (document.hidden || ws && ws.readyState <= 1) return;
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => enviar({andar});
   ws.onmessage = e => { const d = JSON.parse(e.data); if (d.andar !== andar) return; estado = d; if (d.mapa) { celulas = Uint8Array.from(atob(d.mapa), c => c.charCodeAt(0)); mapaNovo = true; } if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
     atualizar(); sujo = true; };
-  ws.onclose = () => { $('numeros').textContent = 'desconectado, tentando de novo…'; setTimeout(conectar, 2000); };
+  ws.onclose = e => {
+    if (e.target !== ws) return;
+    $('numeros').textContent = document.hidden ? 'pausado' : 'desconectado, tentando de novo…';
+    religar = setTimeout(conectar, 2000);
+  };
 }
+document.onvisibilitychange = () => { if (document.hidden) ws?.close(); else conectar(); };
 function irPara(n, recentralizar = true){ if (n === andar) return; andar = n; celulas = null; sujo = true; recentrar = recentralizar; enviar({andar}); }
 function seguir(id){
   seguido = id;
