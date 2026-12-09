@@ -272,3 +272,33 @@ function painelGuerra(){
     p.filhos.length && 'filhos: ' + p.filhos.join(', '), p.rival && 'rival: ' + p.rival].filter(Boolean);
   if (itens.length) $('ficha').append(Object.assign(document.createElement('span'), {textContent: itens.join(' · ')}));
 }; }
+// "A história da vila": gráfico de linhas do resumo diário (gente, comida, madeira, tesouro)
+let historiaDesenhada = '';
+function painelHistoria(){
+  if (!estado || !estado.historia) return;
+  let caixa = $('cx-historia');
+  if (!caixa){
+    caixa = document.createElement('details');
+    caixa.className = 'caixa'; caixa.id = 'cx-historia';
+    caixa.innerHTML = '<summary>A história da vila</summary><canvas id="historia" width="280" height="110" style="width:100%;max-width:280px;display:block;margin-top:4px"></canvas><div id="historia-legenda" style="font-size:11px;color:var(--apoio)"></div>';
+    $('cx-cronica').after(caixa);
+  }
+  const dias = estado.historia, chave = dias.length + ':' + (dias.length ? dias[dias.length - 1].join() : '');
+  if (!caixa.open || chave === historiaDesenhada) return;
+  historiaDesenhada = chave;
+  const cores = ['#f2d675', '#6a9b5e', '#c98a4b', '#7fe0ff'], nomes = ['gente', 'comida', 'madeira', 'tesouro'];
+  const tela = $('historia'), g = tela.getContext('2d'), W = tela.width, H = tela.height;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = '#4a4a52'; g.strokeRect(.5, .5, W - 1, H - 1);
+  if (dias.length < 2){ g.fillStyle = '#9a9488'; g.font = '11px monospace'; g.fillText('juntando os dias…', 8, 20); return; }
+  nomes.forEach((_, k) => {
+    const alto = Math.max(1, ...dias.map(r => r[k + 1]));
+    g.strokeStyle = cores[k]; g.lineWidth = 1.5; g.beginPath();
+    dias.forEach((r, i) => { const x = 3 + i * (W - 6) / (dias.length - 1), y = H - 4 - r[k + 1] / alto * (H - 8); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke();
+  });
+  const ultimo = dias[dias.length - 1];
+  $('historia-legenda').replaceChildren(...nomes.map((n, k) => Object.assign(document.createElement('span'), {textContent: `${n} ${ultimo[k + 1]}  `, style: 'color:' + cores[k]})),
+    Object.assign(document.createElement('div'), {textContent: `dias ${dias[0][0]} a ${ultimo[0]} (cada linha na própria escala)`}));
+}
+{ const painelPesquisaBase2 = painelPesquisa; painelPesquisa = function(){ painelPesquisaBase2(); painelHistoria(); }; }

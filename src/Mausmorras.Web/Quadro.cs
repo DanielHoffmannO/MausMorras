@@ -103,7 +103,8 @@ static class Quadro
             guerra = mundo.GuerraAtual is { } gu ? new { gu.A, gu.B, gu.Apoio, restam = (int)Math.Ceiling((gu.Fim - mundo.Ciclo) / (double)Mundo.CiclosPorDia) } : null,
             missao = mundo.MissaoAtual is { } mi ? new { mi.Tipo, nome = Mundo.NomesDasMissoes[mi.Tipo], mi.X, mi.Y, enviada = mi.Grupo.Count > 0 } : null,
             guerrasVividas = mundo.GuerrasVividas,
-            missoesCumpridas = mundo.MissoesCumpridas
+            missoesCumpridas = mundo.MissoesCumpridas,
+            historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro }).ToArray() : null
         };
     }
 

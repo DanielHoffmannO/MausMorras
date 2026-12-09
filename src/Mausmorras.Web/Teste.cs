@@ -198,6 +198,7 @@ static class Teste
         ProvarGuerras(mundo);
         ProvarGelo(mundo);
         ProvarFamilias(mundo);
+        ProvarHistoria(mundo);
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
         if (carregado.CapitaId != mundo.CapitaId) throw new Exception("a capitã não voltou do save");
@@ -235,6 +236,23 @@ static class Teste
         m.CuidarDasFamiliasParaTeste();
         if (mae.ConjugeId != 0 && mae.ConjugeId == pai.Id) throw new Exception("família: viúva continua casada");
         Console.WriteLine($"famílias ok · {viva} pessoas casadas · {m.Habitantes.Count(h => h.RivalId != 0)} rivais");
+    }
+
+    /// <summary>Resumo por dia: limitado, vai no save e save antigo (sem o campo) carrega.</summary>
+    private static void ProvarHistoria(Mundo m)
+    {
+        if (m.Historia.Count == 0) throw new Exception("história: nenhum dia guardado");
+        m.PassarDiasParaTeste(Mundo.DiasDeHistoria + 30);
+        if (m.Historia.Count != Mundo.DiasDeHistoria) throw new Exception("história: lista sem limite");
+        if (m.Historia.Zip(m.Historia.Skip(1)).Any(p => p.Second.Dia <= p.First.Dia)) throw new Exception("história: dias fora de ordem");
+        var json = System.Text.Json.Nodes.JsonNode.Parse(m.Salvar())!.AsObject();
+        if (json["Historia"] is not System.Text.Json.Nodes.JsonArray lista || lista.Count != Mundo.DiasDeHistoria) throw new Exception("história: não foi para o save");
+        json.Remove("Historia");
+        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()), 4);
+        if (velho.Historia.Count != 0) throw new Exception("história: save antigo trouxe dias");
+        var novo = Mundo.Carregar(m.Salvar(), 4);
+        if (novo.Historia.Count != Mundo.DiasDeHistoria || novo.Historia[^1] != m.Historia[^1]) throw new Exception("história: não voltou do save");
+        Console.WriteLine($"história ok · {m.Historia.Count} dias · último: gente {m.Historia[^1].Gente}, comida {m.Historia[^1].Comida}");
     }
 
     /// <summary>Festas das quatro estações (efeito mensurável, crônica, save) e as pesquisas.</summary>
