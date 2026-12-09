@@ -7,8 +7,8 @@
 <style>
 :root{--bg:#0d0e12;--borda:#4a4a52;--texto:#e8e2d0;--apoio:#9a9488;--destaque:#f2d675;--verde:#6a9b5e;--fonte:"DejaVu Sans Mono","Cascadia Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--borda) var(--bg)}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--texto);font:13px/1.4 var(--fonte);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;gap:6px;padding:6px;overflow:hidden}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg);color:var(--texto);font:13px/1.4 var(--fonte);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));overflow:hidden}
 fieldset{border:1px solid var(--borda);margin:0;padding:4px 8px 6px;min-width:0;min-height:0}
 legend{padding:0 6px;color:var(--destaque);text-transform:uppercase;font-size:12px}
 header{grid-column:1/-1}
@@ -19,6 +19,7 @@ header{grid-column:1/-1}
 body.sem-painel{grid-template-columns:minmax(0,1fr)}
 body.sem-painel aside{display:none}
 button{background:none;color:var(--apoio);border:0;padding:1px 2px;font:inherit;cursor:pointer}
+button{white-space:nowrap}
 button::before{content:"[ "}button::after{content:" ]"}
 button:hover{color:var(--texto)}
 button.ativo{background:var(--destaque);color:var(--bg)}
@@ -65,7 +66,28 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #lista div:hover,#lista div.ativo{background:#25262e}
 #lista div.ativo b::before{content:"> "}
 #lista span{color:var(--apoio);font-size:12px}
-@media (max-width:760px){#mini{width:110px}body{grid-template:auto minmax(0,1fr) 40%/minmax(0,1fr)}body.sem-painel{grid-template-rows:auto minmax(0,1fr)}}
+/* dedo: alvos maiores */
+@media (pointer:coarse){
+  button{padding:8px 10px;font-size:14px}
+  .caixa>summary{padding:8px 0}
+  #lista div,#herois div[data-id]{padding:7px 8px}
+  #cronica div[data-lugar]{padding:5px 0}
+  #decisao button{padding:11px 16px;font-size:15px}
+}
+/* celular: o painel vira uma gaveta embaixo, fechada de início */
+@media (max-width:760px){
+  body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+  #mini{width:110px}
+  aside{position:fixed;left:0;right:0;bottom:0;max-height:55vh;background:var(--bg);border-top:2px solid var(--destaque);padding:6px;z-index:5}
+  .barra{gap:4px 10px}
+  .barra .grupo{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+  #numeros{flex-basis:100%;font-size:12px}
+  .direita{margin-left:0;gap:4px 6px}
+  #legenda{max-width:92%}
+  /* sem os colchetes, que não cabem: caixinhas */
+  button{white-space:nowrap;border:1px solid var(--borda);padding:6px 9px}
+  button::before,button::after{content:none}
+}
 </style>
 </head>
 <body>
@@ -74,7 +96,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
     <div class="grupo" id="andares"></div>
     <div class="grupo" id="subandares"></div>
     <div id="numeros">conectando…</div>
-    <div class="grupo direita"><div class="grupo" id="velocidades"></div><button id="b-mais">mais</button><button id="b-legenda">?</button><button id="b-painel">painel</button></div>
+    <div class="grupo direita"><div class="grupo" id="velocidades"></div><button id="b-mais">mais</button><button id="b-legenda">?</button><button id="b-painel">painel</button><button id="b-centro" title="centralizar na vila">⌖</button></div>
   </div>
   <div id="detalhes" hidden></div>
 </header>
@@ -84,6 +106,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   <details class="caixa" id="cx-ferramentas"><summary>Construir e mandar</summary>
     <div class="grupo" id="modos"></div>
     <div id="dica"></div>
+    <div style="color:var(--apoio);font-size:12px;margin-top:4px">Teclas: espaço pausa · 1 2 3 velocidade · setas ou WASD movem · + − zoom · M mini-mapa · P painel · C centro · ? legenda · Esc solta</div>
     <details><summary>Poderes</summary><div class="grupo" id="poderes"></div></details>
   </details>
   <details class="caixa" id="cx-cronica" open><summary>Crônica</summary><div id="cronica"></div></details>
@@ -130,7 +153,7 @@ const mini = $('mini'), ctxMini = mini.getContext('2d');
 const terreno = document.createElement('canvas');
 let mostrarMini = true, mapaNovo = true;
 // o que a pessoa deixou aberto, lembrado por este navegador
-let hud = {mais:false, painel:true, mini:true, ferramentas:false, cronica:true, herois:false, cidades:true, gente:false};
+let hud = {mais:false, painel:innerWidth > 760, mini:true, ferramentas:false, cronica:true, herois:false, cidades:true, gente:false};
 try { Object.assign(hud, JSON.parse(localStorage.getItem('mausmorras-hud'))); } catch {}
 mostrarMini = hud.mini;
 function lembrar(){ try { localStorage.setItem('mausmorras-hud', JSON.stringify(hud)); } catch {} }
@@ -159,6 +182,7 @@ document.onvisibilitychange = () => { if (document.hidden) ws?.close(); else con
 function irPara(n, recentralizar = true){ if (n === andar) return; andar = n; celulas = null; sujo = true; recentrar = recentralizar; enviar({andar}); }
 function seguir(id){
   seguido = id;
+  if (estreito() && hud.painel){ hud.painel = false; arrumar(); }
   const h = estado.habitantes.find(h => h.id === id);
   if (h){ irPara(h.andar, false); centro = {x:h.x+.5, y:h.y+.5}; zoom = Math.max(zoom, 11); }
   atualizar();
@@ -193,6 +217,8 @@ function atualizar(){
   const h = d.habitantes.find(h => h.id === seguido);
   $('selecionado').hidden = !seguido;
   if (seguido) fichaDe(h, d);
+  // com a gaveta fechada, um resumo do selecionado fica no rodapé do mapa
+  if (estreito() && !hud.painel && h) $('cursor').textContent = `${h.nome} · ${h.acao} · vida ${h.vida}/${h.vidaMaxima}`;
   if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
   ferramentas(h);
   if (hud.cronica) noticiar(d.cronica);
@@ -224,8 +250,10 @@ function noticiar(cronica){
     return l;
   }));
 }
+const estreito = () => innerWidth <= 760;
 function visitar({andar:n, x, y}){
   seguido = null;
+  if (estreito() && hud.painel){ hud.painel = false; arrumar(); }
   irPara(n, false);
   centro = {x:x+.5, y:y+.5};
   zoom = Math.max(zoom, 11);
@@ -485,6 +513,24 @@ function arrumar(){
 $('b-mais').onclick = () => { hud.mais = !hud.mais; lembrar(); arrumar(); };
 $('b-painel').onclick = () => { hud.painel = !hud.painel; lembrar(); arrumar(); };
 $('b-legenda').onclick = () => { $('legenda').hidden = !$('legenda').hidden; arrumar(); };
+$('b-centro').onclick = () => { if (!estado || !estado.chegada) return; seguido = null; centro = {x:estado.chegada[0]+.5, y:estado.chegada[1]+.5}; sujo = true; if (andar) irPara(0, true); };
+const PASSOS = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1], a:[-1,0], d:[1,0], w:[0,-1], s:[0,1]};
+document.onkeydown = e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !estado) return;
+  const tecla = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (PASSOS[tecla]){ const [dx, dy] = PASSOS[tecla]; seguido = null; centro.x += dx*8/Math.max(1, zoom/10); centro.y += dy*5/Math.max(1, zoom/10); sujo = true; }
+  else if (tecla === ' ') enviar({velocidade: estado.velocidade ? 0 : 1});
+  else if (tecla === '1' || tecla === '2' || tecla === '3') enviar({velocidade: [1, 3, 10][+tecla - 1]});
+  else if (tecla === '+' || tecla === '=') aproximar(1.25, innerWidth/2, innerHeight/2);
+  else if (tecla === '-') aproximar(1/1.25, innerWidth/2, innerHeight/2);
+  else if (tecla === 'm') $('alternar').onclick();
+  else if (tecla === 'p') $('b-painel').onclick();
+  else if (tecla === 'c') $('b-centro').onclick();
+  else if (tecla === '?' || tecla === 'h') $('b-legenda').onclick();
+  else if (tecla === 'Escape'){ seguido = null; modo = 'selecionar'; confirmar = null; arrumar(); }
+  else return;
+  e.preventDefault();
+};
 $('b-soltar').onclick = () => { seguido = null; arrumar(); };
 for (const nome of ['ferramentas','cronica','cidades','herois','gente']){
   const caixa = $('cx-' + nome);
@@ -497,7 +543,7 @@ for (const nome of ['ferramentas','cronica','cidades','herois','gente']){
   };
 }
 arrumar();
-const dedos = new Map(); let arrastou = 0;
+const dedos = new Map(); let arrastou = 0, confirmar = null;
 function aproximar(f, x, y){
   const r = tela.getBoundingClientRect(), dx = x - r.left - r.width/2, dy = y - r.top - r.height/2;
   const novo = Math.max(3, Math.min(30, zoom*f));
@@ -522,7 +568,18 @@ tela.onpointerup = tela.onpointercancel = e => {
   if (arrastou > 4 || !estado || e.type !== 'pointerup') return;
   const alvo = celulaSob(e.clientX, e.clientY);
   if (modo === 'ordenar') { if (seguido) enviar({cmd:'ordem', id:seguido, x:alvo.x, y:alvo.y}); return; }
-  if (LOTES[modo]) { if (andar === 0) enviar({cmd:'construir', tipo:modo, x:alvo.x, y:alvo.y}); return; }
+  if (LOTES[modo]) {
+    if (andar !== 0) return;
+    // no toque, o primeiro toque só mostra onde vai ser e o segundo, no mesmo lugar, constrói
+    if (e.pointerType === 'touch' && !(confirmar && confirmar.x === alvo.x && confirmar.y === alvo.y)){
+      confirmar = alvo; cursor = alvo; sujo = true;
+      $('cursor').textContent = 'toque de novo aqui para construir';
+      return;
+    }
+    confirmar = null;
+    enviar({cmd:'construir', tipo:modo, x:alvo.x, y:alvo.y});
+    return;
+  }
   const x = alvo.x + .5, y = alvo.y + .5;
   const perto = estado.habitantes.filter(h => h.andar === andar).map(h => [Math.hypot(h.x+.5-x, (h.y+.5-y)*PROPORCAO), h.id]).sort((a,b) => a[0]-b[0])[0];
   if (perto && perto[0]*zoom < 18) seguir(perto[1]);

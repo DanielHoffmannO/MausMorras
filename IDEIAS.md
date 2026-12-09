@@ -16,14 +16,13 @@ O jogo de terminal continua como está.
 
 | # | Ideia | Por que acrescenta | Tamanho |
 |---|-------|--------------------|---------|
-| 1 | **Tela e controles mais jogáveis**, bons no celular (pedido) | Jogar com o dedo, sem caçar botão pequeno | médio |
-| 2 | **Chefes com algo para você fazer**: aviso, barra de vida e escolhas na luta (pedido) | A luta vira um momento, não uma linha na crônica | médio |
-| 3 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
-| 4 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
-| 5 | **Clima**: chuva, neve e tempestade com efeito na colheita e na visão | O mapa muda mesmo quando nada de grave acontece | médio |
-| 6 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
-| 7 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
-| 8 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
+| 1 | **Chefes com algo para você fazer**: aviso, barra de vida e escolhas na luta (pedido) | A luta vira um momento, não uma linha na crônica | médio |
+| 2 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
+| 3 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
+| 4 | **Clima**: chuva, neve e tempestade com efeito na colheita e na visão | O mapa muda mesmo quando nada de grave acontece | médio |
+| 5 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
+| 6 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
+| 7 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
 
 ## Feitas
 
@@ -35,6 +34,7 @@ O jogo de terminal continua como está.
 - Salão dos heróis: quem derruba um chefe ganha título, e os grandes mortos ficam lembrados.
 - Mapa quase três vezes maior (600×400) com quatro cidades vizinhas que crescem, estradas, caravanas que trazem comida e tesouro, presente e pedido de ajuda. O mundo foi zerado por causa do tamanho novo.
 - Progressão da cidade: biblioteca (aprendem mais depressa), estátua dos heróis (caravanas mais cheias), castelo (reino, com quatro torres), casas de pedra que aumentam a população, e a vila guarda tesouro para a próxima obra grande.
+- Tela e controles: no celular o painel vira uma gaveta e os botões ficam maiores, construir no toque pede um segundo toque para confirmar, e no teclado há atalhos (espaço, 1 2 3, setas, C, M, P).
 
 ## Notas para o Daniel
 
