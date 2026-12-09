@@ -280,17 +280,25 @@ function painelHistoria(){
   if (!caixa){
     caixa = document.createElement('details');
     caixa.className = 'caixa'; caixa.id = 'cx-historia';
-    caixa.innerHTML = '<summary>A história da vila</summary><canvas id="historia" width="280" height="110" style="width:100%;max-width:280px;display:block;margin-top:4px"></canvas><div id="historia-legenda" style="font-size:11px;color:var(--apoio)"></div>';
+    caixa.innerHTML = '<summary>A história da vila</summary><canvas id="historia"></canvas><div id="historia-legenda" style="font-size:11px;color:var(--apoio)"></div>';
     $('cx-cronica').after(caixa);
   }
-  const dias = estado.historia, chave = dias.length + ':' + (dias.length ? dias[dias.length - 1].join() : '');
-  if (!caixa.open || chave === historiaDesenhada) return;
+  const dias = estado.historia, dpr = devicePixelRatio || 1, tela = $('historia');
+  const cw = Math.floor(tela.clientWidth);
+  const chave = dias.length + ':' + (dias.length ? dias[dias.length - 1].join() : '') + ':' + cw + ':' + dpr;
+  if (!caixa.open || !cw || chave === historiaDesenhada) return;
   historiaDesenhada = chave;
   const cores = ['#f2d675', '#6a9b5e', '#c98a4b', '#7fe0ff'], nomes = ['gente', 'comida', 'madeira', 'tesouro'];
-  const tela = $('historia'), g = tela.getContext('2d'), W = tela.width, H = tela.height;
+  const W = cw, H = 110;
+  tela.width = Math.round(W*dpr); tela.height = Math.round(H*dpr);
+  const g = tela.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
-  g.strokeStyle = '#4a4a52'; g.strokeRect(.5, .5, W - 1, H - 1);
-  if (dias.length < 2){ g.fillStyle = '#9a9488'; g.font = '11px monospace'; g.fillText('juntando os dias…', 8, 20); return; }
+  g.strokeStyle = '#4a4a52'; g.lineWidth = 1; g.strokeRect(.5, .5, W - 1, H - 1);
+  if (dias.length < 2){
+    g.fillStyle = '#9a9488'; g.font = '12px monospace'; g.textAlign = 'center';
+    g.fillText('o gráfico aparece depois', W/2, H/2 - 6); g.fillText('de 2 dias de jogo', W/2, H/2 + 10);
+    $('historia-legenda').textContent = ''; return;
+  }
   nomes.forEach((_, k) => {
     const alto = Math.max(1, ...dias.map(r => r[k + 1]));
     g.strokeStyle = cores[k]; g.lineWidth = 1.5; g.beginPath();

@@ -11,7 +11,7 @@ function conectar(){
     if (!d.completo && estado){ const antes = new Map(estado.habitantes.map(g => [g.id, g])); d.habitantes = d.habitantes.map(([id, oficio, bits, andar, x, y]) => Object.assign({nome:'…', idade:0, nivel:1, titulo:null, chefes:0, vida:1, vidaMaxima:1, arma:0, armadura:0, fome:0, acao:''}, antes.get(id), {id, oficio, crianca:!!(bits & 1), expedicao:!!(bits & 2), andar, x, y})); }
     estado = d;
     if (d.mudancas && celulas){ for (let i = 0; i < d.mudancas.length; i += 2) celulas[d.mudancas[i]] = d.mudancas[i+1]; if (mostrarMini && mapaRemendos) mapaRemendos = mapaRemendos.concat(d.mudancas); else if (mostrarMini) mapaRemendos = d.mudancas; else mapaNovo = true; }
-    if (d.mapa) { const bin = atob(d.mapa), n = bin.length; if (!celulas || celulas.length !== n) celulas = new Uint8Array(n); for (let i = 0; i < n; i++) celulas[i] = bin.charCodeAt(i); mapaNovo = true; } if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
+    if (d.mapa) { const bin = atob(d.mapa), n = bin.length; if (!celulas || celulas.length !== n) celulas = new Uint8Array(n); for (let i = 0; i < n; i++) celulas[i] = bin.charCodeAt(i); mapaNovo = true; } if ((recentrar || !(centro.x >= 0 && centro.x <= d.largura && centro.y >= 0 && centro.y <= d.altura)) && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
     atualizar(); sujo = true; };
   ws.onclose = e => {
     if (e.target !== ws) return;

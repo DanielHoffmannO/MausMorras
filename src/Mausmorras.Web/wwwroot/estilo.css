@@ -19,6 +19,7 @@ button.ativo{background:var(--destaque);color:var(--bg)}
 #numeros,#detalhes{color:var(--apoio)}
 .n{white-space:nowrap}
 #b-menu,#x-ficha{display:none}
+#b-soltar{float:right;margin-left:6px}
 #menu-extra{display:flex}
 #numeros b,#detalhes b{color:var(--verde);font-weight:normal}
 #numeros .alerta{color:#ff6b6b}
@@ -121,6 +122,14 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   body.sem-painel aside>:not(#selecionado){display:none}
   body.sem-painel #selecionado{position:fixed;left:8px;right:8px;bottom:58px;max-height:42vh;overflow:auto;z-index:6;background:rgba(13,14,18,.97);border:1px solid var(--destaque)}
   body.sem-painel #x-ficha{display:block;position:sticky;float:right;top:0;margin:-2px 0 0 6px;color:var(--destaque)}
+  body.sem-painel #b-soltar{position:sticky;top:0;margin:-2px 0 0 6px}
+  /* cartões menores: cobrem menos mapa */
+  body.sem-painel #selecionado,#selecionado{font-size:12px}
+  body.sem-painel #selecionado{max-height:30vh;padding:3px 8px 4px;bottom:54px}
+  #decisao{top:4px;width:94%;max-height:30vh;overflow:auto;padding:4px 8px;font-size:12px}
+  #decisao p{margin:2px 0 5px}
+  #decisao progress{margin-top:5px}
+  #decisao button{padding:6px 10px;font-size:13px}
   body.sem-painel #alertas{bottom:44px}
   /* sem os colchetes, que não cabem: caixinhas */
   button{white-space:nowrap;border:1px solid var(--borda);padding:4px 7px;font-size:12px}
@@ -131,3 +140,5 @@ body.sem-painel #selecionado{background:var(--bg);z-index:8}
 #pesquisas,#pesquisas button{white-space:normal;flex-wrap:wrap;max-width:100%}
 aside{overflow-x:hidden}
 aside fieldset{scroll-margin-top:44px}
+
+#historia{width:100%;height:110px;display:block;margin-top:4px}
