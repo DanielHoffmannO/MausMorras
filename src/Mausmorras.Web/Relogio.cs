@@ -85,6 +85,8 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                 case "presente": _mundo.Presentear(Texto("cidade")); break;
                 case "capita": _mundo.DesignarCapita(Inteiro("id")); break;
                 case "conversar": _mundo.Conversar(Inteiro("id")); break;
+                case "diplomacia": _mundo.Diplomatizar(Texto("cidade"), Texto("acao")); break;
+                case "lugar": _mundo.UsarLugar(Texto("acao"), new Posicao(Inteiro("x"), Inteiro("y"))); break;
                 case "novo": _mundo = new Mundo(Environment.TickCount); break;
             }
     }

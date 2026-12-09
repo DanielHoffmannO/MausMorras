@@ -145,6 +145,51 @@ static class Teste
             if (recarregado.Pantanos == 0) throw new Exception("pântano: save antigo não ganhou pântanos");
             Console.WriteLine($"pântanos ok · {mundo.Pantanos} pântanos, {brejos} brejos ({alcancados} alcançáveis), {mangues} mangues · save antigo recriou {recarregado.Pantanos}");
         }
+        {
+            var viz = mundo.Cidades[1];
+            for (var t = 0; t < 40 && !viz.Aliada; t++)
+            {
+                viz.RancorAte = 0; viz.ProximaDiplomacia = 0;
+                mundo.InvocarPoder("tesouro");
+                mundo.Diplomatizar(viz.Nome, "alianca");
+            }
+            if (!viz.Aliada) throw new Exception("diplomacia: aliança nunca saiu");
+            var outra = mundo.Cidades[2];
+            outra.Gente = Math.Max(outra.Gente, 40);
+            outra.Aliada = false;
+            var pagou = false;
+            for (var t = 0; t < 40 && !pagou; t++)
+            {
+                outra.RancorAte = 0; outra.ProximaDiplomacia = 0;
+                var antes = mundo.Tesouro;
+                mundo.Diplomatizar(outra.Nome, "tributo");
+                pagou = mundo.Tesouro > antes;
+            }
+            if (!pagou) throw new Exception("diplomacia: tributo nunca saiu");
+            outra.RancorAte = mundo.Ciclo + 100;
+            outra.ProximaDiplomacia = 0;
+            var gente = outra.Gente;
+            mundo.Diplomatizar(outra.Nome, "alianca");
+            if (outra.Aliada) throw new Exception("diplomacia: cidade com rancor aceitou conversa");
+            var torre = mundo.PosicoesDasTorres.FirstOrDefault();
+            if (mundo.PosicoesDasTorres.Count > 0)
+            {
+                mundo.InvocarPoder("madeira");
+                mundo.UsarLugar("reforcar", torre);
+                if (!mundo.Reforcadas.Contains(torre)) throw new Exception("torre não foi reforçada");
+            }
+            if (mundo.TemTemplo)
+            {
+                var templo = Enumerable.Range(0, 600).SelectMany(x => Enumerable.Range(0, 400).Select(y => new Posicao(x, y)))
+                    .First(p => mundo.Andares[0].Mapa[p.X, p.Y] == TipoDeCelula.Templo);
+                mundo.InvocarPoder("tesouro");
+                var ferida = mundo.Habitantes.First(x => x.Andar == 0);
+                ferida.Vida = 1;
+                mundo.UsarLugar("bencao", templo);
+                if (ferida.Vida != ferida.VidaMaxima) throw new Exception("templo não curou");
+            }
+            Console.WriteLine($"interações ok · {viz.Nome} aliada · tributo pago · {mundo.Reforcadas.Count} torres reforçadas · templo {(mundo.TemTemplo ? "curou" : "ainda não existe")}");
+        }
 
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);

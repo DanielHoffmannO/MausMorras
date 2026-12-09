@@ -32,6 +32,8 @@ public sealed partial class Mundo
         if (Comida >= ComidaDaFesta + 200) possiveis.Add(PedemFesta);
         if (Comida >= ComidaDoResgate && Habitantes.Any(h => h.Andar > 0)) possiveis.Add(PedemSocorro);
         if (Cidades.Count > 0 && Comida >= 200) possiveis.Add(VizinhaPedeAjuda);
+        if (Cidades.Any(c => !c.Aliada && c.Estagio >= 1 && c.RancorAte <= Ciclo) && Tesouro >= PrecoDaAlianca) possiveis.Add(PropoemAlianca);
+        if (Comida >= 150) possiveis.Add(ChegamPeregrinos);
         possiveis[_random.Next(possiveis.Count)]();
     }
 

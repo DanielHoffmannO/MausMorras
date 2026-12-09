@@ -15,6 +15,9 @@ public sealed class Cidade
     public int Casas { get; set; }
     /// <summary>0 povoado, 1 aldeia, 2 vila, 3 cidade.</summary>
     public int Estagio { get; set; }
+    public bool Aliada { get; set; }
+    public long RancorAte { get; set; }
+    public long ProximaDiplomacia { get; set; }
 }
 
 public sealed class Caravana
@@ -146,10 +149,10 @@ public sealed partial class Mundo
 
     private void Despachar(Cidade c)
     {
-        if (Caravanas.Any(v => v.Origem == c.Nome)) return;
+        if (Caravanas.Any(v => v.Origem == c.Nome) || c.RancorAte > Ciclo) return;
         if (!_rotas.TryGetValue(c.Nome, out var rota) || rota.Any(p => !Andares[0].Mapa.EhCaminhavel(p)))
             _rotas[c.Nome] = rota = Rota(Centro(c), Andares[0].Chegada);
-        if (rota.Count > 0) Caravanas.Add(new Caravana { Origem = c.Nome, Carga = c.Gente, Rota = rota });
+        if (rota.Count > 0) Caravanas.Add(new Caravana { Origem = c.Nome, Carga = c.Aliada ? c.Gente * 3 / 2 : c.Gente, Rota = rota });
     }
 
     private void MoverCaravanas()

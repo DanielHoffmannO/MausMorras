@@ -257,7 +257,7 @@ public sealed partial class Mundo
         {
             var alvo = Monstros[0].FirstOrDefault(m => Distancia(m.Posicao, torre) <= 16);
             if (alvo is null) continue;
-            alvo.Vida -= 5;
+            alvo.Vida -= Reforcadas.Contains(torre) ? 10 : 5;
             if (alvo.Vida <= 0) { Monstros[0].Remove(alvo); Abates++; }
         }
     }
