@@ -193,3 +193,38 @@ function ferramentas(h){
   if (!$('poderes').children.length) botoes($('poderes'), [...PODERES.map(([texto, nome]) => ({texto, clique:() => enviar({cmd:'poder', nome})})),
     {texto:'Novo mundo', clique:() => { if (confirm('Apagar este mundo e começar outro?')) { seguido = null; recentrar = true; irPara(0); enviar({cmd:'novo'}); } }}]);
 }
+// ---- interações com lugares: clique numa torre, no templo ou numa cidade vizinha ----
+let cartaoDoLugar = null;
+function fecharLugar(){ if (cartaoDoLugar){ cartaoDoLugar.remove(); cartaoDoLugar = null; } }
+function abrirLugar(alvo){
+  fecharLugar();
+  if (!estado || andar !== 0 || !celulas) return false;
+  const tipo = celulas[alvo.y * estado.largura + alvo.x], d = estado;
+  let item = null;
+  const cidade = d.cidades.find(c => Math.abs(c.x - alvo.x) <= 22 && Math.abs(c.y - alvo.y) <= 14);
+  if (tipo === 27) item = ['Templo', 'Cura todos na vila (120 de tesouro, uma vez por dia).', d.bencaoPronta ? [['abençoar', {cmd:'lugar', acao:'bencao', x:alvo.x, y:alvo.y}]] : []];
+  else if (tipo === 23){
+    const reforcada = d.reforcadas.some(([x, y]) => x === alvo.x && y === alvo.y);
+    item = ['Torre de vigia', reforcada ? 'Reforçada: atira com o dobro da força.' : 'Reforçar custa 60 de madeira e dobra o tiro.', reforcada ? [] : [['reforçar', {cmd:'lugar', acao:'reforcar', x:alvo.x, y:alvo.y}]]];
+  } else if (cidade){
+    const dip = d.diplomacia.find(x => x.nome === cidade.nome) || {};
+    const acoes = !dip.pronta || dip.rancor ? [] : [...(dip.aliada ? [] : [['aliança · 150', {cmd:'diplomacia', cidade:cidade.nome, acao:'alianca'}], ['pedir tributo', {cmd:'diplomacia', cidade:cidade.nome, acao:'tributo'}]]), ['presente · 200', {cmd:'presente', cidade:cidade.nome}]];
+    const situacao = dip.aliada ? 'aliada: caravanas mais cheias' : dip.rancor ? 'de cara virada, sem conversa por uns dias' : 'neutra';
+    item = [`${cidade.nome} (${cidade.estagio}, ${cidade.gente} hab.)`, `${situacao}. ${dip.pronta ? 'Aliança e tributo podem dar errado.' : 'Só recebe outro enviado amanhã.'}`, acoes];
+  }
+  if (!item) return false;
+  const [titulo, texto, acoes] = item;
+  const cartao = document.createElement('div');
+  cartao.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:260px;background:rgba(20,20,26,.95);border:1px solid #f2d675;padding:8px;z-index:6;font-size:13px';
+  const nome = Object.assign(document.createElement('b'), {textContent:titulo}), p = Object.assign(document.createElement('p'), {textContent:texto});
+  p.style.margin = '4px 0';
+  cartao.append(nome, p);
+  for (const [rotulo, cmd] of [...acoes, ['fechar', null]]){
+    const b = Object.assign(document.createElement('button'), {textContent:rotulo});
+    b.onclick = () => { if (cmd) enviar(cmd); fecharLugar(); };
+    cartao.append(b, ' ');
+  }
+  $('palco').append(cartao);
+  cartaoDoLugar = cartao;
+  return true;
+}

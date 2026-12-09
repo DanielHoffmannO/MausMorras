@@ -111,6 +111,7 @@ tela.onpointerup = tela.onpointercancel = e => {
   }
   const x = alvo.x + .5, y = alvo.y + .5;
   const perto = estado.habitantes.filter(h => h.andar === andar).map(h => [Math.hypot(h.x+.5-x, (h.y+.5-y)*PROPORCAO), h.id]).sort((a,b) => a[0]-b[0])[0];
-  if (perto && perto[0]*zoom < 18) seguir(perto[1], e.shiftKey || modo === 'grupo');
+  if (perto && perto[0]*zoom < 18){ fecharLugar(); seguir(perto[1], e.shiftKey || modo === 'grupo'); }
+  else if (modo === 'selecionar') abrirLugar(alvo);
 };
 const ceu = $('clima'), pincel = ceu.getContext('2d'), gotas = Array.from({length:160}, () => ({x:Math.random(), y:Math.random(), v:.4 + Math.random()*.6}));
