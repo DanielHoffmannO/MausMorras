@@ -28,6 +28,7 @@ button.ativo{background:var(--destaque);color:var(--bg)}
 #mini{position:absolute;right:6px;top:6px;width:180px;border:1px solid var(--borda);background:var(--bg);touch-action:none;cursor:pointer}
 #alternar{position:absolute;right:6px;bottom:6px;background:rgba(13,14,18,.85);font-size:12px}
 aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+aside>*{flex-shrink:0} /* a ficha não pode encolher e vazar por cima das outras caixas */
 .caixa{border:1px solid var(--borda);padding:3px 8px}
 .caixa>summary{color:var(--destaque);text-transform:uppercase;font-size:12px;margin:0;cursor:pointer}
 .caixa[open]{padding-bottom:6px}
@@ -86,13 +87,13 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 /* celular: o painel vira uma gaveta embaixo, fechada de início */
 @media (max-width:760px){
   body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
-  #mini{width:110px}
+  #mini{width:84px}
   #aba{display:block;position:fixed;right:8px;bottom:8px;z-index:4;background:var(--bg);border:1px solid var(--destaque);color:var(--destaque);padding:10px 14px}
   #fechar{display:block;position:sticky;top:-6px;z-index:1;background:var(--bg);border:1px solid var(--destaque);color:var(--destaque);padding:9px;margin:-2px 0 2px;width:100%}
   body:not(.sem-painel) #aba{display:none}
   #alertas{bottom:44px}
   #cursor{bottom:6px;max-width:55%}
-  aside{position:fixed;left:0;right:0;bottom:0;max-height:55vh;background:var(--bg);border-top:2px solid var(--destaque);padding:6px;z-index:5}
+  aside{position:fixed;left:0;right:0;bottom:0;max-height:46vh;background:var(--bg);border-top:2px solid var(--destaque);padding:6px;z-index:5}
   .barra{gap:4px 10px}
   .barra .grupo{flex-wrap:wrap;max-width:100%}
   #numeros{flex-basis:100%;font-size:12px}
