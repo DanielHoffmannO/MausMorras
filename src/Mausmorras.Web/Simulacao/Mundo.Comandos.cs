@@ -26,7 +26,7 @@ public sealed partial class Mundo
         var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
         Interromper(h);
         foreach (var p in caminho) h.Ordem.Enqueue(p);
-        if (caminho.Count == 0) Anotar($"(você) {h.Nome} não consegue chegar lá.");
+        if (caminho.Count == 0) Anotar($"(você) {h.Nome} não consegue chegar lá.", Em(h));
     }
 
     public void MudarOficio(int id, Oficio oficio)
@@ -36,7 +36,7 @@ public sealed partial class Mundo
 
         TrocarOficio(h, oficio);
         h.EscolhidoPeloJogador = true;
-        Anotar($"(você) {h.NomeCompleto} agora é {NomeDoOficio(h)}.");
+        Anotar($"(você) {h.NomeCompleto} agora é {NomeDoOficio(h)}.", Em(h));
     }
 
     public void ConstruirEm(string tipo, Posicao p)
@@ -59,7 +59,7 @@ public sealed partial class Mundo
             default: Edificar(TipoDeCelula.Torre, p); break;
         }
         Madeira -= custo;
-        Anotar($"(você) {char.ToUpper(tipo[0])}{tipo[1..]} construída.");
+        Anotar($"(você) {char.ToUpper(tipo[0])}{tipo[1..]} construída.", Em(0, p));
     }
 
     public void InvocarPoder(string poder)
@@ -70,7 +70,7 @@ public sealed partial class Mundo
             case "desabamento": Desabar(); break;
             case "dragao":
                 if (Andares[_andarDoDragao].TemDragao) Anotar("(você) O dragão já está acordado.");
-                else { NascerMonstro(_andarDoDragao, Especie.Dragao); Anotar("(você) Um dragão desperta nas profundezas!"); }
+                else { NascerMonstro(_andarDoDragao, Especie.Dragao); Anotar("(você) Um dragão desperta nas profundezas!", OndeEstaODragao()); }
                 break;
             case "comida": Comida += 500; Anotar("(você) Chove comida do céu: +500."); break;
             case "madeira": Madeira += 500; Anotar("(você) Uma floresta inteira tomba: +500 de madeira."); break;

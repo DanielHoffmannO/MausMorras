@@ -48,7 +48,7 @@ public sealed partial class Mundo
             h.Fome = 0;
             if (!h.Crianca) GanharExperiencia(h, h.Nivel);
         }
-        Anotar("** Festa na praça! A vila come, canta e troca histórias. **");
+        Anotar("** Festa na praça! A vila come, canta e troca histórias. **", Praca);
     }
 
     private void AnunciarDia()

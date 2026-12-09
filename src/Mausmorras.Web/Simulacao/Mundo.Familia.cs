@@ -63,7 +63,7 @@ public sealed partial class Mundo
         var filho = NovoHabitante(crianca: true, mae.Sobrenome);
         filho.Posicao = mae.Posicao;
         Habitantes.Add(filho);
-        if (Nascimentos % 10 == 0) Anotar($"{mae.NomeCompleto} tem um filho: {filho.Nome}. Já são {Nascimentos} nascimentos.");
+        if (Nascimentos % 10 == 0) Anotar($"{mae.NomeCompleto} tem um filho: {filho.Nome}. Já são {Nascimentos} nascimentos.", Em(mae));
     }
 
     private void Crescer(Habitante h)
@@ -78,7 +78,7 @@ public sealed partial class Mundo
             2 => Oficio.Pescador,
             _ => Oficio.Explorador
         };
-        if (Nascimentos % 25 == 0) Anotar($"{h.NomeCompleto} cresceu e virou {NomeDoOficio(h)}.");
+        if (Nascimentos % 25 == 0) Anotar($"{h.NomeCompleto} cresceu e virou {NomeDoOficio(h)}.", Em(h));
     }
 
     private static string NomeDoOficio(Habitante h) => h.Oficio switch

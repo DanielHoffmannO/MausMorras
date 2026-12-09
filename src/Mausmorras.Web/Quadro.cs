@@ -59,7 +59,7 @@ static class Quadro
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
                 .Select(m => new[] { m.Posicao.X, m.Posicao.Y, (int)m.Especie }).ToArray(),
-            cronica = mundo.Cronica.Reverse().ToArray()
+            cronica = mundo.Cronica.Reverse().Select(texto => new { texto, onde = mundo.OndeFoi(texto) }).ToArray()
         };
     }
 

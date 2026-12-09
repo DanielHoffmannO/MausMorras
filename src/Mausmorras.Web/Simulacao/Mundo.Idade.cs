@@ -39,6 +39,6 @@ public sealed partial class Mundo
         Mortes++;
         if (h.Nivel >= NivelDeVeterano)
             Anotar($"† {h.NomeCompleto}, {NomeDoOficio(h)} de nível {h.Nivel}, morre de velhice aos {IdadeDe(h)} anos." +
-                   (herdeiro is null ? "" : $" {herdeiro.NomeCompleto} herda as armas."));
+                   (herdeiro is null ? "" : $" {herdeiro.NomeCompleto} herda as armas."), Em(h));
     }
 }

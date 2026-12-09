@@ -37,7 +37,7 @@ public sealed partial class Mundo
         h.Experiencia = 0;
         h.Nivel++;
         h.Vida = h.VidaMaxima;
-        if (h.Nivel % 25 == 0) Anotar($"{h.NomeCompleto} vira lenda: nível {h.Nivel}.");
+        if (h.Nivel % 25 == 0) Anotar($"{h.NomeCompleto} vira lenda: nível {h.Nivel}.", Em(h));
     }
 
     private void MoverMonstros(int n)
@@ -113,7 +113,8 @@ public sealed partial class Mundo
         _mortesNaVespera = Mortes;
         Anotar(horda
             ? $"!!! A GRANDE HORDA do inverno marcha contra a vila (ameaça ×{ameaca:0.0}) !!!"
-            : $"!! INVASÃO {Invasoes}: monstros atacam a vila à noite !!");
+            : $"!! INVASÃO {Invasoes}: monstros atacam a vila à noite !!",
+            Monstros[0].LastOrDefault(m => m.Invasor) is { } frente ? Em(0, frente.Posicao) : null);
     }
 
     private void ContarBaixas()
@@ -143,7 +144,7 @@ public sealed partial class Mundo
             h.Vida -= _random.Next(8, 22);
             h.Ferimento = "num desabamento";
         }
-        Anotar($"!! Desabamento na caverna {andar.Nome}: {feridos.Count} atingidos.");
+        Anotar($"!! Desabamento na caverna {andar.Nome}: {feridos.Count} atingidos.", Em(n, centro));
     }
 
     // --- expedições contra chefes --------------------------------------------------------------
@@ -169,7 +170,7 @@ public sealed partial class Mundo
 
         foreach (var h in elite) { h.Expedicao = true; h.AndarDaExpedicao = alvo; }
         // as caçadas aos gigantes são rotina; só a marcha contra o dragão é notícia
-        if (alvo != 0) Anotar($"** {elite.Count} guerreiras partem em expedição contra o dragão **");
+        if (alvo != 0) Anotar($"** {elite.Count} guerreiras partem em expedição contra o dragão **", OndeEstaODragao());
     }
 
     private void Expedicionar(Habitante h, Andar andar)
@@ -195,6 +196,6 @@ public sealed partial class Mundo
         ChefesAbatidos++;
         Tesouro += m.Especie == Especie.Dragao ? 5000 : 1500;
         foreach (var outro in Habitantes) outro.Expedicao = false;
-        if (m.Especie != Especie.Gigante) Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **");
+        if (m.Especie != Especie.Gigante) Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **", Em(h));
     }
 }

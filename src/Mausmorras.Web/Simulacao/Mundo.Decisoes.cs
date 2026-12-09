@@ -58,7 +58,7 @@ public sealed partial class Mundo
                 if (!aceitar) { Anotar("Os refugiados seguem viagem."); return; }
                 for (var i = 0; i < quantos && Habitantes.Count < LimiteMaximoDePessoas; i++) Habitantes.Add(NovoHabitante(crianca: false));
                 Comida = Math.Max(0, Comida - quantos * 20);
-                if (_random.Next(4) != 0) { Anotar($"** {quantos} refugiados ganham um lar na vila. **"); return; }
+                if (_random.Next(4) != 0) { Anotar($"** {quantos} refugiados ganham um lar na vila. **", Praca); return; }
                 foreach (var h in Habitantes.Where(_ => _random.Next(5) == 0)) Ferir(h, 0.5, "da febre dos refugiados");
                 Anotar($"!! Os {quantos} acolhidos trouxeram uma febre.");
             });
@@ -79,7 +79,7 @@ public sealed partial class Mundo
                     h.Arma = Math.Min(8, h.Arma + 2);
                     h.Armadura = Math.Min(8, h.Armadura + 1);
                 }
-                Anotar($"** O baú era bom: {armadas.Count} guerreiras saem armadas. **");
+                Anotar($"** O baú era bom: {armadas.Count} guerreiras saem armadas. **", Praca);
             });
     }
 
@@ -95,7 +95,7 @@ public sealed partial class Mundo
                     h.Fome = 0;
                     if (!h.Crianca) GanharExperiencia(h, h.Nivel * 2);
                 }
-                Anotar("** A vila festeja até o amanhecer. **");
+                Anotar("** A vila festeja até o amanhecer. **", Praca);
             });
     }
 
@@ -112,7 +112,7 @@ public sealed partial class Mundo
                 if (!aceitar)
                 {
                     foreach (var h in vivos) Ferir(h, 0.6, "sem socorro");
-                    Anotar($"!! Ninguém desce pra ajudar os cercados em {nome}.");
+                    Anotar($"!! Ninguém desce pra ajudar os cercados em {nome}.", vivos.Count > 0 ? Em(vivos[0]) : null);
                     return;
                 }
                 Comida = Math.Max(0, Comida - ComidaDoResgate);
@@ -123,7 +123,7 @@ public sealed partial class Mundo
                     h.Vida = h.VidaMaxima;
                     h.Fome = 0;
                 }
-                Anotar($"** O resgate traz {vivos.Count} de volta da caverna {nome}. **");
+                Anotar($"** O resgate traz {vivos.Count} de volta da caverna {nome}. **", Praca);
             });
     }
 }

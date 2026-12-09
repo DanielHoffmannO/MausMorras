@@ -9,7 +9,6 @@ namespace Mausmorras.Web.Simulacao;
 public sealed partial class Mundo
 {
     public const int Populacao = 150;
-    private const int MaximoDaCronica = 40;
     private const int NivelDeVeterano = 8;
     private const double NiveisPorAmeaca = 12;
     private static readonly Posicao[] Lados = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
@@ -20,7 +19,6 @@ public sealed partial class Mundo
     public List<Andar> Andares { get; } = new();
     public List<Habitante> Habitantes { get; } = new();
     public List<List<Monstro>> Monstros { get; } = new();
-    public Queue<string> Cronica { get; } = new();
 
     public long Ciclo { get; private set; }
     public int Comida { get; private set; } = 600;
@@ -74,7 +72,7 @@ public sealed partial class Mundo
             DeixarMarca(h);
             Habitantes.Remove(h);
             Mortes++;
-            if (h.Nivel >= NivelDeVeterano && !h.Crianca) Anotar(Epitafio(h));
+            if (h.Nivel >= NivelDeVeterano && !h.Crianca) Anotar(Epitafio(h), Em(h));
         }
     }
 
@@ -103,17 +101,11 @@ public sealed partial class Mundo
         if (Ciclo % 3000 == 0 && !Andares[_andarDoDragao].TemDragao)
         {
             NascerMonstro(_andarDoDragao, Especie.Dragao);
-            Anotar("!! Um novo dragão desperta nas profundezas.");
+            Anotar("!! Um novo dragão desperta nas profundezas.", OndeEstaODragao());
         }
     }
 
     private Posicao Sortear() => Lados[_random.Next(Lados.Length)];
 
     private static int Distancia(Posicao a, Posicao b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
-
-    private void Anotar(string texto)
-    {
-        Cronica.Enqueue($"[dia {Dia}] {texto}");
-        while (Cronica.Count > MaximoDaCronica) Cronica.Dequeue();
-    }
 }

@@ -48,6 +48,9 @@ aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
 details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #dica{color:var(--apoio);font-size:12px;margin-top:4px}
 #cronica{max-height:180px;overflow:auto;color:var(--apoio);font-size:12px;margin-top:4px}
+#cronica div[data-lugar]{cursor:pointer;color:var(--texto)}
+#cronica div[data-lugar]:hover{background:#25262e}
+#cronica div[data-lugar]::before{content:"› ";color:var(--destaque)}
 #lista{max-height:45vh;overflow:auto;margin:4px -8px 0}
 #lista div{padding:0 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #lista b{font-weight:normal;overflow:hidden;text-overflow:ellipsis}
@@ -181,7 +184,7 @@ function atualizar(){
   if (seguido) fichaDe(h, d);
   if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
   ferramentas(h);
-  if (hud.cronica) $('cronica').replaceChildren(...d.cronica.map(t => Object.assign(document.createElement('div'), {textContent:t})));
+  if (hud.cronica) noticiar(d.cronica);
   $('total').textContent = d.vivos;
   if (hud.gente) listar(d);
 }
@@ -195,6 +198,26 @@ function perguntar(q){
     $(botao).textContent = texto;
     $(botao).onpointerdown = () => { enviar({cmd:'decidir', id:q.id, aceitar}); $('decisao').hidden = true; };
   }
+}
+let noticiado = '', marca = null;
+function noticiar(cronica){
+  // só refaz quando há notícia nova, senão o clique se perde no meio da troca
+  const chave = JSON.stringify(cronica);
+  if (chave === noticiado) return;
+  noticiado = chave;
+  $('cronica').replaceChildren(...cronica.map(({texto, onde}) => {
+    const l = Object.assign(document.createElement('div'), {textContent:texto});
+    if (onde){ l.dataset.lugar = '1'; l.title = 'ir até lá'; l.onpointerdown = () => visitar(onde); }
+    return l;
+  }));
+}
+function visitar({andar:n, x, y}){
+  seguido = null;
+  irPara(n, false);
+  centro = {x:x+.5, y:y+.5};
+  zoom = Math.max(zoom, 11);
+  marca = {andar:n, x, y, ate:Date.now() + 5000};
+  sujo = true;
 }
 function fichaDe(h, d){
   const linha = (tipo, texto) => Object.assign(document.createElement(tipo), {textContent:texto});
@@ -358,6 +381,11 @@ function desenhar(){
     ctx.globalCompositeOperation = 'lighter';
     luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-4)*w, oy+(y+.5)*h - 4.5*w, 9*w, 9*w));
     ctx.globalCompositeOperation = 'source-over';
+  }
+  // um quadro pisca no lugar da notícia que se clicou
+  if (marca && marca.andar === andar && Date.now() < marca.ate && Math.floor(Date.now()/300) % 2 === 0){
+    ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 3*dpr;
+    ctx.strokeRect(ox+(marca.x-2)*w, oy+(marca.y-1)*h, 5*w, 3*h);
   }
   if (andar === 0){
     ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';

@@ -73,7 +73,7 @@ public sealed partial class Mundo
                 else h.Armadura = Math.Min(8, h.Armadura + 1);
                 h.Carga += 4;
                 mapa[x, y] = TipoDeCelula.Chao;
-                if (h.Andar == 0) Anotar($"{h.NomeCompleto} acha um tesouro nas ruínas da mata.");
+                if (h.Andar == 0) Anotar($"{h.NomeCompleto} acha um tesouro nas ruínas da mata.", Em(h));
                 break;
             case TipoDeCelula.Altar when h.Vida < h.VidaMaxima:
                 h.Vida = h.VidaMaxima;
@@ -102,16 +102,16 @@ public sealed partial class Mundo
     private void Planejar()
     {
         // obra grande pendente segura a madeira: sem isso as casas comiam tudo e a cidade nunca saía
-        if (!TemEnfermaria && Mortes >= 3) { if (Erguer(TipoDeCelula.Enfermaria, 100)) { TemEnfermaria = true; Anotar("++ A vila ergue uma enfermaria."); } }
-        else if (!TemFerraria && Tesouro >= 400) { if (Erguer(TipoDeCelula.Ferraria, 150)) { TemFerraria = true; Anotar("++ A ferraria acende a forja."); } }
-        else if (!TemTaverna && Casas >= 20) { if (Erguer(TipoDeCelula.Taverna, 150)) { TemTaverna = true; Anotar("++ Abre a primeira taverna."); } }
+        if (!TemEnfermaria && Mortes >= 3) { if (Erguer(TipoDeCelula.Enfermaria, 100)) { TemEnfermaria = true; Anotar("++ A vila ergue uma enfermaria.", _ultimaObra); } }
+        else if (!TemFerraria && Tesouro >= 400) { if (Erguer(TipoDeCelula.Ferraria, 150)) { TemFerraria = true; Anotar("++ A ferraria acende a forja.", _ultimaObra); } }
+        else if (!TemTaverna && Casas >= 20) { if (Erguer(TipoDeCelula.Taverna, 150)) { TemTaverna = true; Anotar("++ Abre a primeira taverna.", _ultimaObra); } }
         else if (!TemMuralha && Invasoes >= 2) ProjetarMuralha();
-        else if (!TemArena && Casas >= 30 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Arena, 150)) { TemArena = true; Anotar("++ A arena de treino abre as portas."); } }
-        else if (!TemMercado && Casas >= 25 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Mercado, 120)) { TemMercado = true; Anotar("++ O mercado abre; caravanas virão comerciar."); } }
-        else if (!TemTemplo && Casas >= 45) { if (Erguer(TipoDeCelula.Templo, 250)) { TemTemplo = true; Anotar("++ O templo fica pronto."); } }
+        else if (!TemArena && Casas >= 30 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Arena, 150)) { TemArena = true; Anotar("++ A arena de treino abre as portas.", _ultimaObra); } }
+        else if (!TemMercado && Casas >= 25 && Tesouro >= 100) { if (Erguer(TipoDeCelula.Mercado, 120)) { TemMercado = true; Anotar("++ O mercado abre; caravanas virão comerciar.", _ultimaObra); } }
+        else if (!TemTemplo && Casas >= 45) { if (Erguer(TipoDeCelula.Templo, 250)) { TemTemplo = true; Anotar("++ O templo fica pronto.", _ultimaObra); } }
         else if (_obraDaMuralha.Count > 0 && Madeira < 120) return;
-        else if (Torres < Math.Min(12, Invasoes) && Ciclo % 100 == 0) { if (Erguer(TipoDeCelula.Torre, 80)) Anotar($"++ Torre de vigia {Torres} de pé."); }
-        else if (Lavouras < 4 + Habitantes.Count / 15 && Lavouras < 24 && Ciclo % 50 == 0) { if (Semear() && Lavouras % 5 == 1) Anotar($"++ Lavouras plantadas: {Lavouras}."); }
+        else if (Torres < Math.Min(12, Invasoes) && Ciclo % 100 == 0) { if (Erguer(TipoDeCelula.Torre, 80)) Anotar($"++ Torre de vigia {Torres} de pé.", _ultimaObra); }
+        else if (Lavouras < 4 + Habitantes.Count / 15 && Lavouras < 24 && Ciclo % 50 == 0) { if (Semear() && Lavouras % 5 == 1) Anotar($"++ Lavouras plantadas: {Lavouras}.", _ultimaObra); }
         else if (Casas < 180) Construir();
     }
 
@@ -156,6 +156,7 @@ public sealed partial class Mundo
             for (var j = 0; j < altura; j++)
                 Andares[0].Mapa[p.X + i, p.Y + j] = celula(i, j);
         Andares[0].Reconstruir();
+        _ultimaObra = Em(0, p);
     }
 
     private void Edificar(TipoDeCelula tipo, Posicao p)
@@ -181,7 +182,7 @@ public sealed partial class Mundo
     {
         Preencher(p, 2, 2, (_, _) => TipoDeCelula.Casa);
         Casas++;
-        if (Casas % 10 == 0) Anotar($"++ A vila chega a {Casas} casas.");
+        if (Casas % 10 == 0) Anotar($"++ A vila chega a {Casas} casas.", _ultimaObra);
     }
 
     private bool Erguer(TipoDeCelula tipo, int custo)
@@ -227,7 +228,7 @@ public sealed partial class Mundo
                 _obraDaMuralha.Enqueue(new Posicao(c.X - meiaLargura, c.Y + d));
                 _obraDaMuralha.Enqueue(new Posicao(c.X + meiaLargura, c.Y + d));
             }
-        Anotar("++ Começa a obra da muralha.");
+        Anotar("++ Começa a obra da muralha.", Em(0, _obraDaMuralha.Peek()));
     }
 
     private void AssentarMuralha()
@@ -241,7 +242,7 @@ public sealed partial class Mundo
             Madeira -= 3;
             if (_obraDaMuralha.Count % 10 == 0) Andares[0].Reconstruir();
         }
-        if (_obraDaMuralha.Count == 0) { Andares[0].Reconstruir(); Anotar("++ A muralha está completa."); }
+        if (_obraDaMuralha.Count == 0) { Andares[0].Reconstruir(); Anotar("++ A muralha está completa.", Em(0, p)); }
     }
 
     private void AtirarDasTorres()
@@ -291,7 +292,7 @@ public sealed partial class Mundo
                 if (andar.Mapa.EhCaminhavel(c.X + dx, c.Y + dy)) andar.Mapa[c.X + dx, c.Y + dy] = TipoDeCelula.Tocha;
             _temAcampamento[n] = true;
             andar.Reconstruir();
-            Anotar($"++ Acampamento montado na caverna {andar.Nome}.");
+            Anotar($"++ Acampamento montado na caverna {andar.Nome}.", Em(n, c));
         }
     }
 }
