@@ -156,13 +156,22 @@ function homenagear(d){
     ...(d.memoria.length ? d.memoria.map(m => linha('div', `${m.nome}${m.titulo ? ', ' + m.titulo : ''} · nível ${m.nivel} · morreu ${m.como} no dia ${m.dia}`))
       : [linha('div', 'A vila ainda não perdeu nenhum grande.')]));
 }
+function barra(nome, f, texto, malSeCheio){
+  const el = document.createElement('span'), cheios = Math.max(0, Math.min(10, Math.round(10 * f)));
+  const ruim = malSeCheio ? f >= .8 : f < .3, medio = malSeCheio ? f >= .5 : f < .6;
+  el.className = 'medidor ' + (ruim ? 'ruim' : medio ? 'medio' : 'bom');
+  el.textContent = `${nome.padEnd(4)} ${'█'.repeat(cheios)}${'░'.repeat(10 - cheios)} ${texto}`;
+  return el;
+}
 function fichaDe(h, d){
   const linha = (tipo, texto) => Object.assign(document.createElement(tipo), {textContent:texto});
   if (!h) return $('ficha').replaceChildren(linha('span', 'Não está mais entre nós.'));
   const onde = h.andar ? 'caverna ' + d.andares[h.andar].nome : 'vila';
   $('ficha').replaceChildren(linha('b', h.titulo ? `★ ${h.nome}, ${h.titulo}` : h.nome),
     linha('span', `${h.crianca ? 'Criança' : OFICIOS[h.oficio][0]} · ${h.idade} anos · nível ${h.nivel}`),
-    linha('span', `vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura}`),
+    barra('vida', h.vida / h.vidaMaxima, `${h.vida}/${h.vidaMaxima}`, false),
+    barra('fome', h.fome / 100, h.fome >= 80 ? 'faminto!' : h.fome >= 50 ? 'com fome' : 'bem', true),
+    linha('span', `arma +${h.arma} · armadura +${h.armadura} · ${h.chefes ? h.chefes + ' chefes abatidos' : 'nenhum chefe abatido'}`),
     linha('span', `${h.acao} (${onde})${h.expedicao ? ' · em expedição' : ''}`));
 }
 function listar(d){

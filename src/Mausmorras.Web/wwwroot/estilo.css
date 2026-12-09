@@ -33,6 +33,8 @@ aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
 .caixa[open]{padding-bottom:6px}
 #ficha b{font-weight:normal;color:var(--destaque)}
 #ficha span{color:var(--apoio);display:block}
+#ficha .medidor{white-space:pre}
+#ficha .bom{color:var(--verde)}#ficha .medio{color:var(--destaque)}#ficha .ruim{color:#ff6b6b}
 #alertas{position:absolute;left:6px;bottom:32px;display:flex;flex-direction:column;gap:3px;pointer-events:none;max-width:90%}
 #alertas span{align-self:flex-start;padding:2px 8px;border:1px solid #ff6b6b;background:rgba(40,12,12,.9);color:#ff9b9b;font-size:12px}
 #alertas span.pisca{animation:pisca 1s steps(2) infinite}
