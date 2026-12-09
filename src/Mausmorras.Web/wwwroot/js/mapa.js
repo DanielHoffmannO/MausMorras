@@ -124,6 +124,8 @@ function desenhar(){
       // à noite as casas também acendem, uma ou outra janela
       if (LUZES.has(v) || escuro && v === 12 && semente(x, y) % 9 === 0) luzes.push([x, y]);
     }
+  // a noite escurece só o terreno: gente, monstros e luzes continuam legíveis por cima
+  if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.34)'; ctx.fillRect(0, 0, largura, altura); }
   const entidade = (x, y, ch, cor, inverso) => {
     // quem está em cima mantém o fundo do terreno, pra não abrir buracos pretos no mapa
     const v = celulas[y*estado.largura + x];
@@ -158,7 +160,6 @@ function desenhar(){
     ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 2*dpr;
     ctx.strokeRect(ox+cursor.x*w, oy+cursor.y*h, lw*w, lh*h);
   }
-  if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.38)'; ctx.fillRect(0, 0, largura, altura); }
   if (escuro || andar > 0){
     ctx.globalCompositeOperation = 'lighter';
     luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w));
