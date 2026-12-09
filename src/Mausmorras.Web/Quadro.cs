@@ -80,6 +80,7 @@ static class Quadro
             })).OrderBy(c => c.nome == "Dragão" ? 0 : c.nome == "Wyvern" ? 1 : 2).ThenBy(c => (double)c.vida / c.vidaMaxima).Take(8).ToArray(),
             expedicaoTotal = mundo.Habitantes.Count(h => h.Expedicao),
             expedicaoAndar = mundo.Habitantes.FirstOrDefault(h => h.Expedicao)?.AndarDaExpedicao ?? -1,
+            capita = mundo.Capita is { } cap ? new { cap.Id, nome = cap.NomeCompleto } : null,
             furiaAcesa = mundo.Habitantes.Any(h => h.Expedicao && h.FuriaAte > mundo.Ciclo),
             cidades = mundo.Cidades.Select(c => new { c.Nome, c.X, c.Y, c.Gente, estagio = Mundo.Estagios[c.Estagio] }).ToArray(),
             caravanas = mundo.Caravanas.Select(v => new[] { v.Posicao.X, v.Posicao.Y }).ToArray(),
