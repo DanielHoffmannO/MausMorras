@@ -30,6 +30,10 @@ button.ativo{background:var(--destaque);color:var(--bg)}
 #tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #mini{position:absolute;right:6px;top:6px;width:180px;border:1px solid var(--borda);background:var(--bg);touch-action:none;cursor:pointer}
 #alternar{position:absolute;right:6px;bottom:6px;background:rgba(13,14,18,.85);font-size:12px}
+#zoom{position:absolute;right:6px;bottom:34px;display:flex;flex-direction:column;gap:4px;z-index:3}
+#zoom button{background:rgba(13,14,18,.85);border:1px solid var(--borda);padding:4px 10px;font-size:16px;line-height:1.1}
+#zoom button::before,#zoom button::after{content:none}
+@media (pointer:coarse){#zoom button{padding:8px 14px;font-size:20px}}
 aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
 aside>*{flex-shrink:0} /* a ficha não pode encolher e vazar por cima das outras caixas */
 .caixa{border:1px solid var(--borda);padding:3px 8px}
@@ -91,6 +95,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 @media (max-width:760px){
   body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
   #mini{width:84px}
+  #zoom{bottom:62px}
   #aba{display:block;position:fixed;right:8px;bottom:8px;z-index:4;background:var(--bg);border:1px solid var(--destaque);color:var(--destaque);padding:10px 14px}
   #fechar{display:block;position:sticky;top:-6px;z-index:1;background:var(--bg);border:1px solid var(--destaque);color:var(--destaque);padding:9px;margin:-2px 0 2px;width:100%}
   body:not(.sem-painel) #aba{display:none}

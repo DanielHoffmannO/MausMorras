@@ -3,6 +3,10 @@ function centrarSePequeno(r){
   if (!estado) return;
   if (r.width/zoom >= estado.largura) centro.x = estado.largura/2;
   if (r.height/(zoom*PROPORCAO) >= estado.altura) centro.y = estado.altura/2;
+  // maior que a janela: o centro não passa das bordas, pra não aparecer faixa preta
+  const mx = r.width/zoom/2, my = r.height/(zoom*PROPORCAO)/2;
+  if (mx*2 < estado.largura) centro.x = Math.max(mx, Math.min(estado.largura - mx, centro.x));
+  if (my*2 < estado.altura) centro.y = Math.max(my, Math.min(estado.altura - my, centro.y));
 }
 function celulaSob(clientX, clientY){
   const r = tela.getBoundingClientRect();
@@ -63,7 +67,7 @@ function aparencia(v, x, y, onda){
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
     else if (v === 48) ch = (s + onda) % 3 ? '|' : '¦';
-    else if (s % 4 === 0) ch = '♣';
+    else if (s % 4 === 0) ch = 'φ';
   }
   if (v === 6){
     if (andar > 0) fundo = '#10253f';
@@ -149,10 +153,10 @@ function desenhar(){
     }
   // a noite escurece só o terreno: gente, monstros e luzes continuam legíveis por cima
   if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.34)'; ctx.fillRect(0, 0, largura, altura); }
-  const entidade = (x, y, ch, cor, inverso) => {
+  const entidade = (x, y, ch, cor, inverso, fixo) => {
     // quem está em cima mantém o fundo do terreno, pra não abrir buracos pretos no mapa
     const v = celulas[y*estado.largura + x];
-    ctx.fillStyle = inverso ? cor : CELULAS[v] ? aparencia(v, x, y, onda)[2] : FUNDO; ctx.fillRect(ox+x*w, oy+y*h, w, h);
+    ctx.fillStyle = fixo || (inverso ? cor : CELULAS[v] ? aparencia(v, x, y, onda)[2] : FUNDO); ctx.fillRect(ox+x*w, oy+y*h, w, h);
     ctx.drawImage(simbolo(ch, inverso ? FUNDO : cor, w, h), ox+x*w, oy+y*h);
   };
   if (andar === 0){
@@ -169,7 +173,7 @@ function desenhar(){
     estado.caravanas.forEach(([x,y]) => entidade(x, y, 'Ç', '#ffd23f', true));
     if (estado.missao) entidade(estado.missao.x, estado.missao.y, '!', '#ff7ad9', true);
   }
-  (estado.presas || []).forEach(([x,y,e]) => entidade(x, y, PRESAS[e][0], PRESAS[e][1]));
+  (estado.presas || []).forEach(([x,y,e]) => entidade(x, y, PRESAS[e][0], PRESAS[e][1], false, PRESAS[e][3]));
   estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));
   const gente = estado.habitantes.filter(g => g.andar === andar);
   gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));

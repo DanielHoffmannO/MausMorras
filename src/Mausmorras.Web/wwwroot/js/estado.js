@@ -7,6 +7,8 @@ let mostrarMini = true, mapaNovo = true;
 // o que a pessoa deixou aberto, lembrado por este navegador
 let hud = {mais:false, painel:innerWidth > 760, mini:true, ferramentas:false, cronica:true, herois:false, cidades:true, chefes:true, gente:false};
 try { Object.assign(hud, JSON.parse(localStorage.getItem('mausmorras-hud'))); } catch {}
+// no celular o mini-mapa começa desligado, até a pessoa ligar
+if (innerWidth <= 760 && !hud.miniEscolhido) hud.mini = false;
 mostrarMini = hud.mini;
 function lembrar(){ try { localStorage.setItem('mausmorras-hud', JSON.stringify(hud)); } catch {} }
 let celulas = null, sujo = true;

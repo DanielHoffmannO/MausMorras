@@ -231,6 +231,8 @@ function abrirLugar(alvo){
     cartao.append(b, ' ');
   }
   $('palco').append(cartao);
+  // acima dos alertas (e do botão painel no celular), nunca por cima deles
+  cartao.style.bottom = Math.max(8, $('palco').clientHeight - $('alertas').offsetTop + 6) + 'px';
   cartaoDoLugar = cartao;
   return true;
 }

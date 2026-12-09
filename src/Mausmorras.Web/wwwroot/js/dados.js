@@ -5,13 +5,13 @@ const CELULAS = [['#','#4a4a52'],['%','#8a6a3a'],['.','#7a7568'],['+','#c9974a']
   ['█','#7d7a72'],['♜','#f2d675'],['✚','#ff6b6b'],['¥','#e8833a'],['♨','#d4af37'],['Ω','#c9e3ff'],['†','#a9a9b5'],
   ['τ','#d77bb0'],['◆','#6fe3ff'],['˄','#b5473f'],['π','#fff3b0'],['Å','#ffb347'],['¡','#ff9a3c'],['‰','#8f8a7c'],['Θ','#c9974a'],['¤','#d4af37'],
   ['·','#d9c28a'],['·','#b9a37a'],['=','#d9a55a'],['*','#e58fb8'],['▤','#e0d6ff'],['♞','#f2d675'],['♛','#ffd23f'],['⌂','#b9b2a4'],['∩','#e0b25a'],
-  ['≈','#5f8a4a'],['|','#a3b35a'],['Ψ','#2f5a35'],['≡','#a8793f'],['υ','#e8c27a'],
+  ['≈','#5f8a4a'],['|','#a3b35a'],['♀','#3fb58a'],['≡','#a8793f'],['υ','#e8c27a'],
   ['·','#8fd3f0'],['*','#e6f4ff'],['▓','#7fc4e4']]; // gelo, neve, geleira (gruta gelada)
 const OFICIOS = [['Explorador','#7fb8d9'],['Lenhador','#c9a876'],['Coletor','#b57edc'],['Guerreira','#ff79c6'],['Pescador','#4fb3d9'],['Minerador','#d9a066']];
 // símbolo, cor e nome, na ordem do enum Especie
 const MONSTROS = [['r','#a8887a','rato'],['g','#8fd14f','goblin'],['O','#e8622e','orc'],['T','#ff4d4d','troll'],['D','#ffd23f','DRAGÃO'],['w','#b9c2cc','lobo'],['G','#c98a4b','ogro'],['H','#d45fbf','GIGANTE'],['W','#7fe0ff','WYVERN'],['v','#9fd8ff','morcego de gelo'],['L','#cfe8f7','lobo gelado'],['Y','#ffffff','yeti'],['C','#5fd0ff','COLOSSO DE GELO']];
 // bichos de caça, na ordem do enum Caca: símbolo, cor e nome
-const PRESAS = [['ψ','#e0b878','cervo'],['j','#b0623a','javali'],['s','#7fbf4a','sapo-gigante'],['J','#4a7a3a','jacaré']];
+const PRESAS = [['ψ','#e0b878','cervo'],['j','#b0623a','javali'],['s','#d4ff4a','sapo-gigante','#7a2a8a'],['J','#ffe14a','jacaré','#9a2f1a']];
 const NOMES_DE_CELULA = ['Parede','Parede decorada','Chão','Porta','Escada','Grama','Água','Entulho','Ouro','Item','Terra','Pedra','Casa','Árvore','Entrada de masmorra','Saída pra vila','Piso','Fogueira','Árvore frutífera','Cama','Baú','Lavoura','Muralha','Torre','Enfermaria','Ferraria','Taverna','Templo','Túmulo','Cogumelo','Cristal','Armadilha','Altar','Acampamento','Tocha','Ossos','Arena','Mercado','Areia','Estrada','Ponte','Flores','Biblioteca','Estátua','Castelo','Casa de pedra','Mina','Brejo','Juncos','Mangue','Píer','Barco de pesca','Gelo','Neve','Geleira'];
 const MODOS = [['Selecionar','selecionar'],['Grupo','grupo'],['Ordenar','ordenar'],['Casa · 30','casa'],['Lavoura · 20','lavoura'],['Torre · 80','torre'],['Biblioteca · 800','biblioteca'],['Estátua · 1500','estatua'],['Castelo · 4000','castelo'],['Píer · 60','pier']];
 const LOTES = {casa:[2,2], lavoura:[6,2], torre:[1,1], biblioteca:[5,3], estatua:[1,1], castelo:[9,5], pier:[1,1]};

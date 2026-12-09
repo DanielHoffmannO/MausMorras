@@ -6,7 +6,7 @@ function irPeloMini(e){
 }
 mini.onpointerdown = e => { mini.setPointerCapture(e.pointerId); irPeloMini(e); };
 mini.onpointermove = e => { if (e.buttons) irPeloMini(e); };
-$('alternar').onclick = () => { mostrarMini = hud.mini = !mostrarMini; lembrar(); sujo = true; };
+$('alternar').onclick = () => { mostrarMini = hud.mini = !mostrarMini; hud.miniEscolhido = true; lembrar(); sujo = true; };
 function arrumar(){
   document.body.classList.toggle('sem-painel', !hud.painel);
   $('detalhes').hidden = !hud.mais;
@@ -60,6 +60,8 @@ function aproximar(f, x, y){
   const novo = Math.max(3, Math.min(30, zoom*f));
   centro.x += dx/zoom - dx/novo; centro.y += (dy/zoom - dy/novo)/PROPORCAO; zoom = novo; sujo = true;
 }
+$('z-mais').onclick = () => aproximar(1.3, innerWidth/2, innerHeight/2);
+$('z-menos').onclick = () => aproximar(1/1.3, innerWidth/2, innerHeight/2);
 tela.onwheel = e => { e.preventDefault(); aproximar(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); };
 const caixaDoGrupo = Object.assign(document.createElement('div'), {style:'position:fixed;border:1px dashed #f2d675;background:rgba(242,214,117,.12);pointer-events:none;display:none;z-index:4'});
 document.body.append(caixaDoGrupo);
