@@ -72,6 +72,7 @@ public sealed partial class Mundo
 
     public void ConstruirEm(string tipo, Posicao p)
     {
+        if (tipo == "pier") { ConstruirPier(p, jogador: true); return; }
         var cara = tipo switch { "biblioteca" => TipoDeCelula.Biblioteca, "estatua" => TipoDeCelula.Estatua, "castelo" => TipoDeCelula.Castelo, _ => (TipoDeCelula?)null };
         if (cara is { } obra)
         {

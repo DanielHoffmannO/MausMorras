@@ -67,6 +67,7 @@ public sealed partial class Mundo
         CapitaId = s.Capita;
         foreach (var p in s.Reforcadas ?? new()) Reforcadas.Add(p);
         ReconhecerObras();
+        ReconhecerBarcos();
         Presas.AddRange(s.Presas ?? new());
         _presasPovoadas = s.Presas is not null; // save antigo: a caça nasce no primeiro ciclo
         Monstros.AddRange(s.Monstros);

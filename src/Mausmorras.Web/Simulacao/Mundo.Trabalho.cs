@@ -20,20 +20,23 @@ public sealed partial class Mundo
             return;
         }
 
+        // com píer na margem, parte dos pescadores pesca de barco (a menos que o píer esteja fora de alcance)
+        if (alvo == Alvo.Peixe && PodeUsarBarco(h) && andar.Distancia(Alvo.Pier, h.Posicao) != Andar.SemCaminho) alvo = Alvo.Pier;
+
         if (andar.Distancia(alvo, h.Posicao) > 0)
         {
-            h.Acao = alvo switch { Alvo.Comida => "procurando frutas", Alvo.Peixe => "procurando um bom lago", Alvo.Minerio => "procurando uma mina", _ => "procurando madeira" };
+            h.Acao = alvo switch { Alvo.Pier => "indo pro barco", Alvo.Comida => "procurando frutas", Alvo.Peixe => "procurando um bom lago", Alvo.Minerio => "procurando uma mina", _ => "procurando madeira" };
             if (!Caminhar(h, andar, alvo)) Passear(h, andar);
             return;
         }
 
-        h.Acao = alvo switch { Alvo.Comida => "colhendo frutas", Alvo.Peixe => "pescando", Alvo.Minerio => "minerando", _ => "cortando madeira" };
+        h.Acao = alvo switch { Alvo.Pier => "pescando de barco", Alvo.Comida => "colhendo frutas", Alvo.Peixe => "pescando", Alvo.Minerio => "minerando", _ => "cortando madeira" };
         // o peixe não tem estação; fruta e lavoura rendem conforme o clima
-        var sorte = alvo == Alvo.Peixe ? 4 : alvo == Alvo.Minerio ? 3 : alvo == Alvo.Madeira ? 3 : SorteioDaColheita;
+        var sorte = alvo == Alvo.Pier ? 3 : alvo == Alvo.Peixe ? 4 : alvo == Alvo.Minerio ? 3 : alvo == Alvo.Madeira ? 3 : SorteioDaColheita;
         if (_random.Next(sorte) != 0) return;
 
-        h.Carga += 2;
-        h.Folga = _random.Next(8, 30); // e vai procurar outro ponto
+        h.Carga += alvo == Alvo.Pier ? 4 : 2; // o barco rende o dobro por pescaria, e com mais sorte
+        h.Folga = alvo == Alvo.Pier ? _random.Next(2, 8) : _random.Next(8, 30); // e vai procurar outro ponto
         if (alvo == Alvo.Madeira && _random.Next(4) == 0) Derrubar(h.Posicao);
     }
 

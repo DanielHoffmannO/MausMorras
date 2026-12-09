@@ -46,7 +46,7 @@ function aparencia(v, x, y, onda){
       else if (estado.estacao !== 'Outono') cor = ['#e58fb8','#f2d675','#c9e3ff'][s % 3];
     }
   } else if (v !== 0 && v !== 1) fundo = FUNDOS_DE_CAVERNA[estado.andares[andar].nome[0]] || FUNDO;
-  if (andar === 0 && v >= 47){
+  if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
     else if (v === 48) ch = (s + onda) % 3 ? '|' : '¦';

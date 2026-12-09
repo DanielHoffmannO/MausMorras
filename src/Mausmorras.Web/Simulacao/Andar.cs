@@ -220,6 +220,7 @@ public sealed class Andar
         Alvo.Arena => AoLadoDe(x, y, TipoDeCelula.Arena),
         Alvo.Minerio => AoLadoDe(x, y, TipoDeCelula.Mina),
         Alvo.Acampamento => Mapa[x, y] == TipoDeCelula.Acampamento,
+        Alvo.Pier => Mapa[x, y] == TipoDeCelula.Pier,
         _ => false
     };
 

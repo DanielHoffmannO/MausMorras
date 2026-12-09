@@ -53,5 +53,7 @@ public enum TipoDeCelula
     Mina,
     Brejo,
     Junco,
-    Mangue
+    Mangue,
+    Pier,
+    Barco
 }

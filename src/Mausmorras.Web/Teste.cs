@@ -191,6 +191,7 @@ static class Teste
             Console.WriteLine($"interações ok · {viz.Nome} aliada · tributo pago · {mundo.Reforcadas.Count} torres reforçadas · templo {(mundo.TemTemplo ? "curou" : "ainda não existe")}");
         }
         ProvarCaca(mundo);
+        ProvarBarcos(mundo);
 
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
@@ -214,5 +215,31 @@ static class Teste
         var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 3);
         velho.Avancar();
         if (velho.Presas.Count == 0) throw new Exception("caça: save antigo não ganhou bichos");
+    }
+
+    /// <summary>Píer e barco: constrói numa margem, e pescadores passam a pescar de barco.</summary>
+    private static void ProvarBarcos(Mundo mundo)
+    {
+        var antes = mundo.Pieres;
+        if (antes < 4)
+        {
+            if (mundo.MargemParaPier() is not { } margem) throw new Exception("barcos: nenhuma margem serve pra um píer");
+            mundo.InvocarPoder("madeira");
+            mundo.ConstruirEm("pier", margem);
+            if (mundo.Pieres != antes + 1) throw new Exception("barcos: o píer não foi construído");
+        }
+        var cais = mundo.Andares[0].Mapa;
+        if (!Enumerable.Range(0, cais.Largura).Any(x => Enumerable.Range(0, cais.Altura).Any(y => cais[x, y] == TipoDeCelula.Barco))) throw new Exception("barcos: não há barco no mapa");
+
+        var elegiveis = mundo.Habitantes.Where(x => !x.Crianca && x.Andar == 0 && !x.Expedicao && x.Id % 100 < 34).Take(8).Select(x => x.Id).ToList();
+        mundo.MudarOficioDoGrupo(elegiveis, Oficio.Pescador);
+        var pescou = false;
+        for (var i = 0; i < 3000 && !pescou; i++)
+        {
+            mundo.Avancar();
+            pescou = mundo.Habitantes.Any(x => elegiveis.Contains(x.Id) && x.Acao == "pescando de barco");
+        }
+        if (!pescou) throw new Exception("barcos: ninguém chegou a pescar de barco");
+        Console.WriteLine($"barcos ok · {mundo.Pieres} píeres");
     }
 }
