@@ -31,6 +31,7 @@ public sealed partial class Mundo
         if (Tesouro >= PrecoDoBau) possiveis.Add(ApareceMercador);
         if (Comida >= ComidaDaFesta + 200) possiveis.Add(PedemFesta);
         if (Comida >= ComidaDoResgate && Habitantes.Any(h => h.Andar > 0)) possiveis.Add(PedemSocorro);
+        if (Cidades.Count > 0 && Comida >= 200) possiveis.Add(VizinhaPedeAjuda);
         possiveis[_random.Next(possiveis.Count)]();
     }
 
@@ -96,6 +97,25 @@ public sealed partial class Mundo
                     if (!h.Crianca) GanharExperiencia(h, h.Nivel * 2);
                 }
                 Anotar("** A vila festeja até o amanhecer. **", Praca);
+            });
+    }
+
+    private void VizinhaPedeAjuda()
+    {
+        var cidade = Cidades[_random.Next(Cidades.Count)];
+        Propor($"{cidade.Nome} pede ajuda", $"Monstros cercam {cidade.Nome}. Mandar mantimentos custa 200 de comida.",
+            "Ajudar", "Não podemos", aceitar =>
+            {
+                if (aceitar)
+                {
+                    Comida = Math.Max(0, Comida - 200);
+                    Tesouro += cidade.Gente * 5;
+                    Anotar($"** {cidade.Nome} resiste e paga a ajuda com {cidade.Gente * 5} de tesouro. **", Em(0, Centro(cidade)));
+                    return;
+                }
+                var mortos = cidade.Gente / 3;
+                cidade.Gente -= mortos;
+                Anotar($"!! {cidade.Nome} enfrenta o cerco sozinha e perde {mortos} moradores.", Em(0, Centro(cidade)));
             });
     }
 

@@ -28,6 +28,7 @@ public sealed partial class Mundo
             AtravessarInverno();
             SortearAcontecimento();
             ReporTesouroDasRuinas();
+            CrescerCidades();
         }
         // vila esvaziada se repõe mais depressa
         if (Ciclo % (Habitantes.Count < LimiteDePopulacao * 3 / 4 ? 40 : 90) == 0) Procriar();

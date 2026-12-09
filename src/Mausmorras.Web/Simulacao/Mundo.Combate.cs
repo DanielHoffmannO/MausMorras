@@ -73,7 +73,7 @@ public sealed partial class Mundo
             {
                 destino = m.Posicao + Sortear();
                 // os da mata não chegam perto da vila por conta própria
-                if (n == 0 && m.EhSelvagem && Distancia(destino, andar.Chegada) < 42) continue;
+                if (n == 0 && m.EhSelvagem && (Distancia(destino, andar.Chegada) < 42 || PertoDeCidade(destino))) continue;
             }
 
             if (andar.Mapa.EhCaminhavel(destino) && (n == 0 || destino != andar.Chegada)) m.Posicao = destino;
@@ -94,16 +94,13 @@ public sealed partial class Mundo
         var horda = Estacao == Estacao.Inverno && Dia % DiasPorEstacao == 2;
         var ameaca = Ameaca;
         var quantos = Math.Min(70, 14 + Invasoes * 5) * (horda ? 2 : 1);
-        int largura = vila.Mapa.Largura, altura = vila.Mapa.Altura;
 
         for (var i = 0; i < quantos; i++)
         {
-            // metade sai de uma das cavernas, metade vem das bordas do mapa
+            // metade sai de uma das cavernas, metade vem da mata em volta
             var p = i % 2 == 0
                 ? bocas[_random.Next(bocas.Count)] + new Posicao(_random.Next(-3, 4), _random.Next(-2, 4))
-                : _random.Next(2) == 0
-                    ? new Posicao(_random.Next(2) == 0 ? 2 : largura - 3, _random.Next(2, altura - 2))
-                    : new Posicao(_random.Next(2, largura - 2), _random.Next(2) == 0 ? 2 : altura - 3);
+                : NoAnel(vila.Chegada, 105, 135);
             if (!vila.Mapa.EhCaminhavel(p) || vila.Distancia(Alvo.Subir, p) == Andar.SemCaminho) continue;
 
             var especie = Invasoes >= 4 && i % 9 == 0 ? Especie.Troll : Invasoes >= 2 && i % 3 == 0 ? Especie.Orc : Especie.Goblin;
@@ -115,6 +112,15 @@ public sealed partial class Mundo
             ? $"!!! A GRANDE HORDA do inverno marcha contra a vila (ameaça ×{ameaca:0.0}) !!!"
             : $"!! INVASÃO {Invasoes}: monstros atacam a vila à noite !!",
             Monstros[0].LastOrDefault(m => m.Invasor) is { } frente ? Em(0, frente.Posicao) : null);
+    }
+
+    private Posicao NoAnel(Posicao centro, int minimo, int maximo)
+    {
+        var angulo = _random.NextDouble() * Math.Tau;
+        var raio = _random.Next(minimo, maximo);
+        return new Posicao(
+            Math.Clamp(centro.X + (int)(raio * 1.2 * Math.Cos(angulo)), 2, LarguraDaVila - 3),
+            Math.Clamp(centro.Y + (int)(raio * 0.8 * Math.Sin(angulo)), 2, AlturaDaVila - 3));
     }
 
     private void ContarBaixas()

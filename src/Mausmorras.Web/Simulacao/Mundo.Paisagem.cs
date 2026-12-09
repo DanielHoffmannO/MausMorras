@@ -5,7 +5,7 @@ namespace Mausmorras.Web.Simulacao;
 /// <summary>Geografia que dá cara ao mapa: rio, pontes, estradas, praias, campos de flores, ruínas e lagos.</summary>
 public sealed partial class Mundo
 {
-    private const int RuinasNaMata = 7, CirculosDePedra = 3, CamposDeFlores = 45, LagosPorCaverna = 6;
+    private const int RuinasNaMata = 18, CirculosDePedra = 7, CamposDeFlores = 120, LagosPorCaverna = 6;
 
     /// <summary>
     /// Vale pro mundo novo e pro save de antes da paisagem: se a vila ainda não tem estrada, desenha tudo,
@@ -18,6 +18,7 @@ public sealed partial class Mundo
 
         CavarRio(vila);
         foreach (var entrada in vila.Descidas.Keys.OrderBy(e => Distancia(e, vila.Chegada))) AbrirEstrada(vila, entrada);
+        FundarVizinhas();
         FazerPraias(vila.Mapa);
         for (var i = 0; i < RuinasNaMata; i++) ErguerRuina();
         for (var i = 0; i < CirculosDePedra; i++) ErguerCirculo();
@@ -53,50 +54,63 @@ public sealed partial class Mundo
         }
     }
 
-    /// <summary>
-    /// Estrada da boca da masmorra até a praça pelo caminho mais barato: contorna construções, evita pedra
-    /// e água (onde passa por água vira ponte) e aproveita a estrada que já existe.
-    /// </summary>
     private void AbrirEstrada(Andar vila, Posicao entrada)
     {
-        var mapa = vila.Mapa;
-        var custo = new Dictionary<Posicao, int> { [entrada] = 0 };
-        var veioDe = new Dictionary<Posicao, Posicao>();
-        var fila = new PriorityQueue<Posicao, int>();
-        fila.Enqueue(entrada, 0);
-
-        while (fila.TryDequeue(out var atual, out var gasto))
+        foreach (var p in Rota(entrada, vila.Chegada))
         {
-            if (atual == vila.Chegada) break;
-            if (gasto > custo[atual]) continue;
+            Pavimentar(vila.Mapa, p.X, p.Y);
+            Pavimentar(vila.Mapa, p.X + 1, p.Y);
+        }
+    }
+
+    /// <summary>
+    /// O caminho mais barato de um ponto a outro da superfície: contorna construções, evita pedra e água
+    /// (onde a estrada passa por água vira ponte) e aproveita a estrada que já existe. Vazio se não houver.
+    /// </summary>
+    private List<Posicao> Rota(Posicao de, Posicao para)
+    {
+        var mapa = Andares[0].Mapa;
+        var custo = new int[LarguraDaVila * AlturaDaVila];
+        var veioDe = new Posicao[LarguraDaVila * AlturaDaVila];
+        Array.Fill(custo, int.MaxValue);
+        int Indice(Posicao p) => p.Y * LarguraDaVila + p.X;
+        var fila = new PriorityQueue<Posicao, int>();
+        custo[Indice(de)] = 0;
+        fila.Enqueue(de, 0);
+
+        while (fila.TryDequeue(out var atual, out var prioridade))
+        {
+            if (atual == para) break;
+            var gasto = custo[Indice(atual)];
+            // a prioridade já inclui a estimativa do que falta (A*), que torna a busca bem mais curta
+            if (prioridade > gasto + Distancia(atual, para) * 5) continue;
             foreach (var lado in Lados)
             {
                 var n = atual + lado;
                 int passo = mapa[n.X, n.Y] switch
                 {
                     TipoDeCelula.Estrada or TipoDeCelula.Ponte => 5,
-                    TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao => 10,
+                    TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao or TipoDeCelula.Flor or TipoDeCelula.Areia => 10,
                     TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera => 18,
                     TipoDeCelula.Agua => 40,
                     TipoDeCelula.Pedra => 60,
                     _ => 0
                 };
-                if (passo == 0) continue;
+                if (passo == 0 && n != para) continue;
                 // um pouco de irregularidade, senão a estrada sai em linha reta
                 var total = gasto + passo + (n.X * 7 + n.Y * 13) % 5;
-                if (custo.TryGetValue(n, out var antes) && antes <= total) continue;
-                custo[n] = total;
-                veioDe[n] = atual;
-                fila.Enqueue(n, total);
+                if (total >= custo[Indice(n)]) continue;
+                custo[Indice(n)] = total;
+                veioDe[Indice(n)] = atual;
+                fila.Enqueue(n, total + Distancia(n, para) * 5);
             }
         }
 
-        if (!veioDe.ContainsKey(vila.Chegada)) return;
-        for (var p = vila.Chegada; p != entrada; p = veioDe[p])
-        {
-            Pavimentar(mapa, p.X, p.Y);
-            Pavimentar(mapa, p.X + 1, p.Y);
-        }
+        var caminho = new List<Posicao>();
+        if (custo[Indice(para)] == int.MaxValue) return caminho;
+        for (var p = para; p != de; p = veioDe[Indice(p)]) caminho.Add(p);
+        caminho.Reverse();
+        return caminho;
     }
 
     private static void Pavimentar(MapaDaMasmorra mapa, int x, int y)
@@ -121,7 +135,8 @@ public sealed partial class Mundo
         {
             int x = _random.Next(3, LarguraDaVila - largura - 3), y = _random.Next(3, AlturaDaVila - altura - 3);
             var centro = new Posicao(x + largura / 2, y + altura / 2);
-            if (Distancia(centro, vila.Chegada) < 80 || vila.Descidas.Keys.Any(e => Distancia(centro, e) < 14)) continue;
+            if (Distancia(centro, vila.Chegada) < 80 || vila.Descidas.Keys.Any(e => Distancia(centro, e) < 14)
+                || Cidades.Any(c => Distancia(centro, Centro(c)) < 40)) continue;
 
             var livre = true;
             for (var i = -1; i <= largura && livre; i++)

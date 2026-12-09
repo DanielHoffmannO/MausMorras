@@ -60,6 +60,8 @@ static class Quadro
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
                 .Select(m => new[] { m.Posicao.X, m.Posicao.Y, (int)m.Especie }).ToArray(),
             memoria = mundo.Memoria,
+            cidades = mundo.Cidades.Select(c => new { c.Nome, c.X, c.Y, c.Gente, estagio = Mundo.Estagios[c.Estagio] }).ToArray(),
+            caravanas = mundo.Caravanas.Select(v => new[] { v.Posicao.X, v.Posicao.Y }).ToArray(),
             cronica = mundo.Cronica.Reverse().Select(texto => new { texto, onde = mundo.OndeFoi(texto) }).ToArray()
         };
     }

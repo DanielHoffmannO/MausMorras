@@ -7,7 +7,7 @@ namespace Mausmorras.Web.Simulacao;
 public sealed partial class Mundo
 {
     // subir quando o formato mudar de um jeito que um save antigo não sirva mais
-    private const int VersaoDoSave = 1;
+    private const int VersaoDoSave = 2;
 
     private sealed record AndarSalvo(
         string Nome, int Profundidade, int Masmorra, Posicao Chegada, int? Pai, Posicao NoPai,
@@ -22,7 +22,8 @@ public sealed partial class Mundo
         bool Muralha, bool Arena, bool Mercado,
         List<Posicao> PosicoesDasTorres, List<Posicao> ObraDaMuralha, List<bool> Acampamentos, int[] Pisadas,
         List<AndarSalvo> Andares, List<Habitante> Habitantes, List<List<Monstro>> Monstros, List<string> Cronica,
-        Dictionary<string, Lugar>? OndeFoi = null, List<Heroi>? Memoria = null);
+        Dictionary<string, Lugar>? OndeFoi = null, List<Heroi>? Memoria = null,
+        List<Cidade>? Cidades = null);
 
     public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(new Salvo(
         VersaoDoSave, Ciclo, _proximoId, Comida, Madeira, Tesouro, Mortes, Abates,
@@ -30,7 +31,7 @@ public sealed partial class Mundo
         Casas, Lavouras, Torres, TemEnfermaria, TemFerraria, TemTaverna, TemTemplo,
         TemMuralha, TemArena, TemMercado,
         PosicoesDasTorres, _obraDaMuralha.ToList(), _temAcampamento, _pisadas,
-        Andares.Select(Gravar).ToList(), Habitantes, Monstros, Cronica.ToList(), _ondeFoi, Memoria));
+        Andares.Select(Gravar).ToList(), Habitantes, Monstros, Cronica.ToList(), _ondeFoi, Memoria, Cidades));
 
     /// <exception cref="InvalidDataException">O arquivo não é um save desta versão.</exception>
     public static Mundo Carregar(byte[] dados, int semente)
@@ -59,6 +60,7 @@ public sealed partial class Mundo
         foreach (var a in s.Andares) Andares.Add(Restaurar(a, Andares.Count));
         Habitantes.AddRange(s.Habitantes);
         Memoria.AddRange(s.Memoria ?? new());
+        Cidades.AddRange(s.Cidades ?? new());
         Monstros.AddRange(s.Monstros);
         foreach (var linha in s.Cronica) Cronica.Enqueue(linha);
         foreach (var (linha, onde) in s.OndeFoi ?? new()) _ondeFoi[linha] = onde;

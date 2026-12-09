@@ -25,7 +25,8 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
 {
     if (!contexto.WebSockets.IsWebSocketRequest) { contexto.Response.StatusCode = 400; return; }
 
-    using var socket = await contexto.WebSockets.AcceptWebSocketAsync();
+    // o mapa é grande e repetitivo: comprimido cabe em poucos KB (não há segredo nos quadros)
+    using var socket = await contexto.WebSockets.AcceptWebSocketAsync(new WebSocketAcceptContext { DangerousEnableCompression = true });
     var visao = new Visao();
     var leitura = visao.Ouvir(socket, relogio, contexto.RequestAborted);
     relogio.Entrar();

@@ -143,6 +143,11 @@ public sealed class Andar
         return caminho;
     }
 
+    // ninguém sai caçando mais longe que isso, então não vale calcular o mapa inteiro
+    private const int AlcanceDaCaca = 100;
+
+    private int[]? _fila;
+
     private int[] Campo(Alvo alvo)
     {
         if (_campos.TryGetValue(alvo, out var campo) && !_vencidos.Contains(alvo)) return campo;
@@ -150,25 +155,46 @@ public sealed class Andar
         int largura = Mapa.Largura, altura = Mapa.Altura;
         campo ??= new int[largura * altura];
         Array.Fill(campo, SemCaminho);
-        var fila = new Queue<(int X, int Y)>();
+        // cada célula entra no máximo uma vez, então um vetor serve de fila
+        var fila = _fila ??= new int[largura * altura];
+        var fim = 0;
 
-        for (var x = 0; x < largura; x++)
-            for (var y = 0; y < altura; y++)
-                if (Mapa.EhCaminhavel(x, y) && EhOrigem(alvo, x, y))
-                {
-                    campo[y * largura + x] = 0;
-                    fila.Enqueue((x, y));
-                }
-
-        while (fila.TryDequeue(out var a))
+        void Origem(int x, int y)
         {
-            var proxima = campo[a.Y * largura + a.X] + 1;
+            if (!Mapa.EhCaminhavel(x, y) || campo[y * largura + x] == 0) return;
+            campo[y * largura + x] = 0;
+            fila[fim++] = y * largura + x;
+        }
+
+        // quando já se sabe onde estão os alvos, não precisa varrer o mapa atrás deles
+        var conhecidos = alvo switch
+        {
+            Alvo.Monstro => _monstros,
+            Alvo.Chefe => _chefes,
+            Alvo.Covil => Covil,
+            _ => null
+        };
+        if (conhecidos is not null)
+            foreach (var p in conhecidos) Origem(p.X, p.Y);
+        else if (alvo == Alvo.Subir) Origem(Chegada.X, Chegada.Y);
+        else
+            for (var x = 0; x < largura; x++)
+                for (var y = 0; y < altura; y++)
+                    if (Mapa.EhCaminhavel(x, y) && EhOrigem(alvo, x, y)) Origem(x, y);
+
+        var limite = alvo == Alvo.Monstro ? AlcanceDaCaca : SemCaminho;
+        for (var inicio = 0; inicio < fim; inicio++)
+        {
+            var a = fila[inicio];
+            var proxima = campo[a] + 1;
+            if (proxima > limite) break;
+            int ax = a % largura, ay = a / largura;
             foreach (var (dx, dy) in Vizinhos)
             {
-                int x = a.X + dx, y = a.Y + dy;
+                int x = ax + dx, y = ay + dy;
                 if (!Mapa.EhCaminhavel(x, y) || campo[y * largura + x] <= proxima) continue;
                 campo[y * largura + x] = proxima;
-                fila.Enqueue((x, y));
+                fila[fim++] = y * largura + x;
             }
         }
 
@@ -179,21 +205,28 @@ public sealed class Andar
 
     private bool EhOrigem(Alvo alvo, int x, int y) => alvo switch
     {
-        Alvo.Subir => x == Chegada.X && y == Chegada.Y,
         Alvo.Descer => _descidasAtivas.Count > 0 ? _descidasAtivas.Contains(new Posicao(x, y)) : Descidas.ContainsKey(new Posicao(x, y)),
-        Alvo.Covil => Covil.Contains(new Posicao(x, y)),
-        Alvo.Fronteira => Mapa.FoiExplorada(x, y) && Vizinhos.Any(v =>
-            Mapa.EhCaminhavel(x + v.X, y + v.Y) && !Mapa.FoiExplorada(x + v.X, y + v.Y)),
+        Alvo.Fronteira => Mapa.FoiExplorada(x, y) && NaBorda(x, y),
         Alvo.Ouro => Mapa.FoiExplorada(x, y) && Mapa[x, y] is TipoDeCelula.Ouro or TipoDeCelula.Item or TipoDeCelula.Cristal or TipoDeCelula.Bau,
         Alvo.Comida => AoLadoDe(x, y, TipoDeCelula.ArvoreFrutifera) || AoLadoDe(x, y, TipoDeCelula.Plantacao),
         Alvo.Madeira => AoLadoDe(x, y, TipoDeCelula.Arvore),
         Alvo.Peixe => Mapa[x, y] != TipoDeCelula.Agua && AoLadoDe(x, y, TipoDeCelula.Agua),
         Alvo.Arena => AoLadoDe(x, y, TipoDeCelula.Arena),
         Alvo.Acampamento => Mapa[x, y] == TipoDeCelula.Acampamento,
-        Alvo.Monstro => _monstros.Contains(new Posicao(x, y)),
-        Alvo.Chefe => _chefes.Contains(new Posicao(x, y)),
         _ => false
     };
 
-    private bool AoLadoDe(int x, int y, TipoDeCelula tipo) => Vizinhos.Any(v => Mapa[x + v.X, y + v.Y] == tipo);
+    private bool NaBorda(int x, int y)
+    {
+        foreach (var (dx, dy) in Vizinhos)
+            if (Mapa.EhCaminhavel(x + dx, y + dy) && !Mapa.FoiExplorada(x + dx, y + dy)) return true;
+        return false;
+    }
+
+    private bool AoLadoDe(int x, int y, TipoDeCelula tipo)
+    {
+        foreach (var (dx, dy) in Vizinhos)
+            if (Mapa[x + dx, y + dy] == tipo) return true;
+        return false;
+    }
 }

@@ -5,7 +5,7 @@ namespace Mausmorras.Web.Simulacao;
 
 public sealed partial class Mundo
 {
-    private const int LarguraDaVila = 360, AlturaDaVila = 240, LarguraDasCavernas = 240, AlturaDasCavernas = 160;
+    private const int LarguraDaVila = 600, AlturaDaVila = 400, LarguraDasCavernas = 240, AlturaDasCavernas = 160;
 
     /// <summary>Quantos andares tem cada masmorra; a primeira é a mais funda e guarda o dragão.</summary>
     private static readonly int[] AndaresPorMasmorra = { 5, 4, 3 };
@@ -45,11 +45,11 @@ public sealed partial class Mundo
         mapa[praca.X, praca.Y] = TipoDeCelula.Fogueira;
 
         entradas.Add(new Posicao(praca.X, praca.Y + 10));
-        entradas.Add(new Posicao(praca.X + 105, praca.Y - 62));
-        entradas.Add(new Posicao(praca.X - 125, praca.Y + 68));
+        entradas.Add(new Posicao(praca.X + 135, praca.Y - 78));
+        entradas.Add(new Posicao(praca.X - 150, praca.Y + 85));
 
-        Manchas(mapa, 14, 5, 11, 3, 8, TipoDeCelula.Pedra, praca, entradas); // serras
-        Manchas(mapa, 12, 3, 8, 2, 5, TipoDeCelula.Agua, praca, entradas); // lagos
+        Manchas(mapa, 38, 5, 14, 3, 10, TipoDeCelula.Pedra, praca, entradas); // serras
+        Manchas(mapa, 32, 3, 10, 2, 6, TipoDeCelula.Agua, praca, entradas); // lagos
         foreach (var e in entradas)
         {
             Limpar(mapa, e, 3, 3);
@@ -241,7 +241,7 @@ public sealed partial class Mundo
         var vila = Andares[0];
         (Especie Especie, int Quantos, int Longe)[] bando =
         {
-            (Especie.Lobo, 22, 55), (Especie.Ogro, 8, 70), (Especie.Gigante, 2, 100), (Especie.Wyvern, 1, 120)
+            (Especie.Lobo, 40, 60), (Especie.Ogro, 14, 85), (Especie.Gigante, 3, 130), (Especie.Wyvern, 2, 160)
         };
 
         foreach (var (especie, quantos, longe) in bando)
@@ -253,7 +253,7 @@ public sealed partial class Mundo
                 for (var tentativa = 0; tentativa < 100; tentativa++)
                 {
                     var p = new Posicao(_random.Next(2, vila.Mapa.Largura - 2), _random.Next(2, vila.Mapa.Altura - 2));
-                    if (!vila.Mapa.EhCaminhavel(p) || Distancia(p, vila.Chegada) < longe) continue;
+                    if (!vila.Mapa.EhCaminhavel(p) || Distancia(p, vila.Chegada) < longe || PertoDeCidade(p)) continue;
                     Monstros[0].Add(Monstro.Criar(especie, p, Ameaca));
                     break;
                 }

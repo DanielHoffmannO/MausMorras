@@ -55,6 +55,10 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #herois b{font-weight:normal;color:var(--destaque);display:block;margin-top:4px}
 #herois div[data-id]{cursor:pointer;color:var(--texto)}
 #herois div[data-id]:hover{background:#25262e}
+#cidades{font-size:12px;margin-top:4px}
+#cidades div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:2px 0}
+#cidades b{font-weight:normal;cursor:pointer;color:var(--destaque)}
+#cidades span{color:var(--apoio)}
 #lista{max-height:45vh;overflow:auto;margin:4px -8px 0}
 #lista div{padding:0 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #lista b{font-weight:normal;overflow:hidden;text-overflow:ellipsis}
@@ -74,7 +78,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   </div>
   <div id="detalhes" hidden></div>
 </header>
-<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="legenda" hidden><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div><div id="cursor"></div><div id="decisao" hidden><b id="d-titulo"></b><p id="d-texto"></p><button id="d-sim"></button> <button id="d-nao"></button><progress id="d-prazo" max="100"></progress></div></div></fieldset>
+<fieldset id="mapa"><legend id="titulo">Vila</legend><div id="palco"><canvas id="tela"></canvas><canvas id="mini"></canvas><button id="alternar">mini-mapa</button><div id="legenda" hidden><span style="color:#ff79c6">@</span> guerreira · <span style="color:#a8887a">r</span> rato · <span style="color:#8fd14f">g</span> goblin · <span style="color:#e8622e">O</span> orc · <span style="color:#ff4d4d">T</span> troll · <span style="color:#ffd23f">D</span> dragão · <span style="color:#b9c2cc">w</span> lobo · <span style="color:#c98a4b">G</span> ogro · <span style="color:#d45fbf">H</span> gigante · <span style="color:#7fe0ff">W</span> wyvern<br><span style="color:#4fb3d9">@</span> pescador · <span style="color:#e0c88a">c</span> criança · Θ arena · ¤ mercado<br>Ç caravana · ♜ torre · ✚ enfermaria · ¥ ferraria · ♨ taverna · Ω templo · ✿ lavoura · † túmulo<br>τ cogumelo · ◆ cristal · b baú · ˄ armadilha · π altar · Å acampamento · ‰ ossos<br>= ponte · * flores · ▒ ruínas (têm tesouro)</div><div id="cursor"></div><div id="decisao" hidden><b id="d-titulo"></b><p id="d-texto"></p><button id="d-sim"></button> <button id="d-nao"></button><progress id="d-prazo" max="100"></progress></div></div></fieldset>
 <aside>
   <fieldset id="selecionado" hidden><legend>Selecionado</legend><div id="ficha"></div><div class="grupo" id="oficios"></div><button id="b-soltar">soltar</button></fieldset>
   <details class="caixa" id="cx-ferramentas"><summary>Construir e mandar</summary>
@@ -83,6 +87,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
     <details><summary>Poderes</summary><div class="grupo" id="poderes"></div></details>
   </details>
   <details class="caixa" id="cx-cronica" open><summary>Crônica</summary><div id="cronica"></div></details>
+  <details class="caixa" id="cx-cidades"><summary>Outras cidades</summary><div id="cidades"></div></details>
   <details class="caixa" id="cx-herois"><summary>Salão dos heróis</summary><div id="herois"></div></details>
   <details class="caixa" id="cx-gente"><summary>Habitantes (<span id="total">0</span>)</summary><div id="lista"></div></details>
 </aside>
@@ -125,7 +130,7 @@ const mini = $('mini'), ctxMini = mini.getContext('2d');
 const terreno = document.createElement('canvas');
 let mostrarMini = true, mapaNovo = true;
 // o que a pessoa deixou aberto, lembrado por este navegador
-let hud = {mais:false, painel:true, mini:true, ferramentas:false, cronica:true, herois:false, gente:false};
+let hud = {mais:false, painel:true, mini:true, ferramentas:false, cronica:true, herois:false, cidades:true, gente:false};
 try { Object.assign(hud, JSON.parse(localStorage.getItem('mausmorras-hud'))); } catch {}
 mostrarMini = hud.mini;
 function lembrar(){ try { localStorage.setItem('mausmorras-hud', JSON.stringify(hud)); } catch {} }
@@ -192,6 +197,7 @@ function atualizar(){
   if (hud.cronica) noticiar(d.cronica);
   $('total').textContent = d.vivos;
   if (hud.herois) homenagear(d);
+  if (hud.cidades) vizinhar(d.cidades);
   if (hud.gente) listar(d);
 }
 function perguntar(q){
@@ -224,6 +230,21 @@ function visitar({andar:n, x, y}){
   zoom = Math.max(zoom, 11);
   marca = {andar:n, x, y, ate:Date.now() + 5000};
   sujo = true;
+}
+let vizinhado = '';
+function vizinhar(cidades){
+  const chave = JSON.stringify(cidades);
+  if (chave === vizinhado) return;
+  vizinhado = chave;
+  const el = (tipo, textContent) => Object.assign(document.createElement(tipo), {textContent});
+  $('cidades').replaceChildren(...cidades.map(c => {
+    const nome = el('b', c.nome), presente = el('button', 'presente · 200');
+    nome.title = 'ir até lá'; nome.onpointerdown = () => visitar({andar:0, x:c.x, y:c.y});
+    presente.title = 'mandar 200 de comida'; presente.onpointerdown = () => enviar({cmd:'presente', cidade:c.nome});
+    const linha = document.createElement('div');
+    linha.append(nome, el('span', `${c.estagio} · ${c.gente} hab.`), presente);
+    return linha;
+  }));
 }
 let homenageado = '';
 function homenagear(d){
@@ -335,14 +356,18 @@ function desenharMini(vista){
   if (mapaNovo || terreno.width !== L || terreno.height !== A){
     mapaNovo = false;
     terreno.width = L; terreno.height = A;
-    const c = terreno.getContext('2d');
-    for (let y = 0; y < A; y++)
-      for (let x = 0; x < L; x++){
-        const v = celulas[y*L + x];
-        if (v === 255 || v === 0) continue;
-        c.fillStyle = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1];
-        c.fillRect(x, y, 1, 1);
+    const c = terreno.getContext('2d'), imagem = c.createImageData(L, A), cores = new Map();
+    for (let i = 0; i < L*A; i++){
+      const v = celulas[i];
+      if (v === 255 || v === 0) continue;
+      let cor = cores.get(v);
+      if (!cor){
+        const hex = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1];
+        cores.set(v, cor = [1, 3, 5].map(j => parseInt(hex.slice(j, j+2), 16)));
       }
+      imagem.data.set([cor[0], cor[1], cor[2], 255], i*4);
+    }
+    c.putImageData(imagem, 0, 0);
   }
   const alto = Math.round(A*PROPORCAO);
   if (mini.width !== L || mini.height !== alto){ mini.width = L; mini.height = alto; }
@@ -352,6 +377,10 @@ function desenharMini(vista){
   const ponto = (x, y, cor, t) => { ctxMini.fillStyle = cor; ctxMini.fillRect(x - t/2, y*PROPORCAO - t/2, t, t); };
   estado.monstros.forEach(([x,y,e]) => ponto(x, y, '#ff4d4d', e === 4 || e >= 7 ? 9 : 3));
   estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? '#f2d675' : '#fff', g.id === seguido ? 9 : 3); });
+  if (andar === 0){
+    estado.cidades.forEach(c => ponto(c.x, c.y, '#f2d675', 12));
+    estado.caravanas.forEach(([x,y]) => ponto(x, y, '#ffd23f', 7));
+  }
   ctxMini.strokeStyle = '#f2d675'; ctxMini.lineWidth = 2;
   ctxMini.strokeRect(centro.x - vista.largura/2, (centro.y - vista.altura/2)*PROPORCAO, vista.largura, vista.altura*PROPORCAO);
 }
@@ -386,6 +415,19 @@ function desenhar(){
     ctx.fillStyle = inverso ? cor : CELULAS[v] ? aparencia(v, x, y, onda)[2] : FUNDO; ctx.fillRect(ox+x*w, oy+y*h, w, h);
     ctx.drawImage(simbolo(ch, inverso ? FUNDO : cor, w, h), ox+x*w, oy+y*h);
   };
+  if (andar === 0){
+    // os moradores das vizinhas são só cenário: passeiam em volta da praça de cada uma
+    const passo = Math.floor(Date.now()/1200);
+    estado.cidades.forEach(c => {
+      for (let i = 0; i < Math.min(18, c.gente/6); i++){
+        const s = semente(c.x + i*31, c.y + Math.floor((passo + i)/4)*17);
+        const x = c.x + (s % 21) - 10 + (passo + i) % 3 - 1, y = c.y + ((s >> 6) % 11) - 5;
+        const v = celulas[y*estado.largura + x];
+        if (v === 2 || v === 5 || v === 39) entidade(x, y, '@', '#9a9488');
+      }
+    });
+    estado.caravanas.forEach(([x,y]) => entidade(x, y, 'Ç', '#ffd23f', true));
+  }
   estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));
   const gente = estado.habitantes.filter(g => g.andar === andar);
   gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));
@@ -404,7 +446,7 @@ function desenhar(){
   if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.38)'; ctx.fillRect(0, 0, largura, altura); }
   if (escuro || andar > 0){
     ctx.globalCompositeOperation = 'lighter';
-    luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-4)*w, oy+(y+.5)*h - 4.5*w, 9*w, 9*w));
+    luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w));
     ctx.globalCompositeOperation = 'source-over';
   }
   // um quadro pisca no lugar da notícia que se clicou
@@ -414,7 +456,7 @@ function desenhar(){
   }
   if (andar === 0){
     ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
-    estado.lugares.forEach(l => {
+    [...estado.lugares, ...estado.cidades].forEach(l => {
       const x = ox+(l.x+.5)*w, y = oy+l.y*h - 5*dpr, meia = ctx.measureText(l.nome).width/2 + 4*dpr;
       ctx.fillStyle = 'rgba(13,14,18,.85)'; ctx.fillRect(x - meia, y - 12*dpr, 2*meia, 16*dpr);
       ctx.fillStyle = '#f2d675'; ctx.fillText(l.nome, x, y);
@@ -443,7 +485,7 @@ $('b-mais').onclick = () => { hud.mais = !hud.mais; lembrar(); arrumar(); };
 $('b-painel').onclick = () => { hud.painel = !hud.painel; lembrar(); arrumar(); };
 $('b-legenda').onclick = () => { $('legenda').hidden = !$('legenda').hidden; arrumar(); };
 $('b-soltar').onclick = () => { seguido = null; arrumar(); };
-for (const nome of ['ferramentas','cronica','herois','gente']){
+for (const nome of ['ferramentas','cronica','cidades','herois','gente']){
   const caixa = $('cx-' + nome);
   caixa.open = hud[nome];
   caixa.ontoggle = () => {
