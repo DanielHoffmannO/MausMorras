@@ -60,5 +60,11 @@ public sealed class Habitante
     [JsonIgnore]
     public long UltimaConversa { get; set; }
 
+    /// <summary>Parentes (ids de outros habitantes; 0 = ninguém). Um id que não está mais vivo é parente falecido.</summary>
+    public int MaeId { get; set; }
+    public int PaiId { get; set; }
+    public int ConjugeId { get; set; }
+    public int RivalId { get; set; }
+
     public string NomeCompleto => $"{Nome} {Sobrenome}";
 }

@@ -66,7 +66,8 @@ static class Quadro
             {
                 h.Id, nome = h.NomeCompleto, oficio = (int)h.Oficio, h.Crianca, h.Expedicao, h.Andar,
                 x = h.Posicao.X, y = h.Posicao.Y,
-                idade = mundo.IdadeDe(h), h.Nivel, h.Titulo, h.Chefes, h.Vida, h.VidaMaxima, h.Arma, h.Armadura, fome = (int)h.Fome, h.Acao
+                idade = mundo.IdadeDe(h), h.Nivel, h.Titulo, h.Chefes, h.Vida, h.VidaMaxima, h.Arma, h.Armadura, fome = (int)h.Fome, h.Acao,
+                parentes = Parentes(mundo, h)
             }).ToArray(),
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
@@ -121,5 +122,16 @@ static class Quadro
             for (var x = 0; x < largura; x++)
                 celulas[y * largura + x] = andar.Mapa.FoiExplorada(x, y) ? (byte)andar.Mapa[x, y] : (byte)255;
         return celulas;
+    }
+
+    // mãe, pai, cônjuge, rival e filhos de alguém; parente que já morreu aparece como "(falecido)"
+    private static object Parentes(Mundo mundo, Habitante h)
+    {
+        string? Nome(int id) => id == 0 ? null : mundo.Parente(id)?.NomeCompleto ?? "(falecido)";
+        return new
+        {
+            mae = Nome(h.MaeId), pai = Nome(h.PaiId), conjuge = Nome(h.ConjugeId), rival = Nome(h.RivalId),
+            filhos = mundo.Habitantes.Where(f => f.MaeId == h.Id || f.PaiId == h.Id).Select(f => f.Nome).ToArray()
+        };
     }
 }

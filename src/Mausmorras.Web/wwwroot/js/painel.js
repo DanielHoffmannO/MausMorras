@@ -264,3 +264,11 @@ function painelGuerra(){
     {texto:'ver no mapa', clique:() => { if (andar !== 0) irPara(0, false); centro = {x:m.x + .5, y:m.y + .5}; }}] : []);
 }
 { const painelPesquisaBase = painelPesquisa; painelPesquisa = function(){ painelPesquisaBase(); painelGuerra(); }; }
+// ficha: família (cônjuge, mãe, pai, filhos, rival), acrescentada depois da ficha normal
+{ const fichaBase = fichaDe; fichaDe = function(h, d){
+  fichaBase(h, d);
+  const p = h && h.parentes; if (!p) return;
+  const itens = [p.conjuge && 'cônjuge: ' + p.conjuge, p.mae && 'mãe: ' + p.mae, p.pai && 'pai: ' + p.pai,
+    p.filhos.length && 'filhos: ' + p.filhos.join(', '), p.rival && 'rival: ' + p.rival].filter(Boolean);
+  if (itens.length) $('ficha').append(Object.assign(document.createElement('span'), {textContent: itens.join(' · ')}));
+}; }

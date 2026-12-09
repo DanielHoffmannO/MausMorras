@@ -33,6 +33,7 @@ public sealed partial class Mundo
             MelhorarCasas();
             ErguerPierDaVila();
             CuidarDasFestas();
+            CuidarDasFamilias();
         }
         // vila esvaziada se repõe mais depressa
         if (Ciclo % (Habitantes.Count < LimiteDePopulacao * 3 / 4 ? 40 : 90) == 0) Procriar();

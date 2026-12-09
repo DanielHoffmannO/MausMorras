@@ -63,6 +63,7 @@ public sealed partial class Mundo
         var filho = NovoHabitante(crianca: true, mae.Sobrenome);
         filho.Posicao = mae.Posicao;
         Habitantes.Add(filho);
+        RegistrarFilho(mae, filho);
         if (Nascimentos % 10 == 0) Anotar($"{mae.NomeCompleto} tem um filho: {filho.Nome}. Já são {Nascimentos} nascimentos.", Em(mae));
     }
 
