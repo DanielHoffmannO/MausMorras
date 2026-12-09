@@ -69,6 +69,9 @@ static class Teste
 
         for (var foco = 1; foco < Mundo.Focos.Length; foco++) { mundo.MudarFoco(foco); Console.WriteLine($"foco {Mundo.Focos[foco]}: guerreiras {mundo.Habitantes.Count(x => x.Oficio == Oficio.Guerreira)} exploradores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Explorador)} coletores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Coletor)}"); }
         mundo.MudarFoco(0);
+        for (var dec = 1; dec < Mundo.Decretos.Length; dec++) mundo.Decretar(dec);
+        if (mundo.Decreto != 2) throw new Exception("decreto não pegou");
+        mundo.Decretar(0);
         {
             var gente = mundo.Habitantes.Where(x => !x.Crianca && x.Andar == 0).Take(10).ToList();
             var ids = gente.Select(x => x.Id).ToList();

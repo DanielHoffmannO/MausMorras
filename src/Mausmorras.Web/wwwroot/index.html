@@ -113,6 +113,7 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   <details class="caixa" id="cx-ferramentas"><summary>Construir e mandar</summary>
     <div class="grupo" id="modos"></div>
     <div style="color:var(--apoio);font-size:12px;margin-top:6px">Foco da vila (onde a gente trabalha)</div><div class="grupo" id="focos"></div>
+    <div style="color:var(--apoio);font-size:12px;margin-top:6px">Decreto <span id="decreto-texto"></span></div><div class="grupo" id="decretos"></div>
     <div id="dica"></div>
     <div style="color:var(--apoio);font-size:12px;margin-top:4px">Teclas: espaço pausa · 1 2 3 velocidade · setas ou WASD movem · + − zoom · M mini-mapa · P painel · C centro · ? legenda · G grupo · Esc solta</div>
     <details><summary>Poderes</summary><div class="grupo" id="poderes"></div></details>
@@ -358,6 +359,7 @@ function listar(d){
 function ferramentas(h){
   botoes($('modos'), MODOS.map(([texto, m]) => ({texto, ativo:modo===m, clique:() => { modo = m; sujo = true; if (estado) atualizar(); }})));
   if (estado) botoes($('focos'), estado.focos.map((nome, i) => ({texto:nome, ativo:estado.foco===i, clique:() => enviar({cmd:'foco', opcao:i})})));
+  if (estado){ botoes($('decretos'), estado.decretos.map((nome, i) => ({texto:nome, ativo:estado.decreto===i, clique:() => enviar({cmd:'decreto', opcao:i})}))); $('decreto-texto').textContent = '· ' + estado.decretosTexto[estado.decreto]; }
   $('dica').textContent = DICAS[modo] + (modo === 'ordenar' ? (grupo.size ? ' (mandando o grupo de ' + grupo.size + ')' : h ? ' (mandando ' + h.nome + ')' : '') : '');
   const emGrupo = grupo.size > 0;
   const oficios = emGrupo ? OFICIOS.map((o, i) => ({texto:o[0], clique:() => enviar({cmd:'grupooficio', ids:[...grupo].join(','), oficio:i})})) : h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];

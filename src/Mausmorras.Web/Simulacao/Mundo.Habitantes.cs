@@ -138,8 +138,8 @@ public sealed partial class Mundo
         if (h.Carga == 0) return;
         switch (h.Oficio)
         {
-            case Oficio.Coletor or Oficio.Pescador: Comida += h.Carga; break;
-            case Oficio.Lenhador: Madeira += h.Carga * 3; break;
+            case Oficio.Coletor or Oficio.Pescador: Comida += CargaRendida(h.Carga); break;
+            case Oficio.Lenhador: Madeira += CargaRendida(h.Carga) * 3; break;
             default: Tesouro += h.Carga * 5; break;
         }
         h.Carga = 0;

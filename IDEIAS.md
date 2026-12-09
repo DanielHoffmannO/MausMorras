@@ -36,6 +36,7 @@ O jogo de terminal continua como está.
 - Tela e controles: no celular o painel vira uma gaveta e os botões ficam maiores, construir no toque pede um segundo toque para confirmar, e no teclado há atalhos (espaço, 1 2 3, setas, C, M, P).
 - Chefes: painel com a vida de cada um e onde está; você escolhe quem enfrentar, paga a fúria de batalha (300 de tesouro) ou chama a expedição de volta; ao matar o dragão você decide dividir ou guardar o tesouro.
 - Seleção em grupo: modo Grupo (tecla G) arrasta uma caixa no mapa, Shift+clique soma gente; o grupo todo recebe ordem ou ofício de uma vez.
+- Decretos: racionamento (come menos, luta pior) e jornada dupla (traz mais, passa mais fome), um por vez.
 
 ## Notas para o Daniel
 

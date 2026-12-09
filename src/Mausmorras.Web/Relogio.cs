@@ -80,6 +80,7 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                 case "furia": _mundo.InvocarFuria(); break;
                 case "grupoordem": _mundo.OrdenarGrupo(Ids(), new Posicao(Inteiro("x"), Inteiro("y"))); break;
                 case "grupooficio" when Enum.IsDefined(typeof(Oficio), Inteiro("oficio")): _mundo.MudarOficioDoGrupo(Ids(), (Oficio)Inteiro("oficio")); break;
+                case "decreto": _mundo.Decretar(Inteiro("opcao")); break;
                 case "foco": _mundo.MudarFoco(Inteiro("opcao")); break;
                 case "presente": _mundo.Presentear(Texto("cidade")); break;
                 case "novo": _mundo = new Mundo(Environment.TickCount); break;

@@ -21,6 +21,7 @@ public sealed partial class Mundo
     {
         h.Acao = $"lutando contra {m.Nome}";
         var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
+        if (Decreto == 1) golpe = golpe * 85 / 100;
         m.Vida -= h.FuriaAte > Ciclo ? golpe * 3 / 2 : golpe;
         if (m.Vida > 0) return;
 

@@ -9,7 +9,7 @@ public sealed partial class Mundo
     public bool Noite => Ciclo % CiclosPorDia >= InicioDaNoite;
     public Estacao Estacao => (Estacao)(Ciclo / CiclosPorDia / DiasPorEstacao % 4);
 
-    private double FomePorCiclo => (TemTemplo ? 0.09 : 0.12) * (Estacao == Estacao.Inverno ? 1.35 : 1);
+    private double FomePorCiclo => (TemTemplo ? 0.09 : 0.12) * (Estacao == Estacao.Inverno ? 1.35 : 1) * FatorDeFome;
 
     /// <summary>Chance de uma colheita render num ciclo: o inverno é magro, o verão farto.</summary>
     private int SorteioDaColheita => Estacao switch { Estacao.Inverno => 6, Estacao.Verao => 2, _ => 3 };
