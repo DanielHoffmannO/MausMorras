@@ -46,6 +46,10 @@ public sealed class Habitante
     [JsonIgnore]
     public bool EscolhidoPeloJogador { get; set; }
 
+    /// <summary>Até quando a fúria de batalha, comprada pelo jogador, dura.</summary>
+    [JsonIgnore]
+    public long FuriaAte { get; set; }
+
     /// <summary>O que feriu por último; vira o epitáfio na crônica.</summary>
     [JsonIgnore]
     public string? Ferimento { get; set; }

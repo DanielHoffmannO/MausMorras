@@ -73,6 +73,9 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                     _mundo.MudarOficio(Inteiro("id"), (Oficio)Inteiro("oficio"));
                     break;
                 case "decidir": _mundo.Decidir(Inteiro("id"), Inteiro("aceitar") == 1); break;
+                case "expedicao": _mundo.MandarExpedicao(Inteiro("andar")); break;
+                case "retirada": _mundo.ChamarDeVolta(); break;
+                case "furia": _mundo.InvocarFuria(); break;
                 case "presente": _mundo.Presentear(Texto("cidade")); break;
                 case "novo": _mundo = new Mundo(Environment.TickCount); break;
             }

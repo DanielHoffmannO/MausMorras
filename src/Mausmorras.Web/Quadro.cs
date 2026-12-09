@@ -62,6 +62,15 @@ static class Quadro
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
                 .Select(m => new[] { m.Posicao.X, m.Posicao.Y, (int)m.Especie }).ToArray(),
             memoria = mundo.Memoria,
+            chefesVivos = mundo.Monstros.SelectMany((lista, n) => lista.Where(m => m.EhChefe).Select(m => new
+            {
+                nome = m.Especie == Especie.Dragao ? "Dragão" : m.Especie == Especie.Gigante ? "Gigante" : "Wyvern",
+                andar = n, onde = n == 0 ? "mata" : "caverna " + mundo.Andares[n].Nome,
+                x = m.Posicao.X, y = m.Posicao.Y, vida = Math.Max(0, m.Vida), vidaMaxima = Math.Max(m.VidaMaxima, m.Vida)
+            })).OrderBy(c => c.nome == "Dragão" ? 0 : c.nome == "Wyvern" ? 1 : 2).ThenBy(c => (double)c.vida / c.vidaMaxima).Take(8).ToArray(),
+            expedicaoTotal = mundo.Habitantes.Count(h => h.Expedicao),
+            expedicaoAndar = mundo.Habitantes.FirstOrDefault(h => h.Expedicao)?.AndarDaExpedicao ?? -1,
+            furiaAcesa = mundo.Habitantes.Any(h => h.Expedicao && h.FuriaAte > mundo.Ciclo),
             cidades = mundo.Cidades.Select(c => new { c.Nome, c.X, c.Y, c.Gente, estagio = Mundo.Estagios[c.Estagio] }).ToArray(),
             caravanas = mundo.Caravanas.Select(v => new[] { v.Posicao.X, v.Posicao.Y }).ToArray(),
             cronica = mundo.Cronica.Reverse().Select(texto => new { texto, onde = mundo.OndeFoi(texto) }).ToArray()

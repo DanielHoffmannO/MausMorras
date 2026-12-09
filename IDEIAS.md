@@ -16,13 +16,12 @@ O jogo de terminal continua como está.
 
 | # | Ideia | Por que acrescenta | Tamanho |
 |---|-------|--------------------|---------|
-| 1 | **Chefes com algo para você fazer**: aviso, barra de vida e escolhas na luta (pedido) | A luta vira um momento, não uma linha na crônica | médio |
-| 2 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
-| 3 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
-| 4 | **Clima**: chuva, neve e tempestade com efeito na colheita e na visão | O mapa muda mesmo quando nada de grave acontece | médio |
-| 5 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
-| 6 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
-| 7 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
+| 1 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
+| 2 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
+| 3 | **Clima**: chuva, neve e tempestade com efeito na colheita e na visão | O mapa muda mesmo quando nada de grave acontece | médio |
+| 4 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
+| 5 | **Minas nas serras** com um ofício de minerador | As serras deixam de ser só obstáculo | médio |
+| 6 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
 
 ## Feitas
 
@@ -35,6 +34,7 @@ O jogo de terminal continua como está.
 - Mapa quase três vezes maior (600×400) com quatro cidades vizinhas que crescem, estradas, caravanas que trazem comida e tesouro, presente e pedido de ajuda. O mundo foi zerado por causa do tamanho novo.
 - Progressão da cidade: biblioteca (aprendem mais depressa), estátua dos heróis (caravanas mais cheias), castelo (reino, com quatro torres), casas de pedra que aumentam a população, e a vila guarda tesouro para a próxima obra grande.
 - Tela e controles: no celular o painel vira uma gaveta e os botões ficam maiores, construir no toque pede um segundo toque para confirmar, e no teclado há atalhos (espaço, 1 2 3, setas, C, M, P).
+- Chefes: painel com a vida de cada um e onde está; você escolhe quem enfrentar, paga a fúria de batalha (300 de tesouro) ou chama a expedição de volta; ao matar o dragão você decide dividir ou guardar o tesouro.
 
 ## Notas para o Daniel
 

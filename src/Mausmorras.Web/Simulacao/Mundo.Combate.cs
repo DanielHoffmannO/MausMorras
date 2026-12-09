@@ -20,7 +20,8 @@ public sealed partial class Mundo
     private void Lutar(Habitante h, Monstro m)
     {
         h.Acao = $"lutando contra {m.Nome}";
-        m.Vida -= _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
+        var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
+        m.Vida -= h.FuriaAte > Ciclo ? golpe * 3 / 2 : golpe;
         if (m.Vida > 0) return;
 
         Monstros[h.Andar].Remove(m);
@@ -81,8 +82,11 @@ public sealed partial class Mundo
         }
     }
 
-    private int DanoNoHabitante(Monstro m, Habitante h) =>
-        Math.Max(1, _random.Next(m.Forca / 2, m.Forca + 1) - (h.Oficio == Oficio.Guerreira ? 3 : 0) - h.Armadura);
+    private int DanoNoHabitante(Monstro m, Habitante h)
+    {
+        var dano = Math.Max(1, _random.Next(m.Forca / 2, m.Forca + 1) - (h.Oficio == Oficio.Guerreira ? 3 : 0) - h.Armadura);
+        return h.FuriaAte > Ciclo ? Math.Max(1, dano * 2 / 3) : dano;
+    }
 
     // --- eventos ------------------------------------------------------------------------------
 
@@ -164,20 +168,25 @@ public sealed partial class Mundo
         return Andares[0].TemChefe ? 0 : null;
     }
 
-    private void ConvocarExpedicao()
+    /// <summary>Devolve se a expedição saiu. <paramref name="escolhido"/> é o andar do chefe que o jogador quer enfrentar.</summary>
+    private bool ConvocarExpedicao(int? escolhido = null)
     {
-        if (Habitantes.Any(h => h.Expedicao) || EscolherChefe() is not { } alvo) return;
+        if (Habitantes.Any(h => h.Expedicao)) return false;
+        if ((escolhido ?? EscolherChefe()) is not { } alvo || !Andares[alvo].TemChefe) return false;
 
+        // quem manda a expedição aceita um grupo menor
+        var minimo = escolhido is null ? 6 : 4;
         var elite = Habitantes
             .Where(h => h.Oficio == Oficio.Guerreira && !h.Crianca && h.Nivel >= (alvo == 0 ? 7 : 8) && !h.Voltando && h.Vida >= h.VidaMaxima * 0.8)
             .OrderByDescending(h => h.Nivel)
             .Take(14)
             .ToList();
-        if (elite.Count < 6) return;
+        if (elite.Count < minimo) return false;
 
         foreach (var h in elite) { h.Expedicao = true; h.AndarDaExpedicao = alvo; }
         // as caçadas aos gigantes são rotina; só a marcha contra o dragão é notícia
         if (alvo != 0) Anotar($"** {elite.Count} guerreiras partem em expedição contra o dragão **", OndeEstaODragao());
+        return true;
     }
 
     private void Expedicionar(Habitante h, Andar andar)
@@ -202,7 +211,8 @@ public sealed partial class Mundo
     {
         ChefesAbatidos++;
         Consagrar(h, m.Especie);
-        Tesouro += m.Especie == Especie.Dragao ? 5000 : 1500;
+        Tesouro += m.Especie == Especie.Dragao ? 2000 : 1500;
+        if (m.Especie == Especie.Dragao) PartilharOTesouroDoDragao();
         foreach (var outro in Habitantes) outro.Expedicao = false;
         if (m.Especie != Especie.Gigante) Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **", Em(h));
     }

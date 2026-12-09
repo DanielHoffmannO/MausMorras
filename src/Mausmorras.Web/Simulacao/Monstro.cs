@@ -7,6 +7,8 @@ public sealed class Monstro
     public required Especie Especie { get; init; }
     public Posicao Posicao { get; set; }
     public int Vida { get; set; }
+    /// <summary>Pra barra de vida; zero em monstros de saves antigos.</summary>
+    public int VidaMaxima { get; init; }
     public int Forca { get; init; }
     /// <summary>A que distância (em passos) ele sente uma presa.</summary>
     public int Faro { get; init; }
@@ -27,7 +29,7 @@ public sealed class Monstro
             Especie.Wyvern => (520, 21, 20),
             _ => (700, 22, 16)
         };
-        return new Monstro { Especie = especie, Posicao = posicao, Vida = (int)(vida * ameaca), Forca = (int)(forca * ameaca), Faro = faro, Invasor = invasor };
+        return new Monstro { Especie = especie, Posicao = posicao, Vida = (int)(vida * ameaca), VidaMaxima = (int)(vida * ameaca), Forca = (int)(forca * ameaca), Faro = faro, Invasor = invasor };
     }
 
     public string Nome => Especie switch

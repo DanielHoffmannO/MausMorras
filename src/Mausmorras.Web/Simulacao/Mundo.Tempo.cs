@@ -34,6 +34,7 @@ public sealed partial class Mundo
         // vila esvaziada se repõe mais depressa
         if (Ciclo % (Habitantes.Count < LimiteDePopulacao * 3 / 4 ? 40 : 90) == 0) Procriar();
         if (Ciclo % 600 == 300) ConvocarExpedicao();
+        if (Ciclo % 600 == 0) AvisarDosChefes();
         if (Ciclo % 900 == 0) ReceberCaravana();
         if (Ciclo % (CiclosPorDia * 4) == InicioDaNoite) Festejar();
     }
