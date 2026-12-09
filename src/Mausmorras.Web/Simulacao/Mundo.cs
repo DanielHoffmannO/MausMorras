@@ -40,23 +40,59 @@ public sealed partial class Mundo
     public void Avancar()
     {
         Ciclo++;
-        ManterCampos();
+        var t = System.Diagnostics.Stopwatch.GetTimestamp();
+        void Marcar(int fase) { var agora = System.Diagnostics.Stopwatch.GetTimestamp(); Perfil[fase] += agora - t; t = agora; }
 
-        AvancarTempo();
+        ManterCampos();
+        IndexarMonstros(); Marcar(0);
+        AvancarTempo(); Marcar(1);
         CuidarDasDecisoes();
-        MoverCaravanas();
+        MoverCaravanas(); Marcar(2);
         foreach (var h in Habitantes.ToArray()) Agir(h);
+        Marcar(3);
         for (var n = 0; n < Andares.Count; n++) MoverMonstros(n);
+        Marcar(4);
         EnterrarMortos();
 
-        Reabastecer();
-        Evoluir();
+        Reabastecer(); Marcar(5);
+        Evoluir(); Marcar(6);
     }
+
+    // índice dos monstros por célula, refeito a cada ciclo: ninguém precisa varrer a lista toda pra achar um vizinho
+    private Dictionary<int, Monstro>[]? _celulasDeMonstros;
+    private bool _haInvasores;
+
+    private void IndexarMonstros()
+    {
+        _celulasDeMonstros ??= Enumerable.Range(0, Andares.Count).Select(_ => new Dictionary<int, Monstro>()).ToArray();
+        for (var n = 0; n < Andares.Count; n++)
+        {
+            var grade = _celulasDeMonstros[n];
+            grade.Clear();
+            var largura = Andares[n].Mapa.Largura;
+            foreach (var m in Monstros[n]) grade[m.Posicao.Y * largura + m.Posicao.X] = m;
+        }
+        _haInvasores = Monstros[0].Any(m => m.Invasor);
+    }
+
+    private Monstro? MonstroAoLado(Habitante h)
+    {
+        var grade = _celulasDeMonstros![h.Andar];
+        var largura = Andares[h.Andar].Mapa.Largura;
+        var p = h.Posicao;
+        foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+            if (grade.TryGetValue((p.Y + dy) * largura + p.X + dx, out var m) && m.Vida > 0) return m;
+        return null;
+    }
+
+    /// <summary>Tempo gasto em cada parte do ciclo (campos, tempo, caravanas, gente, monstros, reabastecer, evoluir), em ticks; só serve pra medir.</summary>
+    public static readonly long[] Perfil = new long[7];
 
     // os campos de distância são recalculados de tempos em tempos, um andar por vez, pra diluir o custo
     private void ManterCampos()
     {
-        MarcarMonstros((int)(Ciclo % Andares.Count));
+        // cada andar refaz o mapa de monstros a cada duas voltas: monstros andam pouco e o custo era o maior da simulação
+        if (Ciclo / Andares.Count % 2 == 0) MarcarMonstros((int)(Ciclo % Andares.Count));
         if (Ciclo % 4 == 0) Andares[(int)(Ciclo / 4 % Andares.Count)].Renovar();
         if (Ciclo % 100 == 0) AtualizarDescidas();
     }

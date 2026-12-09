@@ -12,6 +12,7 @@ static class Teste
         var mundo = new Mundo(1);
         ProvarComandos(mundo);
         var relogio = Stopwatch.StartNew();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Console.WriteLine("perfil ms: " + string.Join(" ", new[] { "campos", "tempo", "caravanas", "gente", "monstros", "reabastecer", "evoluir" }.Select((n, i) => $"{n} {Mundo.Perfil[i] * 1000 / Stopwatch.Frequency}")));
         var antes = new Dictionary<int, (int, Posicao)>();
 
         for (var i = 1; i <= ciclos; i++)

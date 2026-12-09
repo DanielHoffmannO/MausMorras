@@ -91,7 +91,15 @@ public sealed class Andar
     public void Reconstruir() => _vencidos.UnionWith(Enum.GetValues<Alvo>());
 
     /// <summary>Chamado de tempos em tempos: só os alvos que mudam sozinhos.</summary>
-    public void Renovar() => _vencidos.UnionWith(new[] { Alvo.Fronteira, Alvo.Ouro, Alvo.Comida, Alvo.Madeira, Alvo.Peixe });
+    public void Renovar()
+    {
+        _vencidos.Add(Alvo.Fronteira);
+        if (_renovacoes % 2 == 0) _vencidos.Add(Alvo.Ouro);
+        // árvores, lavouras e peixe mudam devagar: refazer o mapa todo toda vez era o maior gasto da simulação
+        if (++_renovacoes % 3 == 0) _vencidos.UnionWith(new[] { Alvo.Comida, Alvo.Madeira, Alvo.Peixe });
+    }
+
+    private int _renovacoes;
 
     public int Distancia(Alvo alvo, Posicao p) => Campo(alvo)[p.Y * Mapa.Largura + p.X];
 
@@ -143,9 +151,6 @@ public sealed class Andar
         return caminho;
     }
 
-    // ninguém sai caçando mais longe que isso, então não vale calcular o mapa inteiro
-    private const int AlcanceDaCaca = 100;
-
     private int[]? _fila;
 
     private int[] Campo(Alvo alvo)
@@ -167,35 +172,36 @@ public sealed class Andar
         }
 
         // quando já se sabe onde estão os alvos, não precisa varrer o mapa atrás deles
-        var conhecidos = alvo switch
+        IEnumerable<Posicao>? conhecidos = alvo switch
         {
             Alvo.Monstro => _monstros,
             Alvo.Chefe => _chefes,
             Alvo.Covil => Covil,
+            Alvo.Descer => _descidasAtivas.Count > 0 ? _descidasAtivas : Descidas.Keys,
             _ => null
         };
         if (conhecidos is not null)
             foreach (var p in conhecidos) Origem(p.X, p.Y);
         else if (alvo == Alvo.Subir) Origem(Chegada.X, Chegada.Y);
         else
-            for (var x = 0; x < largura; x++)
-                for (var y = 0; y < altura; y++)
+            for (var y = 0; y < altura; y++)
+                for (var x = 0; x < largura; x++)
                     if (Mapa.EhCaminhavel(x, y) && EhOrigem(alvo, x, y)) Origem(x, y);
 
-        var limite = alvo == Alvo.Monstro ? AlcanceDaCaca : SemCaminho;
+        // só vale calcular até onde alguém vai usar: a caça (o faro de quem caça) e o desvio por tesouro
+        var limite = alvo switch { Alvo.Monstro => Indice == 0 ? 90 : 35, Alvo.Ouro => 40, _ => SemCaminho };
+        // a busca anda direto pelos vetores, sem passar pelo mapa célula a célula (é o maior gasto da simulação)
+        var livre = Mapa.Passavel;
         for (var inicio = 0; inicio < fim; inicio++)
         {
             var a = fila[inicio];
             var proxima = campo[a] + 1;
             if (proxima > limite) break;
-            int ax = a % largura, ay = a / largura;
-            foreach (var (dx, dy) in Vizinhos)
-            {
-                int x = ax + dx, y = ay + dy;
-                if (!Mapa.EhCaminhavel(x, y) || campo[y * largura + x] <= proxima) continue;
-                campo[y * largura + x] = proxima;
-                fila[fim++] = y * largura + x;
-            }
+            int ax = a % largura, ay = a / largura, n;
+            if (ax > 0 && livre[n = a - 1] != 0 && campo[n] > proxima) { campo[n] = proxima; fila[fim++] = n; }
+            if (ax < largura - 1 && livre[n = a + 1] != 0 && campo[n] > proxima) { campo[n] = proxima; fila[fim++] = n; }
+            if (ay > 0 && livre[n = a - largura] != 0 && campo[n] > proxima) { campo[n] = proxima; fila[fim++] = n; }
+            if (ay < altura - 1 && livre[n = a + largura] != 0 && campo[n] > proxima) { campo[n] = proxima; fila[fim++] = n; }
         }
 
         _campos[alvo] = campo;

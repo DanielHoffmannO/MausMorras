@@ -14,7 +14,7 @@ public sealed partial class Mundo
 
         if (h.Crianca) { Brincar(h, andar); return; }
 
-        if (Monstros[h.Andar].FirstOrDefault(m => Distancia(m.Posicao, h.Posicao) <= 1) is { } inimigo)
+        if (MonstroAoLado(h) is { } inimigo)
         {
             Lutar(h, inimigo);
             return;

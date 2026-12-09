@@ -86,7 +86,7 @@ public sealed partial class Mundo
         if (h.Expedicao) { Expedicionar(h, andar); return; }
 
         // invasão chama de volta quem está nos andares rasos
-        if (h.Andar > 0 && andar.Profundidade <= 2 && Monstros[0].Any(m => m.Invasor))
+        if (h.Andar > 0 && andar.Profundidade <= 2 && _haInvasores)
         {
             h.Acao = "correndo pra defender a vila";
             Subir(h, andar);

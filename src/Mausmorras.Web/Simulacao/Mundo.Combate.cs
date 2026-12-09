@@ -47,11 +47,29 @@ public sealed partial class Mundo
     {
         if (Monstros[n].Count == 0) return;
         var andar = Andares[n];
-        var presas = Habitantes.Where(h => h.Andar == n && h.Vida > 0).ToList();
+        // as presas num índice de blocos de 32x32: um monstro só olha os blocos em volta (o faro dele não passa de 20)
+        var blocos = new Dictionary<int, List<Habitante>>();
+        foreach (var h in Habitantes)
+            if (h.Andar == n && h.Vida > 0)
+            {
+                var chave = (h.Posicao.Y >> 5) * 4096 + (h.Posicao.X >> 5);
+                if (!blocos.TryGetValue(chave, out var lista)) blocos[chave] = lista = new List<Habitante>();
+                lista.Add(h);
+            }
 
         foreach (var m in Monstros[n])
         {
-            var presa = presas.MinBy(h => Distancia(h.Posicao, m.Posicao));
+            Habitante? presa = null;
+            var melhor = int.MaxValue;
+            int bx = m.Posicao.X >> 5, by = m.Posicao.Y >> 5;
+            for (var j = by - 1; j <= by + 1; j++)
+                for (var i = bx - 1; i <= bx + 1; i++)
+                    if (blocos.TryGetValue(j * 4096 + i, out var vizinhos))
+                        foreach (var h in vizinhos)
+                        {
+                            var d = Distancia(h.Posicao, m.Posicao);
+                            if (d < melhor) { melhor = d; presa = h; }
+                        }
             var distancia = presa is null ? int.MaxValue : Distancia(presa.Posicao, m.Posicao);
 
             if (distancia <= 1)
