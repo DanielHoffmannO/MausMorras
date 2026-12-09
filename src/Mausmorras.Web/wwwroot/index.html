@@ -171,6 +171,7 @@ function lembrar(){ try { localStorage.setItem('mausmorras-hud', JSON.stringify(
 let celulas = null, sujo = true;
 const atlas = new Map();
 const grupo = new Set();
+let mapaRemendos = null;
 let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cursor = null, recentrar = true;
 let zoom = 10, centro = {x:120, y:80};
 
@@ -186,6 +187,7 @@ function conectar(){
     // quadro leve: só posições; o resto da pessoa vem do último quadro completo
     if (!d.completo && estado){ const antes = new Map(estado.habitantes.map(g => [g.id, g])); d.habitantes = d.habitantes.map(l => Object.assign({nome:'…', idade:0, nivel:1, titulo:null, chefes:0, vida:1, vidaMaxima:1, arma:0, armadura:0, fome:0, acao:''}, antes.get(l.id), l)); }
     estado = d;
+    if (d.mudancas && celulas){ for (let i = 0; i < d.mudancas.length; i += 2) celulas[d.mudancas[i]] = d.mudancas[i+1]; if (mostrarMini && mapaRemendos) mapaRemendos = mapaRemendos.concat(d.mudancas); else if (mostrarMini) mapaRemendos = d.mudancas; else mapaNovo = true; }
     if (d.mapa) { const bin = atob(d.mapa), n = bin.length; if (!celulas || celulas.length !== n) celulas = new Uint8Array(n); for (let i = 0; i < n; i++) celulas[i] = bin.charCodeAt(i); mapaNovo = true; } if (recentrar && d.chegada){ centro = {x:d.chegada[0]+.5, y:d.chegada[1]+.5}; recentrar = false; }
     atualizar(); sujo = true; };
   ws.onclose = e => {
@@ -437,6 +439,11 @@ function desenharMini(vista){
   mini.style.display = visivel ? '' : 'none';
   if (!visivel) return;
   const L = estado.largura, A = estado.altura;
+  if (mapaRemendos && !mapaNovo && terreno.width === L && terreno.height === A){
+    const t = terreno.getContext('2d'), r = mapaRemendos; mapaRemendos = null;
+    for (let i = 0; i < r.length; i += 2){ const v = r[i+1], x = r[i] % L, y = (r[i] / L) | 0; if (v === 255 || v === 0) t.clearRect(x, y, 1, 1); else { t.fillStyle = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1]; t.fillRect(x, y, 1, 1); } }
+  }
+  mapaRemendos = null;
   if (mapaNovo || terreno.width !== L || terreno.height !== A){
     mapaNovo = false;
     terreno.width = L; terreno.height = A;

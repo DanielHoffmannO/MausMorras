@@ -5,7 +5,7 @@ namespace Mausmorras.Web;
 /// <summary>O que vai pela rede: uma fotografia do mundo, do ponto de vista de um andar.</summary>
 static class Quadro
 {
-    public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true)
+    public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true, int[]? mudancas = null)
     {
         var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
         return new
@@ -16,6 +16,7 @@ static class Quadro
             chegada = new[] { a.Chegada.X, a.Chegada.Y },
             mapa = celulas is null ? null : Convert.ToBase64String(celulas),
             completo,
+            mudancas, // pares índice/valor das células que mudaram, no lugar do mapa inteiro
             // as bocas das masmorras, pra tela escrever o nome de cada uma
             lugares = mundo.Andares[0].Descidas
                 .Select(d => new { x = d.Key.X, y = d.Key.Y, nome = "Masmorra " + mundo.Andares[d.Value].Nome[..1] }).ToArray(),

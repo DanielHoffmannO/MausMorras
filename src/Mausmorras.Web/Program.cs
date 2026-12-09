@@ -39,13 +39,24 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
             // os detalhes de cada pessoa vão uma vez por segundo, e nos outros quadros só as posições
             var forcar = visao.PedirMapa();
             byte[]? celulas = null;
+            int[]? mudancas = null;
             if (forcar || quadro % 10 == 0)
             {
                 var atual = relogio.Celulas(visao.Andar);
-                if (forcar || visao.UltimoMapa is null || !atual.AsSpan().SequenceEqual(visao.UltimoMapa)) { celulas = atual; visao.UltimoMapa = atual; }
+                var antes = visao.UltimoMapa;
+                if (forcar || antes is null || antes.Length != atual.Length) { celulas = atual; visao.UltimoMapa = atual; }
+                else if (!atual.AsSpan().SequenceEqual(antes))
+                {
+                    // poucas células mudam por vez (portas, lavouras): manda só elas
+                    var lista = new List<int>();
+                    for (var i = 0; i < atual.Length && lista.Count <= 8000; i++)
+                        if (atual[i] != antes[i]) { lista.Add(i); lista.Add(atual[i]); }
+                    if (lista.Count <= 8000) mudancas = lista.ToArray(); else celulas = atual;
+                    visao.UltimoMapa = atual;
+                }
             }
             var completo = forcar || celulas is not null || quadro % 5 == 0;
-            var bytes = JsonSerializer.SerializeToUtf8Bytes(relogio.Fotografar(visao.Andar, celulas, completo), JsonSerializerOptions.Web);
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(relogio.Fotografar(visao.Andar, celulas, completo, mudancas), JsonSerializerOptions.Web);
             await socket.SendAsync(bytes, WebSocketMessageType.Text, true, contexto.RequestAborted);
             quadro++;
             await Task.Delay(200, contexto.RequestAborted);
