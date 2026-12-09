@@ -1,0 +1,181 @@
+function celulaSob(clientX, clientY){
+  const r = tela.getBoundingClientRect();
+  return {x: Math.floor(centro.x + (clientX-r.left-r.width/2)/zoom), y: Math.floor(centro.y + (clientY-r.top-r.height/2)/(zoom*PROPORCAO))};
+}
+function descreverCursor(){
+  if (!cursor || !estado || !celulas || cursor.x < 0 || cursor.y < 0 || cursor.x >= estado.largura || cursor.y >= estado.altura) return '';
+  const v = celulas[cursor.y*estado.largura + cursor.x];
+  let t = cursor.x+','+cursor.y+' · '+(v === 255 ? 'inexplorado' : v === 1 && andar === 0 ? 'Ruína' : NOMES_DE_CELULA[v] || '?');
+  const g = estado.habitantes.find(g => g.andar === andar && g.x === cursor.x && g.y === cursor.y);
+  if (g) t += ' · ' + g.nome + ' (' + g.acao + ')';
+  const m = estado.monstros.find(m => m[0] === cursor.x && m[1] === cursor.y);
+  if (m) t += ' · ' + MONSTROS[m[2]][2];
+  return t;
+}
+// cada símbolo é desenhado uma vez por tamanho/cor e depois só copiado: dá conta da tela inteira
+function simbolo(ch, cor, w, h, fundo){
+  const chave = ch + cor + fundo + w + 'x' + h;
+  let s = atlas.get(chave);
+  if (!s){
+    if (atlas.size > 1500) atlas.clear();
+    s = document.createElement('canvas'); s.width = w; s.height = h;
+    const c = s.getContext('2d');
+    if (fundo){ c.fillStyle = fundo; c.fillRect(0, 0, w, h); }
+    c.fillStyle = cor; c.font = Math.round(Math.min(h*.95, w*1.65)) + 'px ' + FONTE;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, w/2, h/2);
+    atlas.set(chave, s);
+  }
+  return s;
+}
+// sorteio fixo por posição, pra o terreno variar sem piscar
+const semente = (x, y) => ((x*73856093) ^ (y*19349663)) >>> 7;
+function aparencia(v, x, y, onda){
+  let [ch, cor] = CELULAS[v], fundo = FUNDO;
+  if (andar === 0){
+    fundo = FUNDOS[v] || FUNDO;
+    const clima = CLIMAS[estado.estacao]?.[v];
+    if (clima) [cor, fundo] = clima;
+    const s = semente(x, y);
+    if (v === 1){ ch = '▒'; cor = '#8a8578'; }
+    else if (v === 5) ch = [',', "'", '.', ',', ' ', ' '][s % 6];
+    else if (v === 13) ch = s % 3 ? '♣' : '♠';
+    else if (v === 41){
+      if (estado.estacao === 'Inverno') ch = '.';
+      else if (estado.estacao !== 'Outono') cor = ['#e58fb8','#f2d675','#c9e3ff'][s % 3];
+    }
+  } else if (v !== 0 && v !== 1) fundo = FUNDOS_DE_CAVERNA[estado.andares[andar].nome[0]] || FUNDO;
+  if (v === 6){
+    if (andar > 0) fundo = '#10253f';
+    ch = (semente(x, y) + onda) % 4 ? '~' : '≈';
+  }
+  return [ch, cor, fundo];
+}
+const brilho = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,170,70,.34)'); r.addColorStop(1, 'rgba(255,170,70,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return c;
+})();
+function desenharMini(vista){
+  const visivel = mostrarMini && !!estado && !!celulas;
+  mini.style.display = visivel ? '' : 'none';
+  if (!visivel) return;
+  const L = estado.largura, A = estado.altura;
+  if (mapaRemendos && !mapaNovo && terreno.width === L && terreno.height === A){
+    const t = terreno.getContext('2d'), r = mapaRemendos; mapaRemendos = null;
+    for (let i = 0; i < r.length; i += 2){ const v = r[i+1], x = r[i] % L, y = (r[i] / L) | 0; if (v === 255 || v === 0) t.clearRect(x, y, 1, 1); else { t.fillStyle = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1]; t.fillRect(x, y, 1, 1); } }
+  }
+  mapaRemendos = null;
+  if (mapaNovo || terreno.width !== L || terreno.height !== A){
+    mapaNovo = false;
+    terreno.width = L; terreno.height = A;
+    const c = terreno.getContext('2d'), imagem = c.createImageData(L, A), pixels = new Uint32Array(imagem.data.buffer), cores = new Map();
+    for (let i = 0; i < L*A; i++){
+      const v = celulas[i];
+      if (v === 255 || v === 0) continue;
+      let cor = cores.get(v);
+      if (cor === undefined){
+        const hex = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1];
+        const [r, g, b] = [1, 3, 5].map(j => parseInt(hex.slice(j, j+2), 16));
+        cores.set(v, cor = (255 << 24 | b << 16 | g << 8 | r) >>> 0); // RGBA em memória, little-endian
+      }
+      pixels[i] = cor;
+    }
+    c.putImageData(imagem, 0, 0);
+  }
+  const alto = Math.round(A*PROPORCAO);
+  if (mini.width !== L || mini.height !== alto){ mini.width = L; mini.height = alto; }
+  ctxMini.imageSmoothingEnabled = false;
+  ctxMini.fillStyle = FUNDO; ctxMini.fillRect(0, 0, L, alto);
+  ctxMini.drawImage(terreno, 0, 0, L, alto);
+  const ponto = (x, y, cor, t) => { ctxMini.fillStyle = cor; ctxMini.fillRect(x - t/2, y*PROPORCAO - t/2, t, t); };
+  estado.monstros.forEach(([x,y,e]) => ponto(x, y, '#ff4d4d', e === 4 || e >= 7 ? 9 : 3));
+  estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? '#f2d675' : '#fff', g.id === seguido ? 9 : 3); });
+  if (andar === 0){
+    estado.cidades.forEach(c => ponto(c.x, c.y, '#f2d675', 12));
+    estado.caravanas.forEach(([x,y]) => ponto(x, y, '#ffd23f', 7));
+  }
+  ctxMini.strokeStyle = '#f2d675'; ctxMini.lineWidth = 2;
+  ctxMini.strokeRect(centro.x - vista.largura/2, (centro.y - vista.altura/2)*PROPORCAO, vista.largura, vista.altura*PROPORCAO);
+}
+function desenhar(){
+  requestAnimationFrame(desenhar);
+  const r = tela.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const largura = Math.round(r.width*dpr), altura = Math.round(r.height*dpr);
+  if (tela.width !== largura || tela.height !== altura){ tela.width = largura; tela.height = altura; sujo = true; }
+  if (!sujo) return;
+  sujo = false;
+  ctx.fillStyle = FUNDO; ctx.fillRect(0, 0, largura, altura);
+  if (!estado || !celulas) return desenharMini();
+  const escuro = estado.noite && andar === 0;
+  // grade em pixels inteiros, como num terminal
+  const w = Math.max(2, Math.round(zoom*dpr)), h = Math.round(w*PROPORCAO);
+  const ox = Math.round(largura/2 - centro.x*w), oy = Math.round(altura/2 - centro.y*h);
+  const x0 = Math.max(0, Math.floor(-ox/w)), x1 = Math.min(estado.largura, Math.ceil((largura-ox)/w));
+  const y0 = Math.max(0, Math.floor(-oy/h)), y1 = Math.min(estado.altura, Math.ceil((altura-oy)/h));
+  const onda = Math.floor(Date.now()/900), luzes = [];
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++){
+      const v = celulas[y*estado.largura + x];
+      if (!CELULAS[v]) continue;
+      const [ch, cor, fundo] = aparencia(v, x, y, onda);
+      ctx.drawImage(simbolo(ch, cor, w, h, fundo), ox+x*w, oy+y*h);
+      // à noite as casas também acendem, uma ou outra janela
+      if (LUZES.has(v) || escuro && v === 12 && semente(x, y) % 9 === 0) luzes.push([x, y]);
+    }
+  const entidade = (x, y, ch, cor, inverso) => {
+    // quem está em cima mantém o fundo do terreno, pra não abrir buracos pretos no mapa
+    const v = celulas[y*estado.largura + x];
+    ctx.fillStyle = inverso ? cor : CELULAS[v] ? aparencia(v, x, y, onda)[2] : FUNDO; ctx.fillRect(ox+x*w, oy+y*h, w, h);
+    ctx.drawImage(simbolo(ch, inverso ? FUNDO : cor, w, h), ox+x*w, oy+y*h);
+  };
+  if (andar === 0){
+    // os moradores das vizinhas são só cenário: passeiam em volta da praça de cada uma
+    const passo = Math.floor(Date.now()/1200);
+    estado.cidades.forEach(c => {
+      for (let i = 0; i < Math.min(18, c.gente/6); i++){
+        const s = semente(c.x + i*31, c.y + Math.floor((passo + i)/4)*17);
+        const x = c.x + (s % 21) - 10 + (passo + i) % 3 - 1, y = c.y + ((s >> 6) % 11) - 5;
+        const v = celulas[y*estado.largura + x];
+        if (v === 2 || v === 5 || v === 39) entidade(x, y, '@', '#9a9488');
+      }
+    });
+    estado.caravanas.forEach(([x,y]) => entidade(x, y, 'Ç', '#ffd23f', true));
+  }
+  estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));
+  const gente = estado.habitantes.filter(g => g.andar === andar);
+  gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));
+  gente.forEach(g => {
+    if (g.id === seguido || grupo.has(g.id)) entidade(g.x, g.y, g.crianca ? 'c' : '@', '#f2d675', true);
+    if (zoom >= 16 || g.id === seguido){
+      ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
+      ctx.fillStyle = '#e8e2d0'; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
+    }
+  });
+  if (cursor && (LOTES[modo] && andar === 0 || modo === 'ordenar')){
+    const [lw, lh] = LOTES[modo] || [1, 1];
+    ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 2*dpr;
+    ctx.strokeRect(ox+cursor.x*w, oy+cursor.y*h, lw*w, lh*h);
+  }
+  if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.38)'; ctx.fillRect(0, 0, largura, altura); }
+  if (escuro || andar > 0){
+    ctx.globalCompositeOperation = 'lighter';
+    luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w));
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // um quadro pisca no lugar da notícia que se clicou
+  if (marca && marca.andar === andar && Date.now() < marca.ate && Math.floor(Date.now()/300) % 2 === 0){
+    ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 3*dpr;
+    ctx.strokeRect(ox+(marca.x-2)*w, oy+(marca.y-1)*h, 5*w, 3*h);
+  }
+  if (andar === 0){
+    ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
+    [...estado.lugares, ...estado.cidades].forEach(l => {
+      const x = ox+(l.x+.5)*w, y = oy+l.y*h - 5*dpr, meia = ctx.measureText(l.nome).width/2 + 4*dpr;
+      ctx.fillStyle = 'rgba(13,14,18,.85)'; ctx.fillRect(x - meia, y - 12*dpr, 2*meia, 16*dpr);
+      ctx.fillStyle = '#f2d675'; ctx.fillText(l.nome, x, y);
+    });
+  }
+  desenharMini({largura: largura/w, altura: altura/h});
+}

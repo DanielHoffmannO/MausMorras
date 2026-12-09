@@ -1,0 +1,91 @@
+:root{--bg:#0d0e12;--borda:#4a4a52;--texto:#e8e2d0;--apoio:#9a9488;--destaque:#f2d675;--verde:#6a9b5e;--fonte:"DejaVu Sans Mono","Cascadia Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--borda) var(--bg)}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg);color:var(--texto);font:13px/1.4 var(--fonte);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));overflow:hidden}
+fieldset{border:1px solid var(--borda);margin:0;padding:4px 8px 6px;min-width:0;min-height:0}
+legend{padding:0 6px;color:var(--destaque);text-transform:uppercase;font-size:12px}
+header{grid-column:1/-1}
+.barra{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;border:1px solid var(--borda);padding:4px 8px}
+.direita{margin-left:auto}
+.grupo{display:flex;gap:2px 6px;flex-wrap:wrap}
+[hidden]{display:none!important}
+body.sem-painel{grid-template-columns:minmax(0,1fr)}
+body.sem-painel aside{display:none}
+button{background:none;color:var(--apoio);border:0;padding:1px 2px;font:inherit;cursor:pointer}
+button{white-space:nowrap}
+button::before{content:"[ "}button::after{content:" ]"}
+button:hover{color:var(--texto)}
+button.ativo{background:var(--destaque);color:var(--bg)}
+#numeros,#detalhes{color:var(--apoio)}
+#numeros b,#detalhes b{color:var(--verde);font-weight:normal}
+#numeros .alerta{color:#ff6b6b}
+#detalhes{border:1px solid var(--borda);border-top:0;padding:3px 8px;font-size:12px}
+#legenda{position:absolute;left:6px;top:6px;max-width:min(440px,70%);padding:6px 10px;border:1px solid var(--borda);background:rgba(13,14,18,.94);color:var(--apoio);font-size:12px}
+#mapa{display:flex;padding:2px 4px 4px}
+#palco{position:relative;flex:1;min-width:0;min-height:0;height:100%}
+#clima{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#mini{position:absolute;right:6px;top:6px;width:180px;border:1px solid var(--borda);background:var(--bg);touch-action:none;cursor:pointer}
+#alternar{position:absolute;right:6px;bottom:6px;background:rgba(13,14,18,.85);font-size:12px}
+aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.caixa{border:1px solid var(--borda);padding:3px 8px}
+.caixa>summary{color:var(--destaque);text-transform:uppercase;font-size:12px;margin:0;cursor:pointer}
+.caixa[open]{padding-bottom:6px}
+#ficha b{font-weight:normal;color:var(--destaque)}
+#ficha span{color:var(--apoio);display:block}
+#cursor:empty{display:none}
+#decisao{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(430px,92%);padding:8px 12px;border:2px solid var(--destaque);background:rgba(13,14,18,.96);z-index:2}
+#decisao b{font-weight:normal;color:var(--destaque);text-transform:uppercase}
+#decisao p{margin:4px 0 8px}
+#decisao button{color:var(--texto)}
+#decisao progress{display:block;width:100%;height:3px;margin-top:8px;accent-color:var(--destaque)}
+#cursor{position:absolute;left:6px;bottom:6px;padding:1px 6px;background:rgba(13,14,18,.85);color:var(--apoio);font-size:12px;pointer-events:none;max-width:90%}
+details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
+#dica{color:var(--apoio);font-size:12px;margin-top:4px}
+#cronica{max-height:180px;overflow:auto;color:var(--apoio);font-size:12px;margin-top:4px}
+#cronica div[data-lugar]{cursor:pointer;color:var(--texto)}
+#cronica div[data-lugar]:hover{background:#25262e}
+#cronica div[data-lugar]::before{content:"› ";color:var(--destaque)}
+#herois{max-height:40vh;overflow:auto;font-size:12px;margin-top:4px;color:var(--apoio)}
+#herois b{font-weight:normal;color:var(--destaque);display:block;margin-top:4px}
+#herois div[data-id]{cursor:pointer;color:var(--texto)}
+#herois div[data-id]:hover{background:#25262e}
+#chefes{font-size:12px;margin-top:4px}
+#chefes .chefe{padding:3px 0;border-bottom:1px solid #25262e}
+#chefes .chefe span.barra-vida{display:block;color:#ff6b6b}
+#chefes .chefe b{font-weight:normal;color:var(--destaque)}
+#chefes .chefe span{color:var(--apoio)}
+#chefes .acoes{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:2px}
+#chefes .expedicao{margin-top:6px;color:var(--texto)}
+#cidades{font-size:12px;margin-top:4px}
+#cidades div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:2px 0}
+#cidades b{font-weight:normal;cursor:pointer;color:var(--destaque)}
+#cidades span{color:var(--apoio)}
+#lista{max-height:45vh;overflow:auto;margin:4px -8px 0}
+#lista div{padding:0 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+#lista b{font-weight:normal;overflow:hidden;text-overflow:ellipsis}
+#lista div:hover,#lista div.ativo{background:#25262e}
+#lista div.ativo b::before{content:"> "}
+#lista span{color:var(--apoio);font-size:12px}
+/* dedo: alvos maiores */
+@media (pointer:coarse){
+  button{padding:8px 10px;font-size:14px}
+  .caixa>summary{padding:8px 0}
+  #lista div,#herois div[data-id]{padding:7px 8px}
+  #cronica div[data-lugar]{padding:5px 0}
+  #decisao button{padding:11px 16px;font-size:15px}
+}
+/* celular: o painel vira uma gaveta embaixo, fechada de início */
+@media (max-width:760px){
+  body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+  #mini{width:110px}
+  aside{position:fixed;left:0;right:0;bottom:0;max-height:55vh;background:var(--bg);border-top:2px solid var(--destaque);padding:6px;z-index:5}
+  .barra{gap:4px 10px}
+  .barra .grupo{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+  #numeros{flex-basis:100%;font-size:12px}
+  .direita{margin-left:0;gap:4px 6px}
+  #legenda{max-width:92%}
+  /* sem os colchetes, que não cabem: caixinhas */
+  button{white-space:nowrap;border:1px solid var(--borda);padding:6px 9px}
+  button::before,button::after{content:none}
+}

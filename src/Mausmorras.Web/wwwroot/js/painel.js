@@ -1,0 +1,168 @@
+function botoes(el, itens){
+  while (el.children.length < itens.length) el.appendChild(document.createElement('button'));
+  while (el.children.length > itens.length) el.lastChild.remove();
+  itens.forEach((it, i) => { const b = el.children[i]; b.textContent = it.texto; b.className = it.ativo ? 'ativo' : ''; b.onpointerdown = it.clique; });
+}
+// "rótulo 12" vira rótulo apagado com o número aceso
+const comNumeros = itens => itens.map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
+function atualizarAndares(d){
+  // na barra só aparece cada masmorra; os andares dela surgem quando se entra
+  const masmorra = andar ? d.andares[andar].nome[0] : null;
+  const letras = [...new Set(d.andares.slice(1).map(a => a.nome[0]))];
+  const daLetra = l => d.andares.map((a,i) => ({...a, i})).filter(a => a.i && a.nome[0] === l);
+  const ir = i => () => { seguido = null; irPara(i); };
+  botoes($('andares'), [{texto:'Vila', ativo:andar===0, clique:ir(0)},
+    ...letras.map(l => ({texto:'▼'+l, ativo:masmorra===l, clique:ir(daLetra(l)[0].i)}))]);
+  botoes($('subandares'), masmorra ? daLetra(masmorra).map(a => ({texto:a.nome+' '+a.explorado+'%'+(a.gente ? ' · '+a.gente : ''), ativo:a.i===andar, clique:ir(a.i)})) : []);
+}
+function atualizar(){
+  const d = estado;
+  atualizarAndares(d);
+  perguntar(d.decisao);
+  botoes($('velocidades'), [['❚❚',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
+  $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida,'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')+(d.clima ? ' · '+['','chuva','neve','tempestade'][d.clima] : '')])
+    + (d.expedicaoTotal ? ' · <span style="color:var(--destaque)">⚔ expedição '+d.expedicaoTotal+'</span>' : '')
+    + (andar === 0 && d.invasores > 5 ? ' · <span class="alerta">‼ vila sob ataque</span>' : '');
+  if (hud.mais) $('detalhes').innerHTML = comNumeros([d.era.toUpperCase(),'crianças '+d.criancas,'guerreiras '+d.guerreiras,'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'expedição '+d.expedicao,'ameaça ×'+d.ameaca,'casas de pedra '+d.casasDePedra,'invasores '+d.invasores,'invasões '+d.invasoes,'chefes abatidos '+d.chefes,'abates '+d.abates,'mortes '+d.mortes]);
+  if (hud.mais) $('detalhes').innerHTML += '<br>próxima obra: ' + d.proximaObra;
+  $('titulo').textContent = andar ? 'Caverna ' + d.andares[andar].nome : 'Vila';
+  const h = d.habitantes.find(h => h.id === seguido);
+  for (const id of [...grupo]) if (!d.habitantes.some(g => g.id === id)) grupo.delete(id);
+  $('selecionado').hidden = !seguido && !grupo.size;
+  $('ficha-grupo').hidden = !grupo.size;
+  $('ficha').hidden = !seguido;
+  if (grupo.size) $('ficha-grupo').textContent = `Grupo: ${grupo.size} pessoas` + (seguido ? '' : ' · ordene no mapa (modo Ordenar)');
+  if (seguido) fichaDe(h, d);
+  // com a gaveta fechada, um resumo do selecionado fica no rodapé do mapa
+  if (estreito() && !hud.painel && h) $('cursor').textContent = `${h.nome} · ${h.acao} · vida ${h.vida}/${h.vidaMaxima}`;
+  if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
+  ferramentas(h);
+  if (hud.cronica) noticiar(d.cronica);
+  $('total').textContent = d.vivos;
+  if (hud.herois) homenagear(d);
+  $('n-chefes').textContent = d.chefesVivos.length;
+  if (hud.chefes) enfrentar(d);
+  if (hud.cidades) vizinhar(d.cidades);
+  if (hud.gente) listar(d);
+}
+function perguntar(q){
+  $('decisao').hidden = !q;
+  if (!q) return;
+  $('d-titulo').textContent = q.titulo;
+  $('d-texto').textContent = q.texto;
+  $('d-prazo').value = q.resta;
+  for (const [botao, texto, aceitar] of [['d-sim', q.aceitar, 1], ['d-nao', q.recusar, 0]]){
+    $(botao).textContent = texto;
+    $(botao).onpointerdown = () => { enviar({cmd:'decidir', id:q.id, aceitar}); $('decisao').hidden = true; };
+  }
+}
+let noticiado = '', marca = null;
+function noticiar(cronica){
+  // só refaz quando há notícia nova, senão o clique se perde no meio da troca
+  const chave = JSON.stringify(cronica);
+  if (chave === noticiado) return;
+  noticiado = chave;
+  $('cronica').replaceChildren(...cronica.map(({texto, onde}) => {
+    const l = Object.assign(document.createElement('div'), {textContent:texto});
+    if (onde){ l.dataset.lugar = '1'; l.title = 'ir até lá'; l.onpointerdown = () => visitar(onde); }
+    return l;
+  }));
+}
+const estreito = () => innerWidth <= 760;
+function visitar({andar:n, x, y}){
+  seguido = null;
+  if (estreito() && hud.painel){ hud.painel = false; arrumar(); }
+  irPara(n, false);
+  centro = {x:x+.5, y:y+.5};
+  zoom = Math.max(zoom, 11);
+  marca = {andar:n, x, y, ate:Date.now() + 5000};
+  sujo = true;
+}
+let enfrentado = '';
+function enfrentar(d){
+  const chave = JSON.stringify([d.chefesVivos.map(c => [c.nome, c.andar, c.vida]), d.expedicaoTotal, d.expedicaoAndar, d.furiaAcesa, d.tesouro >= 300]);
+  if (chave === enfrentado) return;
+  enfrentado = chave;
+  const el = (tipo, textContent, classe) => Object.assign(document.createElement(tipo), {textContent, className:classe || ''});
+  const botao = (texto, clique, dica) => Object.assign(el('button', texto), {title:dica || '', onpointerdown:clique});
+  const linhas = d.chefesVivos.map(c => {
+    const cheios = Math.max(0, Math.min(8, Math.round(8 * c.vida / c.vidaMaxima)));
+    const linha = el('div', '', 'chefe');
+    const acoes = el('div', '', 'acoes');
+    acoes.append(botao('ver', () => visitar({andar:c.andar, x:c.x, y:c.y}), 'ir até lá'));
+    if (!d.expedicaoTotal) acoes.append(botao('enviar guerreiras', () => enviar({cmd:'expedicao', andar:c.andar}), 'manda a elite descansada enfrentar este chefe'));
+    const nome = el('b', c.nome), vida = el('span', ' ' + '█'.repeat(cheios) + '░'.repeat(8 - cheios) + ` ${Math.round(100*c.vida/c.vidaMaxima)}%`, 'barra-vida');
+    linha.append(nome, el('span', ' · ' + c.onde + ' '), vida, acoes);
+    return linha;
+  });
+  if (d.expedicaoTotal){
+    const alvo = d.expedicaoAndar === 0 ? 'a mata' : 'a caverna ' + d.andares[d.expedicaoAndar]?.nome;
+    const caixa = el('div', `⚔ ${d.expedicaoTotal} guerreiras em marcha para ${alvo}${d.furiaAcesa ? ' · em fúria' : ''}`, 'expedicao');
+    const acoes = el('div', '', 'acoes');
+    acoes.append(botao('fúria · 300', () => enviar({cmd:'furia'}), 'cura a expedição e a deixa mais forte por um tempo'), botao('chamar de volta', () => enviar({cmd:'retirada'})));
+    caixa.append(acoes);
+    linhas.push(caixa);
+  }
+  $('chefes').replaceChildren(...(linhas.length ? linhas : [el('div', 'Nenhum chefe à vista.')]));
+}
+let vizinhado = '';
+function vizinhar(cidades){
+  const chave = JSON.stringify(cidades);
+  if (chave === vizinhado) return;
+  vizinhado = chave;
+  const el = (tipo, textContent) => Object.assign(document.createElement(tipo), {textContent});
+  $('cidades').replaceChildren(...cidades.map(c => {
+    const nome = el('b', c.nome), presente = el('button', 'presente · 200');
+    nome.title = 'ir até lá'; nome.onpointerdown = () => visitar({andar:0, x:c.x, y:c.y});
+    presente.title = 'mandar 200 de comida'; presente.onpointerdown = () => enviar({cmd:'presente', cidade:c.nome});
+    const linha = document.createElement('div');
+    linha.append(nome, el('span', `${c.estagio} · ${c.gente} hab.`), presente);
+    return linha;
+  }));
+}
+let homenageado = '';
+function homenagear(d){
+  const vivos = d.habitantes.filter(h => h.titulo).sort((a,b) => b.chefes - a.chefes || b.nivel - a.nivel).slice(0, 10);
+  const chave = JSON.stringify([vivos.map(h => [h.id, h.titulo, h.chefes]), d.memoria]);
+  if (chave === homenageado) return;
+  homenageado = chave;
+  const linha = (tipo, textContent) => Object.assign(document.createElement(tipo), {textContent});
+  const chefes = n => n + (n === 1 ? ' chefe' : ' chefes');
+  $('herois').replaceChildren(
+    linha('b', '★ Vivos'),
+    ...(vivos.length ? vivos.map(h => {
+      const l = linha('div', `${h.nome}, ${h.titulo} · ${chefes(h.chefes)}`);
+      l.dataset.id = h.id; l.onpointerdown = () => seguir(h.id);
+      return l;
+    }) : [linha('div', 'Ninguém derrubou um chefe ainda.')]),
+    linha('b', '† Na memória'),
+    ...(d.memoria.length ? d.memoria.map(m => linha('div', `${m.nome}${m.titulo ? ', ' + m.titulo : ''} · nível ${m.nivel} · morreu ${m.como} no dia ${m.dia}`))
+      : [linha('div', 'A vila ainda não perdeu nenhum grande.')]));
+}
+function fichaDe(h, d){
+  const linha = (tipo, texto) => Object.assign(document.createElement(tipo), {textContent:texto});
+  if (!h) return $('ficha').replaceChildren(linha('span', 'Não está mais entre nós.'));
+  const onde = h.andar ? 'caverna ' + d.andares[h.andar].nome : 'vila';
+  $('ficha').replaceChildren(linha('b', h.titulo ? `★ ${h.nome}, ${h.titulo}` : h.nome),
+    linha('span', `${h.crianca ? 'Criança' : OFICIOS[h.oficio][0]} · ${h.idade} anos · nível ${h.nivel}`),
+    linha('span', `vida ${h.vida}/${h.vidaMaxima} · fome ${h.fome} · arma +${h.arma} · armadura +${h.armadura}`),
+    linha('span', `${h.acao} (${onde})${h.expedicao ? ' · em expedição' : ''}`));
+}
+function listar(d){
+  const lista = $('lista'), gente = [...d.habitantes].sort((a,b) => b.nivel - a.nivel || a.id - b.id);
+  while (lista.children.length < gente.length){ const l = document.createElement('div'); l.append(document.createElement('b'), document.createElement('span')); lista.appendChild(l); }
+  while (lista.children.length > gente.length) lista.lastChild.remove();
+  gente.forEach((g, i) => { const l = lista.children[i]; l.className = g.id === seguido ? 'ativo' : ''; l.firstChild.textContent = (g.titulo ? '★ ' : '') + g.nome; l.firstChild.style.color = OFICIOS[g.oficio][1]; l.lastChild.textContent = 'nv '+g.nivel+' · '+g.acao; l.onpointerdown = () => seguir(g.id); });
+}
+function ferramentas(h){
+  botoes($('modos'), MODOS.map(([texto, m]) => ({texto, ativo:modo===m, clique:() => { modo = m; sujo = true; if (estado) atualizar(); }})));
+  if (estado) botoes($('focos'), estado.focos.map((nome, i) => ({texto:nome, ativo:estado.foco===i, clique:() => enviar({cmd:'foco', opcao:i})})));
+  if (estado){ botoes($('decretos'), estado.decretos.map((nome, i) => ({texto:nome, ativo:estado.decreto===i, clique:() => enviar({cmd:'decreto', opcao:i})}))); $('decreto-texto').textContent = '· ' + estado.decretosTexto[estado.decreto]; }
+  $('dica').textContent = DICAS[modo] + (modo === 'ordenar' ? (grupo.size ? ' (mandando o grupo de ' + grupo.size + ')' : h ? ' (mandando ' + h.nome + ')' : '') : '');
+  const emGrupo = grupo.size > 0;
+  const oficios = emGrupo ? OFICIOS.map((o, i) => ({texto:o[0], clique:() => enviar({cmd:'grupooficio', ids:[...grupo].join(','), oficio:i})})) : h && !h.crianca ? OFICIOS.map((o, i) => ({texto:o[0], ativo:h.oficio===i, clique:() => enviar({cmd:'oficio', id:seguido, oficio:i})})) : [];
+  $('oficios').style.display = oficios.length ? '' : 'none';
+  if (oficios.length) botoes($('oficios'), oficios);
+  if (!$('poderes').children.length) botoes($('poderes'), [...PODERES.map(([texto, nome]) => ({texto, clique:() => enviar({cmd:'poder', nome})})),
+    {texto:'Novo mundo', clique:() => { if (confirm('Apagar este mundo e começar outro?')) { seguido = null; recentrar = true; irPara(0); enviar({cmd:'novo'}); } }}]);
+}

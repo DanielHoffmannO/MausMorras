@@ -1,0 +1,18 @@
+const FONTE = getComputedStyle(document.body).fontFamily;
+const $ = id => document.getElementById(id);
+const tela = $('tela'), ctx = tela.getContext('2d');
+const mini = $('mini'), ctxMini = mini.getContext('2d');
+const terreno = document.createElement('canvas');
+let mostrarMini = true, mapaNovo = true;
+// o que a pessoa deixou aberto, lembrado por este navegador
+let hud = {mais:false, painel:innerWidth > 760, mini:true, ferramentas:false, cronica:true, herois:false, cidades:true, chefes:true, gente:false};
+try { Object.assign(hud, JSON.parse(localStorage.getItem('mausmorras-hud'))); } catch {}
+mostrarMini = hud.mini;
+function lembrar(){ try { localStorage.setItem('mausmorras-hud', JSON.stringify(hud)); } catch {} }
+let celulas = null, sujo = true;
+const atlas = new Map();
+const grupo = new Set();
+let mapaRemendos = null;
+let estado = null, andar = 0, seguido = null, ws = null, modo = 'selecionar', cursor = null, recentrar = true;
+let zoom = 10, centro = {x:120, y:80};
+
