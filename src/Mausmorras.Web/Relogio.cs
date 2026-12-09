@@ -72,6 +72,7 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                 case "oficio" when Enum.IsDefined(typeof(Oficio), Inteiro("oficio")):
                     _mundo.MudarOficio(Inteiro("id"), (Oficio)Inteiro("oficio"));
                     break;
+                case "decidir": _mundo.Decidir(Inteiro("id"), Inteiro("aceitar") == 1); break;
                 case "novo": _mundo = new Mundo(Environment.TickCount); break;
             }
     }

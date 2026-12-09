@@ -45,6 +45,7 @@ public sealed partial class Mundo
         ManterCampos();
 
         AvancarTempo();
+        CuidarDasDecisoes();
         foreach (var h in Habitantes.ToArray()) Agir(h);
         for (var n = 0; n < Andares.Count; n++) MoverMonstros(n);
         EnterrarMortos();

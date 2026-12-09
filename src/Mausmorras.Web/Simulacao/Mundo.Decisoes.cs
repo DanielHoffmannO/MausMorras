@@ -1,0 +1,129 @@
+namespace Mausmorras.Web.Simulacao;
+
+/// <summary>Uma escolha que a vila deixa na mão de quem joga. A segunda opção é a prudente: vale se o prazo acabar.</summary>
+public sealed record Decisao(int Id, string Titulo, string Texto, string Aceitar, string Recusar, long Prazo);
+
+/// <summary>De vez em quando acontece algo que a vila não resolve sozinha.</summary>
+public sealed partial class Mundo
+{
+    public const int PrazoDaDecisao = 450;
+    private const int PrecoDoBau = 500, ComidaDaFesta = 300, ComidaDoResgate = 100;
+
+    private int _decisoes;
+    private Action<bool>? _efeito;
+
+    /// <summary>Não vai pro save: um reinício só perde a pergunta que estava na tela.</summary>
+    public Decisao? DecisaoPendente { get; private set; }
+
+    private void CuidarDasDecisoes()
+    {
+        if (DecisaoPendente is { } d)
+        {
+            if (Ciclo >= d.Prazo) Decidir(d.Id, aceitar: false);
+        }
+        else if (Ciclo % CiclosPorDia == 150 && _random.Next(2) == 0) Perguntar();
+    }
+
+    /// <summary>Sorteia entre as situações que fazem sentido agora.</summary>
+    private void Perguntar()
+    {
+        var possiveis = new List<Action> { ChegamRefugiados };
+        if (Tesouro >= PrecoDoBau) possiveis.Add(ApareceMercador);
+        if (Comida >= ComidaDaFesta + 200) possiveis.Add(PedemFesta);
+        if (Comida >= ComidaDoResgate && Habitantes.Any(h => h.Andar > 0)) possiveis.Add(PedemSocorro);
+        possiveis[_random.Next(possiveis.Count)]();
+    }
+
+    private void Propor(string titulo, string texto, string aceitar, string recusar, Action<bool> efeito)
+    {
+        DecisaoPendente = new Decisao(++_decisoes, titulo, texto, aceitar, recusar, Ciclo + PrazoDaDecisao);
+        _efeito = efeito;
+    }
+
+    public void Decidir(int id, bool aceitar)
+    {
+        if (DecisaoPendente is not { } d || d.Id != id) return;
+        DecisaoPendente = null;
+        var efeito = _efeito;
+        _efeito = null;
+        efeito?.Invoke(aceitar);
+    }
+
+    private void ChegamRefugiados()
+    {
+        var quantos = _random.Next(4, 11);
+        Propor("Gente no portão", $"{quantos} refugiados pedem abrigo. Comem do celeiro, e ninguém sabe o que trazem consigo.",
+            "Acolher", "Mandar seguir", aceitar =>
+            {
+                if (!aceitar) { Anotar("Os refugiados seguem viagem."); return; }
+                for (var i = 0; i < quantos && Habitantes.Count < LimiteMaximoDePessoas; i++) Habitantes.Add(NovoHabitante(crianca: false));
+                Comida = Math.Max(0, Comida - quantos * 20);
+                if (_random.Next(4) != 0) { Anotar($"** {quantos} refugiados ganham um lar na vila. **"); return; }
+                foreach (var h in Habitantes.Where(_ => _random.Next(5) == 0)) Ferir(h, 0.5, "da febre dos refugiados");
+                Anotar($"!! Os {quantos} acolhidos trouxeram uma febre.");
+            });
+    }
+
+    private void ApareceMercador()
+    {
+        Propor("Mercador encapuzado", $"Vende um baú trancado por {PrecoDoBau} de tesouro e jura que há armas dentro.",
+            "Comprar", "Recusar", aceitar =>
+            {
+                if (!aceitar) { Anotar("O mercador encapuzado vai embora resmungando."); return; }
+                if (Tesouro < PrecoDoBau) { Anotar("Já não há tesouro pra pagar o mercador."); return; }
+                Tesouro -= PrecoDoBau;
+                if (_random.Next(3) == 0) { Anotar("!! O baú era um chamariz: monstros vêm atrás dele!"); Invadir(); return; }
+                var armadas = Habitantes.Where(h => h.Oficio == Oficio.Guerreira && !h.Crianca).OrderBy(h => h.Arma + h.Armadura).Take(10).ToList();
+                foreach (var h in armadas)
+                {
+                    h.Arma = Math.Min(8, h.Arma + 2);
+                    h.Armadura = Math.Min(8, h.Armadura + 1);
+                }
+                Anotar($"** O baú era bom: {armadas.Count} guerreiras saem armadas. **");
+            });
+    }
+
+    private void PedemFesta()
+    {
+        Propor("A praça quer festa", $"Uma festa gasta {ComidaDaFesta} de comida; todos se fartam e aprendem uns com os outros.",
+            "Festejar", "Guardar comida", aceitar =>
+            {
+                if (!aceitar) { Anotar("A festa fica pra depois."); return; }
+                Comida = Math.Max(0, Comida - ComidaDaFesta);
+                foreach (var h in Habitantes)
+                {
+                    h.Fome = 0;
+                    if (!h.Crianca) GanharExperiencia(h, h.Nivel * 2);
+                }
+                Anotar("** A vila festeja até o amanhecer. **");
+            });
+    }
+
+    private void PedemSocorro()
+    {
+        var abaixo = Habitantes.Where(h => h.Andar > 0).ToList();
+        var andar = abaixo[_random.Next(abaixo.Count)].Andar;
+        var presos = abaixo.Where(h => h.Andar == andar).Take(5).Select(h => h.Id).ToHashSet();
+        var nome = Andares[andar].Nome;
+        Propor("Sinais de fumaça", $"{presos.Count} dos nossos estão cercados na caverna {nome}. O resgate custa {ComidaDoResgate} de comida.",
+            "Resgatar", "Que se virem", aceitar =>
+            {
+                var vivos = Habitantes.Where(h => presos.Contains(h.Id) && h.Andar == andar).ToList();
+                if (!aceitar)
+                {
+                    foreach (var h in vivos) Ferir(h, 0.6, "sem socorro");
+                    Anotar($"!! Ninguém desce pra ajudar os cercados em {nome}.");
+                    return;
+                }
+                Comida = Math.Max(0, Comida - ComidaDoResgate);
+                foreach (var h in vivos)
+                {
+                    Interromper(h);
+                    Mudar(h, 0, Andares[0].Chegada);
+                    h.Vida = h.VidaMaxima;
+                    h.Fome = 0;
+                }
+                Anotar($"** O resgate traz {vivos.Count} de volta da caverna {nome}. **");
+            });
+    }
+}

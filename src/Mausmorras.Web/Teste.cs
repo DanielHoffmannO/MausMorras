@@ -57,6 +57,16 @@ static class Teste
             mundo.ConstruirEm(tipo, new Posicao(praca.X + 25, praca.Y + 20));
         for (var i = 0; i < 100; i++) mundo.Avancar();
 
+        // responde um punhado de decisões, aceitando e recusando
+        for (int i = 0, respondidas = 0; i < 20000 && respondidas < 12; i++)
+        {
+            mundo.Avancar();
+            if (mundo.DecisaoPendente is not { } d) continue;
+            mundo.Decidir(d.Id, aceitar: respondidas++ % 3 != 2);
+            if (mundo.DecisaoPendente is not null) throw new InvalidOperationException("a decisão não saiu da tela");
+        }
+        Console.WriteLine("decisões ok · " + string.Join(" | ", mundo.Cronica.Where(l => l.Contains("refugiado") || l.Contains("baú") || l.Contains("festa") || l.Contains("resgate") || l.Contains("mercador")).TakeLast(5)));
+
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
         if (!carregado.Salvar().AsSpan().SequenceEqual(dados)) throw new InvalidOperationException("o save não volta igual");

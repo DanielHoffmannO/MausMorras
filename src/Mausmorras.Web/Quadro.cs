@@ -19,6 +19,9 @@ static class Quadro
             lugares = mundo.Andares[0].Descidas
                 .Select(d => new { x = d.Key.X, y = d.Key.Y, nome = "Masmorra " + mundo.Andares[d.Value].Nome[..1] }).ToArray(),
             velocidade,
+            decisao = mundo.DecisaoPendente is { } d
+                ? new { d.Id, d.Titulo, d.Texto, d.Aceitar, d.Recusar, resta = Math.Max(0, 100 * (d.Prazo - mundo.Ciclo) / Mundo.PrazoDaDecisao) }
+                : null,
             dia = mundo.Dia,
             noite = mundo.Noite,
             estacao = mundo.Estacao.ToString(),
