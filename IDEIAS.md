@@ -16,18 +16,17 @@ O jogo de terminal continua como está.
 
 | # | Ideia | Por que acrescenta | Tamanho |
 |---|-------|--------------------|---------|
-| 1 | **Mais interações** com pessoas, cidades e lugares (pedido) | Quem joga age, não só assiste | médio |
-| 2 | **Mapas novos**: outros tipos de masmorra e de região (pedido) | Lugares diferentes para descobrir | grande |
-| 3 | **Bichos de caça** na mata (cervo, javali) | Mais vida no mapa e outra fonte de comida | médio |
-| 4 | **Barcos e píer** no rio e nos lagos | Dá função ao rio | médio |
-| 5 | **Estações com festas e feiras**: festival da colheita, feira do inverno, com efeito e decisão | O ano ganha ritmo e datas para esperar | médio |
-| 6 | **Guerras entre cidades vizinhas** que o jogador pode apaziguar ou aproveitar | As cidades deixam de ser só números | grande |
-| 7 | **Pesquisa e oficinas** (arco, aço, medicina) com custo e prazo | Dá um rumo de longo prazo à vila | médio |
-| 8 | **Missões do mapa**: ruínas com enigmas, covis de bandidos, caravanas a escoltar | Motivo para explorar além do dragão | médio |
-| 9 | **Casamentos, rivalidades e linhagens** que aparecem na crônica | Pessoas com história própria | médio |
-| 10 | **Modo foto/replay**: guardar o resumo de cada dia e mostrar um gráfico da vila | Ver a história do mundo | pequeno |
+| 1 | **Masmorra de lava** (vulcão com chefe e células próprias) | Segundo tema de masmorra, além do gelo | grande |
+| 2 | **Casamentos, rivalidades e linhagens** que aparecem na crônica | Pessoas com história própria | médio |
+| 3 | **Modo foto/replay**: resumo de cada dia e gráfico da vila | Ver a história do mundo | pequeno |
+| 4 | **Acabamento visual**: símbolos do pântano mais claros, câmera sem faixa preta, cartão de diplomacia sem tapar alertas, legenda com gelo | Leitura melhor do mapa | pequeno |
+| 5 | **Pesquisa nova** (arcos, aço) e oficinas que mudam o combate | Rumo de longo prazo à vila | médio |
+| 6 | **Aliadas mandam reforços** em invasão e caravanas de cidades em guerra são suspensas | Diplomacia com consequência | médio |
+| 7 | **Bichos de pesca e pesca em barco no mar/lagos de outras cidades** | Dá vida às outras cidades | médio |
 
 ## Feitas
+
+- Rodadas 11-13: mais interações (diplomacia, templo, torre), caça, barcos e píer, pântanos e seus bichos, festas e pesquisa, guerras e missões, Gruta Gelada, acabamento de tela.
 
 - Mapa com rio, pontes, estradas, praias, flores, ruínas com tesouro, estações, luzes à noite e mini-mapa.
 - Tela mais limpa: topo curto, legenda no `?`, painéis que abrem e fecham.
