@@ -121,7 +121,7 @@ function desenharMini(vista){
   ctxMini.fillStyle = FUNDO; ctxMini.fillRect(0, 0, L, alto);
   ctxMini.drawImage(terreno, 0, 0, L, alto);
   const ponto = (x, y, cor, t) => { ctxMini.fillStyle = cor; ctxMini.fillRect(x - t/2, y*PROPORCAO - t/2, t, t); };
-  estado.monstros.forEach(([x,y,e]) => ponto(x, y, '#ff4d4d', e === 4 || e >= 7 ? 9 : 3));
+  estado.monstros.forEach(([x,y,e]) => ponto(x, y, '#ff4d4d', e === 4 || (e >= 7 && e !== 17) ? 9 : 3));
   estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? '#f2d675' : '#fff', g.id === seguido ? 9 : 3); });
   if (andar === 0){
     estado.cidades.forEach(c => ponto(c.x, c.y, '#f2d675', 12));

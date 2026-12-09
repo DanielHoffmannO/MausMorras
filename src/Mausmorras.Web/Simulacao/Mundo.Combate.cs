@@ -47,6 +47,7 @@ public sealed partial class Mundo
     private void MoverMonstros(int n)
     {
         if (Monstros[n].Count == 0) return;
+        if (n == 0) ManterBandos();
         var andar = Andares[n];
         // as presas num índice de blocos de 32x32: um monstro só olha os blocos em volta (o faro dele não passa de 20)
         var blocos = new Dictionary<int, List<Habitante>>();
@@ -72,6 +73,8 @@ public sealed partial class Mundo
                             if (d < melhor) { melhor = d; presa = h; }
                         }
             var distancia = presa is null ? int.MaxValue : Distancia(presa.Posicao, m.Posicao);
+
+            if (n == 0 && m.Especie == Especie.Lobo && ComportarLobo(m, presa, distancia, andar, blocos)) continue;
 
             if (distancia <= 1)
             {

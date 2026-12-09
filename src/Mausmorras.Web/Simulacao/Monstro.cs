@@ -13,6 +13,11 @@ public sealed class Monstro
     /// <summary>A que distância (em passos) ele sente uma presa.</summary>
     public int Faro { get; init; }
     public bool Invasor { get; init; }
+    // matilha: só existe na memória (ao carregar o save os bandos são refeitos)
+    [System.Text.Json.Serialization.JsonIgnore] public Bando? Bando { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public int Alerta { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public int Foge { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public bool EhAlfa => Bando is { } b && b.Alfa == this;
 
     /// <param name="ameaca">Multiplica vida e força: os monstros crescem junto com a vila.</param>
     public static Monstro Criar(Especie especie, Posicao posicao, double ameaca, bool invasor = false)

@@ -249,6 +249,7 @@ public sealed partial class Mundo
         foreach (var (especie, quantos, longe) in bando)
         {
             var faltam = quantos - Monstros[0].Count(m => m.Especie == especie);
+            if (especie == Especie.Lobo) { RepovoarLobos(faltam, longe, tudoDeUmaVez); continue; }
             // na carga inicial nasce tudo; depois, um de cada vez, pra a mata se recompor devagar
             for (var i = 0; i < (tudoDeUmaVez ? faltam : Math.Min(1, faltam)); i++)
             {
