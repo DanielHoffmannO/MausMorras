@@ -11,7 +11,7 @@ public sealed partial class Mundo
         if (Madeira >= lenha) { Madeira -= lenha; return; }
 
         Madeira = 0;
-        foreach (var h in Habitantes.Where(h => h.Andar == 0)) Ferir(h, 0.2, "de frio");
+        foreach (var h in Habitantes.Where(h => h.Andar == 0)) Ferir(h, Pesquisado(1) ? 0.1 : 0.2, "de frio");
         Anotar("!! Falta lenha: a vila passa frio.");
     }
 
@@ -23,7 +23,7 @@ public sealed partial class Mundo
         {
             case 0:
                 var doentes = Habitantes.Where(_ => _random.Next(4) == 0).ToList();
-                foreach (var h in doentes) Ferir(h, TemEnfermaria ? 0.5 : 0.8, "da peste");
+                foreach (var h in doentes) Ferir(h, (TemEnfermaria ? 0.5 : 0.8) * (Pesquisado(1) ? 0.5 : 1), "da peste");
                 Anotar($"!! PESTE: {doentes.Count} adoecem{(TemEnfermaria ? "; a enfermaria faz o que pode" : "")}.");
                 break;
             case 1:

@@ -36,6 +36,7 @@ function atualizar(){
   if (seguido) fichaDe(h, d);
   if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
   ferramentas(h);
+  painelPesquisa();
   if (hud.cronica) noticiar(d.cronica);
   $('total').textContent = d.vivos;
   if (hud.herois) homenagear(d);
@@ -232,4 +233,13 @@ function abrirLugar(alvo){
   $('palco').append(cartao);
   cartaoDoLugar = cartao;
   return true;
+}
+// ---- festas e pesquisa ----
+function painelPesquisa(){
+  if (!estado || !estado.pesquisas) return;
+  $('festa').textContent = estado.festa ? 'Em festa: ' + estado.festa : 'Festa no dia 4 de cada estação.';
+  botoes($('pesquisas'), estado.pesquisas.map((p, i) => ({
+    texto: p.nome + (p.pronta ? ' ✔' : estado.pesquisaAtual === i ? ' (' + estado.pesquisaRestam + ' dias)' : ' · ' + [p.tesouro && p.tesouro + ' tesouro', p.madeira && p.madeira + ' madeira', p.dias + ' dias'].filter(Boolean).join(', ')),
+    ativo: estado.pesquisaAtual === i, clique: () => { if (!p.pronta && estado.pesquisaAtual < 0) enviar({cmd:'pesquisar', opcao:i}); } })));
+  $('pesquisas').title = estado.pesquisas.map(p => p.nome + ': ' + p.efeito).join('\n');
 }

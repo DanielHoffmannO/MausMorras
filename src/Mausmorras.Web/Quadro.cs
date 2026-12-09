@@ -94,7 +94,11 @@ static class Quadro
             cronica = mundo.Cronica.Reverse().Select(texto => new { texto, onde = mundo.OndeFoi(texto) }).ToArray(),
             diplomacia = mundo.Cidades.Select(c => new { c.Nome, c.Aliada, rancor = c.RancorAte > mundo.Ciclo, pronta = mundo.Ciclo >= c.ProximaDiplomacia }).ToArray(),
             bencaoPronta = mundo.BencaoPronta,
-            reforcadas = mundo.Reforcadas.Select(p => new[] { p.X, p.Y }).ToArray()
+            reforcadas = mundo.Reforcadas.Select(p => new[] { p.X, p.Y }).ToArray(),
+            festa = mundo.EmFesta ? Mundo.NomesDasFestas[mundo.FestaTipo] : null,
+            pesquisas = Mundo.Pesquisas.Select((p, i) => new { p.Nome, p.Efeito, p.Madeira, p.Tesouro, p.Dias, pronta = mundo.Pesquisado(i) }).ToArray(),
+            pesquisaAtual = mundo.PesquisaAtual,
+            pesquisaRestam = mundo.PesquisaAtual < 0 ? 0 : (int)Math.Ceiling((mundo.PesquisaPronta - mundo.Ciclo) / (double)Mundo.CiclosPorDia)
         };
     }
 

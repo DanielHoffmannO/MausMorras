@@ -24,7 +24,8 @@ public sealed partial class Mundo
         List<AndarSalvo> Andares, List<Habitante> Habitantes, List<List<Monstro>> Monstros, List<string> Cronica,
         Dictionary<string, Lugar>? OndeFoi = null, List<Heroi>? Memoria = null,
         List<Cidade>? Cidades = null, int? Foco = null, int? Decreto = null, int? Capita = null,
-        List<Posicao>? Reforcadas = null, List<Presa>? Presas = null, List<Brejeiro>? Brejeiros = null);
+        List<Posicao>? Reforcadas = null, List<Presa>? Presas = null, List<Brejeiro>? Brejeiros = null,
+        int? FestaTipo = null, long? FestaAte = null, int? FestasFeitas = null, int? PesquisasProntas = null, int? PesquisaAtual = null, long? PesquisaPronta = null);
 
     public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(new Salvo(
         VersaoDoSave, Ciclo, _proximoId, Comida, Madeira, Tesouro, Mortes, Abates,
@@ -32,7 +33,8 @@ public sealed partial class Mundo
         Casas, Lavouras, Torres, TemEnfermaria, TemFerraria, TemTaverna, TemTemplo,
         TemMuralha, TemArena, TemMercado,
         PosicoesDasTorres, _obraDaMuralha.ToList(), _temAcampamento, _pisadas,
-        Andares.Select(Gravar).ToList(), Habitantes, Monstros, Cronica.ToList(), _ondeFoi, Memoria, Cidades, Foco, Decreto, CapitaId, Reforcadas.ToList(), Presas, Brejeiros));
+        Andares.Select(Gravar).ToList(), Habitantes, Monstros, Cronica.ToList(), _ondeFoi, Memoria, Cidades, Foco, Decreto, CapitaId, Reforcadas.ToList(), Presas, Brejeiros,
+        FestaTipo, FestaAte, FestasFeitas, PesquisasProntas, PesquisaAtual, PesquisaPronta));
 
     /// <exception cref="InvalidDataException">O arquivo não é um save desta versão.</exception>
     public static Mundo Carregar(byte[] dados, int semente)
@@ -66,6 +68,7 @@ public sealed partial class Mundo
         Decreto = Math.Clamp(s.Decreto ?? 0, 0, Decretos.Length - 1);
         CapitaId = s.Capita;
         foreach (var p in s.Reforcadas ?? new()) Reforcadas.Add(p);
+        RestaurarFestas(s.FestaTipo, s.FestaAte, s.FestasFeitas, s.PesquisasProntas, s.PesquisaAtual, s.PesquisaPronta);
         ReconhecerObras();
         ReconhecerBarcos();
         Presas.AddRange(s.Presas ?? new());
