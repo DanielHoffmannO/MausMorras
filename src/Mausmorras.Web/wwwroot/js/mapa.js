@@ -69,6 +69,12 @@ function aparencia(v, x, y, onda){
     else if (v === 56){ fundo = '#2a2224'; ch = s % 4 ? '▓' : '▒'; }
     else { fundo = '#241a18'; ch = s % 5 === 0 ? '·' : s % 7 === 0 ? ',' : ' '; }
   }
+  if (v === 58){ // fogo: chamas que cintilam, cada célula no seu ritmo
+    const q = semente(x, y) + Math.floor(Date.now()/160);
+    fundo = ['#7a2a08','#a63a0c','#c9520f','#8a300a'][q % 4];
+    ch = ['▲','▴','^','♠'][(q >> 2) % 4];
+    cor = ['#ffd23f','#ff9a2a','#ff6a1a','#ffe27a'][(q * 7) % 4];
+  } else if (v === 59 && andar === 0){ fundo = '#1c1816'; ch = semente(x, y) % 3 ? '▒' : '∙'; cor = '#4a413b'; }
   if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
