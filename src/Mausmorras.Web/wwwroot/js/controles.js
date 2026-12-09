@@ -15,6 +15,9 @@ function arrumar(){
   sujo = true;
   if (estado) atualizar();
 }
+$('b-menu').onclick = () => { document.body.classList.toggle('menu-aberto'); };
+$('menu-extra').addEventListener('click', () => document.body.classList.remove('menu-aberto'));
+$('x-ficha').onclick = () => $('b-soltar').onclick();
 $('b-mais').onclick = () => { hud.mais = !hud.mais; lembrar(); arrumar(); };
 $('b-painel').onclick = () => { hud.painel = !hud.painel; lembrar(); arrumar(); };
 $('aba').onclick = $('fechar').onclick = $('b-painel').onclick;

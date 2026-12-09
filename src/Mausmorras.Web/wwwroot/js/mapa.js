@@ -1,5 +1,12 @@
+// mapa menor que a janela fica no meio, em vez de colado num canto
+function centrarSePequeno(r){
+  if (!estado) return;
+  if (r.width/zoom >= estado.largura) centro.x = estado.largura/2;
+  if (r.height/(zoom*PROPORCAO) >= estado.altura) centro.y = estado.altura/2;
+}
 function celulaSob(clientX, clientY){
   const r = tela.getBoundingClientRect();
+  centrarSePequeno(r);
   return {x: Math.floor(centro.x + (clientX-r.left-r.width/2)/zoom), y: Math.floor(centro.y + (clientY-r.top-r.height/2)/(zoom*PROPORCAO))};
 }
 function descreverCursor(){
@@ -119,6 +126,7 @@ function desenhar(){
   const escuro = estado.noite && andar === 0;
   // grade em pixels inteiros, como num terminal
   const w = Math.max(2, Math.round(zoom*dpr)), h = Math.round(w*PROPORCAO);
+  centrarSePequeno({width:largura/dpr, height:altura/dpr});
   const ox = Math.round(largura/2 - centro.x*w), oy = Math.round(altura/2 - centro.y*h);
   const x0 = Math.max(0, Math.floor(-ox/w)), x1 = Math.min(estado.largura, Math.ceil((largura-ox)/w));
   const y0 = Math.max(0, Math.floor(-oy/h)), y1 = Math.min(estado.altura, Math.ceil((altura-oy)/h));

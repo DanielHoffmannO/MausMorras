@@ -4,7 +4,7 @@ function botoes(el, itens){
   itens.forEach((it, i) => { const b = el.children[i]; b.textContent = it.texto; b.className = it.ativo ? 'ativo' : ''; b.onpointerdown = it.clique; });
 }
 // "rótulo 12" vira rótulo apagado com o número aceso
-const comNumeros = itens => itens.map(t => t.replace(/(\d+)$/, '<b>$1</b>')).join(' · ');
+const comNumeros = itens => itens.map(t => '<span class="n">' + t.replace(/(\d+)$/, '<b>$1</b>') + '</span>').join(' · ');
 function atualizarAndares(d){
   // na barra só aparece cada masmorra; os andares dela surgem quando se entra
   const masmorra = andar ? d.andares[andar].nome[0] : null;
@@ -34,8 +34,6 @@ function atualizar(){
   $('ficha').hidden = !seguido;
   if (grupo.size) $('ficha-grupo').textContent = `Grupo: ${grupo.size} pessoas` + (seguido ? '' : ' · ordene no mapa (modo Ordenar)');
   if (seguido) fichaDe(h, d);
-  // com a gaveta fechada, um resumo do selecionado fica no rodapé do mapa
-  if (estreito() && !hud.painel && h) $('cursor').textContent = `${h.nome} · ${h.acao} · vida ${h.vida}/${h.vidaMaxima}`;
   if (h && modo === 'selecionar'){ if (h.andar !== andar) irPara(h.andar, false); else centro = {x:h.x+.5, y:h.y+.5}; }
   ferramentas(h);
   if (hud.cronica) noticiar(d.cronica);
@@ -102,13 +100,20 @@ function enfrentar(d){
   enfrentado = chave;
   const el = (tipo, textContent, classe) => Object.assign(document.createElement(tipo), {textContent, className:classe || ''});
   const botao = (texto, clique, dica) => Object.assign(el('button', texto), {title:dica || '', onpointerdown:clique});
-  const linhas = d.chefesVivos.map(c => {
-    const cheios = Math.max(0, Math.min(8, Math.round(8 * c.vida / c.vidaMaxima)));
+  // chefes iguais (mesmo nome e andar) viram uma linha só, com contagem
+  const grupos = [];
+  for (const c of d.chefesVivos){
+    const g = grupos.find(g => g[0].nome === c.nome && g[0].andar === c.andar);
+    if (g) g.push(c); else grupos.push([c]);
+  }
+  const linhas = grupos.map(g => {
+    const c = g[0], n = g.length, pct = Math.round(100 * Math.min(...g.map(x => x.vida / x.vidaMaxima)));
+    const cheios = Math.max(0, Math.min(8, Math.round(8 * pct / 100)));
     const linha = el('div', '', 'chefe');
     const acoes = el('div', '', 'acoes');
     acoes.append(botao('ver', () => visitar({andar:c.andar, x:c.x, y:c.y}), 'ir até lá'));
-    if (!d.expedicaoTotal) acoes.append(botao('enviar guerreiras', () => enviar({cmd:'expedicao', andar:c.andar}), 'manda a elite descansada enfrentar este chefe'));
-    const nome = el('b', c.nome), vida = el('span', ' ' + '█'.repeat(cheios) + '░'.repeat(8 - cheios) + ` ${Math.round(100*c.vida/c.vidaMaxima)}%`, 'barra-vida');
+    if (!d.expedicaoTotal) acoes.append(botao(n > 1 ? `enviar guerreiras (${n})` : 'enviar guerreiras', () => enviar({cmd:'expedicao', andar:c.andar}), n > 1 ? 'manda a elite descansada enfrentar estes chefes (todos neste lugar)' : 'manda a elite descansada enfrentar este chefe'));
+    const nome = el('b', n > 1 ? `${c.nome} ×${n}` : c.nome), vida = el('span', ' ' + '█'.repeat(cheios) + '░'.repeat(8 - cheios) + ` ${pct}%` + (n > 1 ? ' (o mais ferido)' : ''), 'barra-vida');
     linha.append(nome, el('span', ' · ' + c.onde + ' '), vida, acoes);
     return linha;
   });

@@ -17,6 +17,9 @@ button::before{content:"[ "}button::after{content:" ]"}
 button:hover{color:var(--texto)}
 button.ativo{background:var(--destaque);color:var(--bg)}
 #numeros,#detalhes{color:var(--apoio)}
+.n{white-space:nowrap}
+#b-menu,#x-ficha{display:none}
+#menu-extra{display:flex}
 #numeros b,#detalhes b{color:var(--verde);font-weight:normal}
 #numeros .alerta{color:#ff6b6b}
 #detalhes{border:1px solid var(--borda);border-top:0;padding:3px 8px;font-size:12px}
@@ -94,12 +97,27 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
   #alertas{bottom:44px}
   #cursor{bottom:6px;max-width:55%}
   aside{position:fixed;left:0;right:0;bottom:0;max-height:46vh;background:var(--bg);border-top:2px solid var(--destaque);padding:6px;z-index:5}
-  .barra{gap:4px 10px}
-  .barra .grupo{flex-wrap:wrap;max-width:100%}
-  #numeros{flex-basis:100%;font-size:12px}
-  .direita{margin-left:0;gap:4px 6px}
+  /* cabeçalho compacto: uma linha de botões, uma de números */
+  body{gap:4px;padding-top:max(4px,env(safe-area-inset-top))}
+  header{position:relative}
+  .barra{gap:2px 6px;padding:2px 4px;flex-wrap:wrap}
+  .barra .grupo{flex-wrap:wrap;max-width:100%;gap:2px 3px}
+  #andares{flex-wrap:nowrap;overflow-x:auto}
+  #numeros{flex-basis:100%;font-size:11px;line-height:1.3;order:5}
+  #subandares{order:4;flex-basis:100%;font-size:11px}
+  .direita{margin-left:auto;gap:2px 3px;flex-wrap:nowrap}
+  #b-menu{display:inline-block}
+  #menu-extra{display:none;position:absolute;right:2px;top:100%;z-index:8;flex-direction:column;gap:4px;padding:6px;background:var(--bg);border:1px solid var(--destaque)}
+  body.menu-aberto #menu-extra{display:flex}
+  #detalhes{font-size:11px;padding:2px 6px}
   #legenda{max-width:92%}
+  /* ficha do selecionado: cartão acima do botão painel quando a gaveta está fechada */
+  body.sem-painel aside{display:contents}
+  body.sem-painel aside>:not(#selecionado){display:none}
+  body.sem-painel #selecionado{position:fixed;left:8px;right:8px;bottom:58px;max-height:42vh;overflow:auto;z-index:6;background:rgba(13,14,18,.97);border:1px solid var(--destaque)}
+  body.sem-painel #x-ficha{display:block;position:sticky;float:right;top:0;margin:-2px 0 0 6px;color:var(--destaque)}
+  body.sem-painel #alertas{bottom:44px}
   /* sem os colchetes, que não cabem: caixinhas */
-  button{white-space:nowrap;border:1px solid var(--borda);padding:6px 9px}
+  button{white-space:nowrap;border:1px solid var(--borda);padding:4px 7px;font-size:12px}
   button::before,button::after{content:none}
 }
