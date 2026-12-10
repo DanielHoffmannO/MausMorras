@@ -13,14 +13,16 @@ function celulaSob(clientX, clientY){
   centrarSePequeno(r);
   return {x: Math.floor(centro.x + (clientX-r.left-r.width/2)/zoom), y: Math.floor(centro.y + (clientY-r.top-r.height/2)/(zoom*PROPORCAO))};
 }
+// monstro = [x, y, espécie, lado, vida %]; o corpo é um quadrado a partir do canto (x, y)
+const noCorpo = (m, x, y) => x >= m[0] && x < m[0] + (m[3] || 1) && y >= m[1] && y < m[1] + (m[3] || 1);
 function descreverCursor(){
   if (!cursor || !estado || !celulas || cursor.x < 0 || cursor.y < 0 || cursor.x >= estado.largura || cursor.y >= estado.altura) return '';
   const v = celulas[cursor.y*estado.largura + cursor.x];
   let t = cursor.x+','+cursor.y+' · '+(v === 255 ? 'inexplorado' : v === 1 && andar === 0 ? 'Ruína' : NOMES_DE_CELULA[v] || '?');
   const g = estado.habitantes.find(g => g.andar === andar && g.x === cursor.x && g.y === cursor.y);
   if (g) t += ' · ' + g.nome + ' (' + g.acao + ')';
-  const m = estado.monstros.find(m => m[0] === cursor.x && m[1] === cursor.y);
-  if (m) t += ' · ' + MONSTROS[m[2]][2];
+  const m = estado.monstros.find(m => noCorpo(m, cursor.x, cursor.y));
+  if (m) t += ' · ' + MONSTROS[m[2]][2] + (m[3] > 1 ? ' ('+m[3]+'x'+m[3]+', vida '+m[4]+'%)' : '');
   const pr = (estado.presas || []).find(m => m[0] === cursor.x && m[1] === cursor.y);
   if (pr) t += ' · ' + PRESAS[pr[2]][2] + (pr[2] >= 2 ? ' (perigo)' : ' (caça)');
   return t;
@@ -127,7 +129,7 @@ function desenharMini(vista){
   ctxMini.fillStyle = FUNDO; ctxMini.fillRect(0, 0, L, alto);
   ctxMini.drawImage(terreno, 0, 0, L, alto);
   const ponto = (x, y, cor, t) => { ctxMini.fillStyle = cor; ctxMini.fillRect(x - t/2, y*PROPORCAO - t/2, t, t); };
-  estado.monstros.forEach(([x,y,e]) => ponto(x, y, '#ff4d4d', e === 4 || (e >= 7 && e !== 17) ? 9 : 3));
+  estado.monstros.forEach(([x,y,e,l]) => { l = l || 1; ponto(x + (l-1)/2, y + (l-1)/2, '#ff4d4d', Math.max(e === 4 || (e >= 7 && e !== 17) ? 9 : 3, l*3)); });
   estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? '#f2d675' : '#fff', g.id === seguido ? 9 : 3); });
   if (andar === 0){
     estado.cidades.forEach(c => ponto(c.x, c.y, '#f2d675', 12));
@@ -186,7 +188,19 @@ function desenhar(){
     if (estado.missao) entidade(estado.missao.x, estado.missao.y, '!', '#ff7ad9', true);
   }
   (estado.presas || []).forEach(([x,y,e]) => entidade(x, y, PRESAS[e][0], PRESAS[e][1], false, PRESAS[e][3]));
-  estado.monstros.forEach(([x,y,e]) => entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4));
+  estado.monstros.forEach(([x,y,e,l,vida]) => {
+    if (!l || l < 2) return entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4);
+    if (x + l < x0 || x > x1 || y + l < y0 || y > y1) return;
+    // monstro grande: um bloco só, com o símbolo ampliado e a barra de vida em cima
+    const cor = MONSTROS[e][1], bx = ox+x*w, by = oy+y*h, bw = l*w, bh = l*h;
+    ctx.fillStyle = '#120c0e'; ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = cor + '38'; ctx.fillRect(bx, by, bw, bh);
+    ctx.drawImage(simbolo(MONSTROS[e][0], cor, bw, bh), bx, by);
+    ctx.strokeStyle = cor; ctx.lineWidth = 2*dpr; ctx.strokeRect(bx + dpr, by + dpr, bw - 2*dpr, bh - 2*dpr);
+    const pct = Math.max(0, Math.min(100, vida ?? 100)), bar = Math.max(3*dpr, h*.22);
+    ctx.fillStyle = '#2a1214'; ctx.fillRect(bx, by - bar - 2*dpr, bw, bar);
+    ctx.fillStyle = pct > 60 ? '#6fc96b' : pct > 30 ? '#e6c84a' : '#ff4d4d'; ctx.fillRect(bx, by - bar - 2*dpr, bw*pct/100, bar);
+  });
   const gente = estado.habitantes.filter(g => g.andar === andar);
   gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));
   gente.forEach(g => {

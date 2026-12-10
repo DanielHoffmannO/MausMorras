@@ -72,13 +72,13 @@ static class Quadro
             }).ToArray(),
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
-                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? 17 : (int)m.Especie }).ToArray(),
+                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? 17 : (int)m.Especie, m.Lado, m.VidaMaxima > 0 ? Math.Clamp(m.Vida * 100 / m.VidaMaxima, 0, 100) : 100 }).ToArray(),
             memoria = mundo.Memoria,
             chefesVivos = mundo.Monstros.SelectMany((lista, n) => lista.Where(m => m.EhChefe).Select(m => new
             {
                 nome = m.Especie == Especie.Dragao ? "Dragão" : m.Especie == Especie.Gigante ? "Gigante" : m.Especie == Especie.Colosso ? "Colosso" : m.Especie == Especie.Tita ? "Titã" : "Wyvern",
                 andar = n, onde = n == 0 ? "mata" : "caverna " + mundo.Andares[n].Nome,
-                x = m.Posicao.X, y = m.Posicao.Y, vida = Math.Max(0, m.Vida), vidaMaxima = Math.Max(m.VidaMaxima, m.Vida)
+                x = m.Posicao.X + m.Lado / 2, y = m.Posicao.Y + m.Lado / 2, vida = Math.Max(0, m.Vida), vidaMaxima = Math.Max(m.VidaMaxima, m.Vida)
             })).OrderBy(c => c.nome == "Dragão" ? 0 : c.nome == "Wyvern" ? 1 : 2).ThenBy(c => (double)c.vida / c.vidaMaxima).Take(8).ToArray(),
             expedicaoTotal = mundo.Habitantes.Count(h => h.Expedicao),
             expedicaoAndar = mundo.Habitantes.FirstOrDefault(h => h.Expedicao)?.AndarDaExpedicao ?? -1,

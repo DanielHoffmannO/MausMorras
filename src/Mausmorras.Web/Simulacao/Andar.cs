@@ -78,8 +78,9 @@ public sealed class Andar
     {
         _monstros.Clear();
         _chefes.Clear();
-        foreach (var m in perseguiveis) _monstros.Add(m.Posicao);
-        foreach (var m in chefes) _chefes.Add(m.Posicao);
+        // o corpo todo é alvo: quem ataca chega a qualquer célula dele
+        foreach (var m in perseguiveis) for (var dx = 0; dx < m.Lado; dx++) for (var dy = 0; dy < m.Lado; dy++) _monstros.Add(m.Posicao + new Posicao(dx, dy));
+        foreach (var m in chefes) for (var dx = 0; dx < m.Lado; dx++) for (var dy = 0; dy < m.Lado; dy++) _chefes.Add(m.Posicao + new Posicao(dx, dy));
         TemDragao = chefes.Any(m => m.Especie == Especie.Dragao);
         _vencidos.Add(Alvo.Monstro);
         _vencidos.Add(Alvo.Chefe);

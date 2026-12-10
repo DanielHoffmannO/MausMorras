@@ -233,6 +233,7 @@ public sealed partial class Mundo
     // ---- só para o teste ----
 
     internal bool RegistrarFeitoParaTeste(Habitante h, string texto) => Registrar(h, texto);
+    internal void LiberarBaladasParaTeste() => _baladasHoje = 0;
     internal void ErguerBibliotecaParaTeste() => TemBiblioteca = true;
     internal void AcrescentarLivrosParaTeste(int n) => Livros += n;
     internal int ChegarViajantesParaTeste() { var antes = Habitantes.Count; ChegamViajantes(); return Habitantes.Count - antes; }

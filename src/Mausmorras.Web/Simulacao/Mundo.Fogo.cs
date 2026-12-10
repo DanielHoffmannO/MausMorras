@@ -215,7 +215,7 @@ public sealed partial class Mundo
             if (mapa[p.X, p.Y] != TipoDeCelula.Entulho) { _escombros.RemoveAt(0); continue; }
             var deGraca = PertoDeCidade(p);
             if (!deGraca && Madeira < 8) return;
-            if (Habitantes.Any(h => h.Andar == 0 && h.Posicao == p) || Monstros[0].Any(m => m.Posicao == p)) return;
+            if (Habitantes.Any(h => h.Andar == 0 && h.Posicao == p) || Monstros[0].Any(m => m.Ocupa(p))) return;
             if (!deGraca) Madeira -= 8;
             mapa[p.X, p.Y] = TipoDeCelula.Casa;
             _escombros.RemoveAt(0);

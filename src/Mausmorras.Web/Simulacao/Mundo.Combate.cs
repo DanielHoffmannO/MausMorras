@@ -17,7 +17,7 @@ public sealed partial class Mundo
     private int? _mortesNaVespera;
     public bool TemDragaoVivo => Monstros[_andarDoDragao].Any(m => m.Especie == Especie.Dragao);
 
-    private void Lutar(Habitante h, Monstro m)
+    internal void Lutar(Habitante h, Monstro m)
     {
         h.Acao = $"lutando contra {m.Nome}";
         var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
@@ -44,7 +44,7 @@ public sealed partial class Mundo
         if (h.Nivel % 25 == 0) Anotar($"{h.NomeCompleto} vira lenda: nível {h.Nivel}.", Em(h));
     }
 
-    private void MoverMonstros(int n)
+    internal void MoverMonstros(int n)
     {
         if (Monstros[n].Count == 0) return;
         if (n == 0) ManterBandos();
@@ -69,10 +69,10 @@ public sealed partial class Mundo
                     if (blocos.TryGetValue(j * 4096 + i, out var vizinhos))
                         foreach (var h in vizinhos)
                         {
-                            var d = Distancia(h.Posicao, m.Posicao);
+                            var d = m.DistanciaAte(h.Posicao);
                             if (d < melhor) { melhor = d; presa = h; }
                         }
-            var distancia = presa is null ? int.MaxValue : Distancia(presa.Posicao, m.Posicao);
+            var distancia = presa is null ? int.MaxValue : m.DistanciaAte(presa.Posicao);
 
             if (n == 0 && m.Especie == Especie.Lobo && ComportarLobo(m, presa, distancia, andar, blocos)) continue;
 
@@ -87,6 +87,8 @@ public sealed partial class Mundo
                 continue;
             }
             if (_random.Next(3) == 0) continue;
+
+            if (m.Lado > 1) { AndarGrande(m, presa, distancia, n, andar); continue; }
 
             Posicao destino;
             if (distancia <= m.Faro)
@@ -133,9 +135,16 @@ public sealed partial class Mundo
             if (!vila.Mapa.EhCaminhavel(p) || vila.Distancia(Alvo.Subir, p) == Andar.SemCaminho) continue;
 
             var especie = Invasoes >= 4 && i % 9 == 0 ? Especie.Troll : Invasoes >= 2 && i % 3 == 0 ? Especie.Orc : Especie.Goblin;
-            Monstros[0].Add(Monstro.Criar(especie, p, ameaca, invasor: true));
+            var novo = Monstro.Criar(especie, p, ameaca, invasor: true);
+            Encorpar(novo, 0);
+            Monstros[0].Add(novo);
         }
-        if (horda) Monstros[0].Add(Monstro.Criar(Especie.Gigante, bocas[_random.Next(bocas.Count)], ameaca * 1.5, invasor: true));
+        if (horda)
+        {
+            var gigante = Monstro.Criar(Especie.Gigante, bocas[_random.Next(bocas.Count)], ameaca * 1.5, invasor: true);
+            Encorpar(gigante, 0);
+            Monstros[0].Add(gigante);
+        }
         _mortesNaVespera = Mortes;
         Anotar(horda
             ? $"!!! A GRANDE HORDA do inverno marcha contra a vila (ameaça ×{ameaca:0.0}) !!!"

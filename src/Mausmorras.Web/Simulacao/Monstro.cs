@@ -17,6 +17,9 @@ public sealed class Monstro
     [System.Text.Json.Serialization.JsonIgnore] public Bando? Bando { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public int Alerta { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public int Foge { get; set; }
+    // corpo: só os monstros da mata (andar 0) crescem; a âncora (Posicao) é o canto superior esquerdo. Não vai pro save: sai da espécie ao carregar
+    [System.Text.Json.Serialization.JsonIgnore] public int Lado { get; set; } = 1;
+    [System.Text.Json.Serialization.JsonIgnore] public int Preso { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public bool EhAlfa => Bando is { } b && b.Alfa == this;
 
     /// <param name="ameaca">Multiplica vida e força: os monstros crescem junto com a vila.</param>
@@ -65,6 +68,21 @@ public sealed class Monstro
         Especie.Tita => "o TITÃ DE MAGMA",
         _ => "o DRAGÃO"
     };
+
+    /// <summary>Quantas células de lado o corpo tem fora das masmorras.</summary>
+    public static int LadoDaEspecie(Especie e) => e switch
+    {
+        Especie.Ogro or Especie.Troll => 2,
+        Especie.Gigante or Especie.Wyvern => 3,
+        Especie.Dragao => 4,
+        _ => 1
+    };
+
+    public bool Ocupa(Posicao p) => p.X >= Posicao.X && p.X < Posicao.X + Lado && p.Y >= Posicao.Y && p.Y < Posicao.Y + Lado;
+
+    /// <summary>Distância (em passos) de <paramref name="p"/> até a célula do corpo mais próxima; zero se está dentro.</summary>
+    public int DistanciaAte(Posicao p) =>
+        Math.Max(0, Math.Max(Posicao.X - p.X, p.X - (Posicao.X + Lado - 1))) + Math.Max(0, Math.Max(Posicao.Y - p.Y, p.Y - (Posicao.Y + Lado - 1)));
 
     public bool EhChefe => Especie is Especie.Dragao or Especie.Gigante or Especie.Wyvern or Especie.Colosso or Especie.Tita;
     public bool EhSelvagem => Especie is Especie.Lobo or Especie.Ogro or Especie.Gigante or Especie.Wyvern;

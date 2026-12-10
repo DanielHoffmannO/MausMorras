@@ -68,7 +68,7 @@ public sealed partial class Mundo
     private Dictionary<int, Monstro>[]? _celulasDeMonstros;
     private bool _haInvasores;
 
-    private void IndexarMonstros()
+    internal void IndexarMonstros()
     {
         _celulasDeMonstros ??= Enumerable.Range(0, Andares.Count).Select(_ => new Dictionary<int, Monstro>()).ToArray();
         for (var n = 0; n < Andares.Count; n++)
@@ -76,12 +76,18 @@ public sealed partial class Mundo
             var grade = _celulasDeMonstros[n];
             grade.Clear();
             var largura = Andares[n].Mapa.Largura;
-            foreach (var m in Monstros[n]) grade[m.Posicao.Y * largura + m.Posicao.X] = m;
+            foreach (var m in Monstros[n])
+                for (var dx = 0; dx < m.Lado; dx++)
+                    for (var dy = 0; dy < m.Lado; dy++)
+                    {
+                        int x = m.Posicao.X + dx, y = m.Posicao.Y + dy;
+                        if (x >= 0 && y >= 0 && x < largura && y < Andares[n].Mapa.Altura) grade[y * largura + x] = m;
+                    }
         }
         _haInvasores = Monstros[0].Any(m => m.Invasor);
     }
 
-    private Monstro? MonstroAoLado(Habitante h)
+    internal Monstro? MonstroAoLado(Habitante h)
     {
         var grade = _celulasDeMonstros![h.Andar];
         var largura = Andares[h.Andar].Mapa.Largura;
