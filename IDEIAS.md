@@ -16,22 +16,17 @@ O jogo de terminal continua como está.
 
 | # | Ideia | Por que acrescenta | Tamanho |
 |---|-------|--------------------|---------|
-| 1 | **Lobos em matilha**: lobos andam em bando de 3 a 6 com um líder (alfa), cercam a presa pelos lados, uivam para chamar o bando e fogem se o alfa cai; sozinho, o lobo é raro e covarde. Vale também para javalis (varas) e goblins (bandos) | Bichos que parecem ter cérebro | médio |
-| 2 | **Mapa que muda**: fogo que se espalha pela mata e pelas casas (a chuva apaga, a água e o chão de pedra seguram), árvores que queimam e rebrotam, gelo que racha, lama na chuva, pontes que caem e se reconstroem, cinzas depois do incêndio | O terreno reage ao que acontece | grande |
-| 3 | **Luta dinâmica**: em vez de só trocar golpes, os combatentes têm ações: investida (avança dois passos e bate mais forte), esquiva (chance de desviar e sair do lugar), empurrão (joga o inimigo para trás, para a lava, a água ou o fogo), escudo (reduz dano de frente) e golpe em área. Cada arma favorece uma ação. Fogo e armadilhas entram como parte da luta (jogar o inimigo no fogo). Depende em parte do mapa que muda | Lutas que se leem e dão o que torcer | grande |
-| 4 | **Monstros de fora maiores**: chefes e monstros da mata ocupam 2x2 (ou 3x3) células no mapa, com desenho próprio e barra de vida acima; o tamanho segue a espécie (gigante 3x3, dragão 4x4, lobos continuam 1x1). Exige colisão por área e ajuste do desenho em mapa.js | Ameaça que se vê e dá medo | grande |
-| 5 | **Magos do mal e mortos-vivos**: um mago sombrio (inimigo de fora ou das masmorras) levanta os monstros mortos como zumbis. O zumbi é mais fraco que em vida (vida e dano cerca de metade), lento, e ao morrer de novo solta saque (o dobro do item/ouro que o monstro original deixou, mais ossos). Matar o mago interrompe a reanimação. Pode ter cemitério onde mortos da vila também levantam se ninguém enterrar | Risco novo com recompensa; dá uso ao saque | grande |
-| 6 | **Bardos e escritores**: dois ofícios. O bardo canta e levanta a moral ao redor, e compõe uma balada quando um guerreiro faz um feito (derrotar chefe, sobreviver à invasão). O escritor guarda esses feitos num livro na Biblioteca; cada herói ganha uma página de história (feitos, família, inimigos) que aparece na ficha e vira crônica. Com muitos livros a vila ganha prestígio (atrai peregrinos e imigrantes). Parte das ideias de linhagens já está em andamento | Guerreiros com história contada | médio |
-| 7 | **Masmorra de lava** (vulcão com chefe e células próprias) | Segundo tema de masmorra, além do gelo | grande |
-| 8 | **Casamentos, rivalidades e linhagens** que aparecem na crônica | Pessoas com história própria | médio |
-| 9 | **Modo foto/replay**: resumo de cada dia e gráfico da vila | Ver a história do mundo | pequeno |
-| 10 | **Acabamento visual**: símbolos do pântano mais claros, câmera sem faixa preta, cartão de diplomacia sem tapar alertas, legenda com gelo | Leitura melhor do mapa | pequeno |
-| 11 | **Pesquisa nova** (arcos, aço) e oficinas que mudam o combate | Rumo de longo prazo à vila | médio |
-| 12 | **Aliadas mandam reforços** em invasão e caravanas de cidades em guerra são suspensas | Diplomacia com consequência | médio |
-| 13 | **Bichos de pesca e pesca em barco no mar/lagos de outras cidades** | Dá vida às outras cidades | médio |
+| 1 | **Mapa que muda**: fogo que se espalha pela mata e pelas casas (a chuva apaga, a água e o chão de pedra seguram), árvores que queimam e rebrotam, gelo que racha, lama na chuva, pontes que caem e se reconstroem, cinzas depois do incêndio | O terreno reage ao que acontece | grande |
+| 2 | **Luta dinâmica**: em vez de só trocar golpes, os combatentes têm ações: investida (avança dois passos e bate mais forte), esquiva (chance de desviar e sair do lugar), empurrão (joga o inimigo para trás, para a lava, a água ou o fogo), escudo (reduz dano de frente) e golpe em área. Cada arma favorece uma ação. Fogo e armadilhas entram como parte da luta (jogar o inimigo no fogo). Depende em parte do mapa que muda | Lutas que se leem e dão o que torcer | grande |
+| 3 | **Monstros de fora maiores**: chefes e monstros da mata ocupam 2x2 (ou 3x3) células no mapa, com desenho próprio e barra de vida acima; o tamanho segue a espécie (gigante 3x3, dragão 4x4, lobos continuam 1x1). Exige colisão por área e ajuste do desenho em mapa.js | Ameaça que se vê e dá medo | grande |
+| 4 | **Magos do mal e mortos-vivos**: um mago sombrio (inimigo de fora ou das masmorras) levanta os monstros mortos como zumbis. O zumbi é mais fraco que em vida (vida e dano cerca de metade), lento, e ao morrer de novo solta saque (o dobro do item/ouro que o monstro original deixou, mais ossos). Matar o mago interrompe a reanimação. Pode ter cemitério onde mortos da vila também levantam se ninguém enterrar | Risco novo com recompensa; dá uso ao saque | grande |
+| 5 | **Pesquisa nova** (arcos, aço) e oficinas que mudam o combate | Rumo de longo prazo à vila | médio |
+| 6 | **Aliadas mandam reforços** em invasão e caravanas de cidades em guerra são suspensas | Diplomacia com consequência | médio |
+| 7 | **Bichos de pesca e pesca em barco no mar/lagos de outras cidades** | Dá vida às outras cidades | médio |
 
 ## Feitas
 
+- Rodada 14-15: lobos em matilha com alfa, fogo que se espalha (chuva apaga, casas reconstruídas), bardos e escritores (baladas, livros, prestígio), vulcão de lava, casamentos e rivalidades, replay da história, acabamento visual.
 - Rodadas 11-13: mais interações (diplomacia, templo, torre), caça, barcos e píer, pântanos e seus bichos, festas e pesquisa, guerras e missões, Gruta Gelada, acabamento de tela.
 
 - Mapa com rio, pontes, estradas, praias, flores, ruínas com tesouro, estações, luzes à noite e mini-mapa.
