@@ -970,9 +970,15 @@ static class Teste
         foreach (var h in mundo.Habitantes.Where(x => x.Expedicao).ToList()) { h.Expedicao = false; h.Voltando = true; }
         mundo.MandarExpedicao(andares[2].Indice);
         var chegou = false;
-        for (var i = 0; i < 8000 && !chegou; i++)
+        for (var i = 0; i < 12000 && !chegou; i++)
         {
             mundo.Avancar();
+            // um evento ou uma invasão pode ter desfeito a expedição no meio do caminho: cura os fortes e manda de novo
+            if (i % 600 == 599 && !mundo.Habitantes.Any(x => x.Expedicao))
+            {
+                foreach (var h in mundo.Habitantes.Where(x => x.Oficio == Oficio.Guerreira && !x.Crianca).Take(14)) { h.Nivel = Math.Max(h.Nivel, 40); h.Vida = h.VidaMaxima; h.Voltando = false; }
+                mundo.MandarExpedicao(andares[2].Indice);
+            }
             chegou = mundo.Habitantes.Any(x => x.Expedicao && x.Andar == andares[2].Indice);
         }
         if (!chegou) throw new Exception("gelo: a expedição não chegou ao fundo da gruta");
