@@ -328,7 +328,7 @@ static class Teste
         Console.WriteLine($"mundo maior ok · {Mundo.LarguraPadrao}x{Mundo.AlturaPadrao} · {mundo.Cidades.Count} cidades até {longe} células da praça · save antigo {Mundo.LarguraAntiga}x{Mundo.AlturaAntiga} carrega, roda e volta igual");
     }
 
-    /// <summary>Deserto e selva: células, longe da vila, criaturas que não saem do bioma, saque e crônica, excursão ao tesouro e save.</summary>
+    /// <summary>Os quatro biomas: células, longe da vila, criaturas que não saem do bioma, saque e crônica, excursão ao tesouro e save.</summary>
     private static void ProvarBiomas(Mundo mundo)
     {
         var vila = mundo.Andares[0];
@@ -344,11 +344,11 @@ static class Teste
                 double vx = (x - vila.Chegada.X) / 210.0, vy = (y - vila.Chegada.Y) / 150.0;
                 if (vx * vx + vy * vy < 1) perto++;
             }
-        foreach (var (tipo, minimo) in new[] { (TipoDeCelula.Duna, 3000), (TipoDeCelula.Cacto, 100), (TipoDeCelula.Oasis, 20), (TipoDeCelula.MataDensa, 3000), (TipoDeCelula.Cipo, 1000), (TipoDeCelula.Lama, 300) })
+        foreach (var (tipo, minimo) in new[] { (TipoDeCelula.Duna, 3000), (TipoDeCelula.Cacto, 100), (TipoDeCelula.Oasis, 20), (TipoDeCelula.MataDensa, 3000), (TipoDeCelula.Cipo, 1000), (TipoDeCelula.Lama, 300), (TipoDeCelula.Micelio, 2000), (TipoDeCelula.CogumeloGigante, 500), (TipoDeCelula.Tundra, 3000), (TipoDeCelula.Pinheiro, 500) })
             if (cont.GetValueOrDefault(tipo) < minimo) throw new Exception($"biomas: {tipo} tem {cont.GetValueOrDefault(tipo)} células (mínimo {minimo})");
         if (perto > 0) throw new Exception($"biomas: {perto} células de bioma em cima da vila");
         if (mapa.EhCaminhavel(vila.Chegada.X, vila.Chegada.Y) == false) throw new Exception("biomas: a praça ficou trancada");
-        foreach (var t in new[] { TipoDeCelula.Cacto, TipoDeCelula.MataDensa })
+        foreach (var t in new[] { TipoDeCelula.Cacto, TipoDeCelula.MataDensa, TipoDeCelula.CogumeloGigante, TipoDeCelula.Pinheiro })
             for (var x = 0; x < mapa.Largura; x += 7)
                 for (var y = 0; y < mapa.Altura; y += 5)
                     if (mapa[x, y] == t && mapa.EhCaminhavel(x, y)) throw new Exception($"biomas: {t} deveria bloquear");
@@ -364,14 +364,16 @@ static class Teste
         // as criaturas existem e estão no chão do seu bioma (depois de milhares de ciclos)
         var escorpioes = mundo.Monstros[0].Where(m => m.Especie == Especie.Escorpiao).ToList();
         var aranhas = mundo.Monstros[0].Where(m => m.Especie == Especie.AranhaGigante).ToList();
-        if (escorpioes.Count < 4 || aranhas.Count < 4) throw new Exception($"biomas: poucas criaturas (escorpiões {escorpioes.Count}, aranhas {aranhas.Count})");
-        if (escorpioes.Any(m => !Mundo.ChaoDoBioma(Bioma.Deserto, mapa[m.Posicao.X, m.Posicao.Y])) || aranhas.Any(m => !Mundo.ChaoDoBioma(Bioma.Selva, mapa[m.Posicao.X, m.Posicao.Y])))
-            throw new Exception("biomas: uma criatura saiu do seu bioma");
+        var esporos = mundo.Monstros[0].Where(m => m.Especie == Especie.Esporo).ToList();
+        var ursos = mundo.Monstros[0].Where(m => m.Especie == Especie.UrsoPolar).ToList();
+        if (escorpioes.Count < 4 || aranhas.Count < 4 || esporos.Count < 4 || ursos.Count < 3) throw new Exception($"biomas: poucas criaturas (escorpiões {escorpioes.Count}, aranhas {aranhas.Count}, esporos {esporos.Count}, ursos {ursos.Count})");
+        foreach (var (lista, bioma) in new[] { (escorpioes, Bioma.Deserto), (aranhas, Bioma.Selva), (esporos, Bioma.Cogumelos), (ursos, Bioma.Tundra) })
+            if (lista.Any(m => !Mundo.ChaoDoBioma(bioma, mapa[m.Posicao.X, m.Posicao.Y]))) throw new Exception($"biomas: uma criatura saiu do bioma {bioma}");
 
         // saque e crônica: abatendo uma série de bichos, a notícia aparece e o tesouro cresce
         var gente = mundo.Habitantes.First(h => !h.Crianca && h.Id % 4 != 0);
         var (andarAntes, posAntes, nivelAntes, vidaAntes, cargaAntes) = (gente.Andar, gente.Posicao, gente.Nivel, gente.Vida, gente.Carga);
-        foreach (var (especie, bioma, frase) in new[] { (Especie.Escorpiao, Bioma.Deserto, "abate um escorpião do deserto no deserto"), (Especie.AranhaGigante, Bioma.Selva, "abate uma aranha gigante na selva") })
+        foreach (var (especie, bioma, frase) in new[] { (Especie.Escorpiao, Bioma.Deserto, "abate um escorpião do deserto no deserto"), (Especie.AranhaGigante, Bioma.Selva, "abate uma aranha gigante na selva"), (Especie.Esporo, Bioma.Cogumelos, "abate um esporo-monstro no campo de cogumelos"), (Especie.UrsoPolar, Bioma.Tundra, "abate um urso polar na tundra") })
         {
             var onde = Enumerable.Range(0, mapa.Largura).SelectMany(x => Enumerable.Range(0, mapa.Altura).Select(y => new Posicao(x, y)))
                 .First(p => Mundo.ChaoDoBioma(bioma, mapa[p.X, p.Y]) && mapa.EhCaminhavel(p));
@@ -429,7 +431,7 @@ static class Teste
         no.Remove("TesourosDeBioma");
         var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 10);
         for (var i = 0; i < 200; i++) velho.Avancar();
-        Console.WriteLine($"biomas ok · duna {cont[TipoDeCelula.Duna]} cacto {cont[TipoDeCelula.Cacto]} oásis {cont[TipoDeCelula.Oasis]} · mata densa {cont[TipoDeCelula.MataDensa]} cipó {cont[TipoDeCelula.Cipo]} lama {cont[TipoDeCelula.Lama]} · escorpiões {escorpioes.Count} aranhas {aranhas.Count} dentro do bioma · {baus.Count} baús · excursão chegou e saqueou · save ida e volta e sem o campo novo");
+        Console.WriteLine($"biomas ok · duna {cont[TipoDeCelula.Duna]} cacto {cont[TipoDeCelula.Cacto]} oásis {cont[TipoDeCelula.Oasis]} · mata densa {cont[TipoDeCelula.MataDensa]} cipó {cont[TipoDeCelula.Cipo]} lama {cont[TipoDeCelula.Lama]} · micélio {cont[TipoDeCelula.Micelio]} cogumelo {cont[TipoDeCelula.CogumeloGigante]} · tundra {cont[TipoDeCelula.Tundra]} pinheiro {cont[TipoDeCelula.Pinheiro]} · escorpiões {escorpioes.Count} aranhas {aranhas.Count} esporos {esporos.Count} ursos {ursos.Count} dentro do bioma · {baus.Count} baús · excursão chegou e saqueou · save ida e volta e sem o campo novo");
     }
 
     /// <summary>Economia do tesouro: o gasto automático respeita a reserva mínima, o tesouro cresce e a vila ainda forja e festeja.</summary>
@@ -1016,7 +1018,7 @@ static class Teste
         // 4. com livros, o prestígio sobe e viajantes chegam
         var prestigio = m.Prestigio;
         m.AcrescentarLivrosParaTeste(6);
-        if (m.Prestigio <= prestigio) throw new Exception("letras: o prestígio não subiu com os livros");
+        if (m.Prestigio <= prestigio && prestigio < 5) throw new Exception("letras: o prestígio não subiu com os livros"); // 5 é o teto: um mundo que já escreveu 15 livros não sobe mais
         var chegaram = m.ChegarViajantesParaTeste();
         if (chegaram == 0 && m.Habitantes.Count < Math.Min(m.LimiteDePopulacao, 360)) throw new Exception("letras: o prestígio não atraiu ninguém");
 

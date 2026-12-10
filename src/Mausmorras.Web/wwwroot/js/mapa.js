@@ -85,6 +85,13 @@ function aparencia(v, x, y, onda){
     else if (v === 64) ch = ['§', 'ʃ', '§', '~'][s % 4];
     else if (v === 65) ch = (s + onda) % 5 ? '~' : '·';
   }
+  if (andar === 0 && v >= 66 && v <= 69){ // campo de cogumelos e tundra
+    const s = semente(x, y);
+    if (v === 66) ch = (s + onda) % 9 === 0 ? '∙' : s % 4 ? '·' : ',';
+    else if (v === 67) cor = (s + onda) % 6 ? '#6fe3d4' : '#b6fff4';
+    else if (v === 68) ch = ['·', ' ', '.', ' ', '·', ' '][s % 6];
+    else if (v === 69) ch = s % 3 ? '♣' : '♠';
+  }
   if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
@@ -101,6 +108,13 @@ const brilho = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, 'rgba(255,170,70,.34)'); r.addColorStop(1, 'rgba(255,170,70,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return c;
+})();
+const brilhoCogumelo = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(90,240,220,.42)'); r.addColorStop(1, 'rgba(90,240,220,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return c;
 })();
@@ -171,7 +185,7 @@ function desenhar(){
       const [ch, cor, fundo] = aparencia(v, x, y, onda);
       ctx.drawImage(simbolo(ch, cor, w, h, fundo), ox+x*w, oy+y*h);
       // à noite as casas também acendem, uma ou outra janela
-      if (LUZES.has(v) || escuro && v === 12 && semente(x, y) % 9 === 0) luzes.push([x, y]);
+      if (LUZES.has(v) || escuro && v === 12 && semente(x, y) % 9 === 0) luzes.push([x, y, v]);
     }
   // a noite escurece só o terreno: gente, monstros e luzes continuam legíveis por cima
   if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.34)'; ctx.fillRect(0, 0, largura, altura); }
@@ -225,7 +239,7 @@ function desenhar(){
   }
   if (escuro || andar > 0){
     ctx.globalCompositeOperation = 'lighter';
-    luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w));
+    luzes.forEach(([x,y,v]) => ctx.drawImage(v === 67 ? brilhoCogumelo : brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w));
     ctx.globalCompositeOperation = 'source-over';
   }
   // clarões e setas da luta: cada efeito aparece uma vez, por meio segundo

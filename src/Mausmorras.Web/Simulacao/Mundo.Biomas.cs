@@ -3,7 +3,7 @@ using Mausmorras.Nucleo.Mapa;
 namespace Mausmorras.Web.Simulacao;
 
 /// <summary>As regiões grandes da superfície. Cada bioma tem chão, obstáculos, uma criatura que não sai dele e ruínas com tesouro.</summary>
-public enum Bioma { Deserto, Selva }
+public enum Bioma { Deserto, Selva, Cogumelos, Tundra }
 
 /// <summary>
 /// Os biomas só existem no mapa grande, longe da vila, das cidades, das minas e das bocas das masmorras.
@@ -24,32 +24,43 @@ public sealed partial class Mundo
     {
         Especie.Escorpiao => Bioma.Deserto,
         Especie.AranhaGigante => Bioma.Selva,
+        Especie.Esporo => Bioma.Cogumelos,
+        Especie.UrsoPolar => Bioma.Tundra,
         _ => null
     };
 
-    private static Especie EspecieDoBioma(Bioma b) => b switch { Bioma.Deserto => Especie.Escorpiao, _ => Especie.AranhaGigante };
-    private static int QuantosDoBioma(Bioma b) => b switch { Bioma.Deserto => 16, _ => 14 };
-    private static string LugarDoBioma(Bioma b) => b switch { Bioma.Deserto => "no deserto", _ => "na selva" };
+    private static Especie EspecieDoBioma(Bioma b) => b switch { Bioma.Deserto => Especie.Escorpiao, Bioma.Selva => Especie.AranhaGigante, Bioma.Cogumelos => Especie.Esporo, _ => Especie.UrsoPolar };
+    private static int QuantosDoBioma(Bioma b) => b switch { Bioma.Deserto => 16, Bioma.Selva => 14, Bioma.Cogumelos => 12, _ => 9 };
+    private static string LugarDoBioma(Bioma b) => b switch { Bioma.Deserto => "no deserto", Bioma.Selva => "na selva", Bioma.Cogumelos => "no campo de cogumelos", _ => "na tundra" };
 
     /// <summary>Onde a criatura do bioma pode pisar (ela não sai daí).</summary>
     internal static bool ChaoDoBioma(Bioma b, TipoDeCelula c) => b switch
     {
         Bioma.Deserto => c is TipoDeCelula.Duna or TipoDeCelula.Oasis,
-        _ => c is TipoDeCelula.Cipo or TipoDeCelula.Lama
+        Bioma.Selva => c is TipoDeCelula.Cipo or TipoDeCelula.Lama,
+        Bioma.Cogumelos => c == TipoDeCelula.Micelio,
+        _ => c is TipoDeCelula.Tundra or TipoDeCelula.Gelo
     };
 
     private static bool ObstaculoDoBioma(Bioma b, TipoDeCelula c) => b switch
     {
         Bioma.Deserto => c == TipoDeCelula.Cacto,
-        _ => c == TipoDeCelula.MataDensa
+        Bioma.Selva => c == TipoDeCelula.MataDensa,
+        Bioma.Cogumelos => c == TipoDeCelula.CogumeloGigante,
+        _ => c == TipoDeCelula.Pinheiro
     };
 
     private static bool DoBioma(Bioma b, TipoDeCelula c) => ChaoDoBioma(b, c) || ObstaculoDoBioma(b, c);
 
     private static TipoDeCelula ChaoPadraoDoBioma(Bioma b) => b == Bioma.Deserto ? TipoDeCelula.Duna : TipoDeCelula.Cipo;
 
-    /// <summary>Quanto de fome a mais o terreno dá por ciclo (calor do deserto, de dia).</summary>
-    private double DesgasteDoTerreno(TipoDeCelula c) => c == TipoDeCelula.Duna && !Noite ? 0.06 : 0;
+    /// <summary>Quanto de fome a mais o terreno dá por ciclo (calor do deserto, de dia; frio da tundra, mais forte no inverno).</summary>
+    private double DesgasteDoTerreno(TipoDeCelula c) => c switch
+    {
+        TipoDeCelula.Duna => Noite ? 0 : 0.06,
+        TipoDeCelula.Tundra or TipoDeCelula.Gelo => Estacao == Estacao.Inverno ? 0.08 : 0.04,
+        _ => 0
+    };
 
     // --- geração ------------------------------------------------------------------------------
 
@@ -97,7 +108,7 @@ public sealed partial class Mundo
         {
             if (_caixaDoBioma[(int)b] is null) continue;
             EspalharManchasDoBioma(vila, b);
-            var (ruinas, templo) = b == Bioma.Deserto ? (6, false) : (3, true);
+            var (ruinas, templo) = b switch { Bioma.Deserto => (6, false), Bioma.Selva => (3, true), _ => (0, false) };
             for (var k = 0; k < ruinas; k++) ErguerRuinaDeBioma(vila, b, templo);
         }
         vila.Reconstruir();
@@ -124,6 +135,11 @@ public sealed partial class Mundo
                 if (Cidades.Any(c => ((x - c.X) / 38.0) * ((x - c.X) / 38.0) + ((y - c.Y) / 27.0) * ((y - c.Y) / 27.0) < 1)) continue;
 
                 var atual = mapa[x, y];
+                if (b == Bioma.Tundra && atual == TipoDeCelula.Agua)
+                {
+                    if (Math.Abs(x - (praca.X - 80)) >= 22) mapa[x, y] = TipoDeCelula.Gelo; // o rio (e as pontes) não congela
+                    continue;
+                }
                 if (!(atual is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Flor
                       || b == Bioma.Deserto && atual == TipoDeCelula.Areia)) continue;
 
@@ -137,15 +153,20 @@ public sealed partial class Mundo
         var mancha = (Ruido(x, y, sal + 7, 14) + 1) / 2; // 0 a 1
         if (b == Bioma.Deserto)
             return sorte < 2 || mancha > 0.72 && sorte < 8 ? TipoDeCelula.Cacto : TipoDeCelula.Duna;
+        if (b == Bioma.Cogumelos)
+            return sorte < 3 || mancha > 0.62 && sorte < 40 ? TipoDeCelula.CogumeloGigante : TipoDeCelula.Micelio;
+        if (b == Bioma.Tundra)
+            return sorte < 2 || mancha > 0.66 && sorte < 35 ? TipoDeCelula.Pinheiro : TipoDeCelula.Tundra;
         // selva: mata fechada em manchas, cipós e lama no resto
         if (mancha < 0.40) return sorte < 85 ? TipoDeCelula.MataDensa : TipoDeCelula.Cipo;
         if (mancha < 0.72) return sorte < 6 ? TipoDeCelula.MataDensa : TipoDeCelula.Cipo;
         return sorte < 4 ? TipoDeCelula.MataDensa : TipoDeCelula.Lama;
     }
 
-    /// <summary>Oásis no deserto (lagoas com margem); na selva, clareiras de lama.</summary>
+    /// <summary>Oásis no deserto (lagoas), clareiras de lama na selva, lagos congelados na tundra.</summary>
     private void EspalharManchasDoBioma(Andar vila, Bioma b)
     {
+        if (b == Bioma.Cogumelos) return;
         var mapa = vila.Mapa;
         var caixa = _caixaDoBioma[(int)b]!.Value;
         var feitas = 0;
@@ -161,7 +182,7 @@ public sealed partial class Mundo
             for (var x = -rx; x <= rx; x++)
                 for (var y = -ry; y <= ry; y++)
                     if (x * x * ry * ry + y * y * rx * rx <= rx * rx * ry * ry)
-                        mapa[cx + x, cy + y] = b == Bioma.Deserto ? TipoDeCelula.Oasis : TipoDeCelula.Lama;
+                        mapa[cx + x, cy + y] = b == Bioma.Deserto ? TipoDeCelula.Oasis : b == Bioma.Selva ? TipoDeCelula.Lama : TipoDeCelula.Gelo;
             feitas++;
         }
     }
@@ -229,6 +250,8 @@ public sealed partial class Mundo
             {
                 TipoDeCelula.Cacto => TipoDeCelula.Duna,
                 TipoDeCelula.MataDensa => TipoDeCelula.Cipo,
+                TipoDeCelula.CogumeloGigante => TipoDeCelula.Micelio,
+                TipoDeCelula.Pinheiro => TipoDeCelula.Tundra,
                 TipoDeCelula.Pedra or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.ParedeDecorada => TipoDeCelula.Grama,
                 var outro => outro
             };
@@ -287,11 +310,12 @@ public sealed partial class Mundo
     /// <summary>O que cada criatura de bioma deixa ao cair, e a notícia na crônica (a primeira de cada tipo e depois uma a cada dez).</summary>
     private void SaquearDoBioma(Habitante h, Monstro m, Bioma b)
     {
-        var ouro = b == Bioma.Deserto ? 10 : 14;
+        var ouro = b switch { Bioma.Deserto => 10, Bioma.Selva => 14, Bioma.Cogumelos => 12, _ => 30 };
         Ganhar(Fonte.Saque, ouro);
         h.Carga += 2;
+        if (b == Bioma.Tundra) h.Carne += 24; // o urso rende carne e pele
         var n = ++_abatesDeBioma[(int)b];
-        if (n == 1 || n % 10 == 0) Anotar($"{h.NomeCompleto} abate {m.Nome} {LugarDoBioma(b)} ({n} até agora).", Em(h));
+        if (n == 1 || n % 10 == 0 || b == Bioma.Tundra) Anotar($"{h.NomeCompleto} abate {m.Nome} {LugarDoBioma(b)} ({n} até agora).", Em(h));
     }
 
     // --- tesouros -----------------------------------------------------------------------------

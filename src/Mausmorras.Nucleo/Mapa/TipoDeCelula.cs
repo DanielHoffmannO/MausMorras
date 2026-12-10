@@ -71,5 +71,11 @@ public enum TipoDeCelula
     Oasis,
     MataDensa,
     Cipo,
-    Lama
+    Lama,
+
+    // campo de cogumelos e tundra
+    Micelio,
+    CogumeloGigante,
+    Tundra,
+    Pinheiro
 }
