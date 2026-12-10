@@ -72,7 +72,7 @@ static class Quadro
             }).ToArray(),
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
-                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? 17 : (int)m.Especie, m.Lado, m.VidaMaxima > 0 ? Math.Clamp(m.Vida * 100 / m.VidaMaxima, 0, 100) : 100 }).ToArray(),
+                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? 17 : m.Especie == Especie.Mago ? 18 : m.Especie == Especie.Zumbi ? 19 : (int)m.Especie, m.Lado, m.VidaMaxima > 0 ? Math.Clamp(m.Vida * 100 / m.VidaMaxima, 0, 100) : 100 }).ToArray(),
             memoria = mundo.Memoria,
             chefesVivos = mundo.Monstros.SelectMany((lista, n) => lista.Where(m => m.EhChefe).Select(m => new
             {

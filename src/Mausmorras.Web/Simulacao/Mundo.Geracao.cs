@@ -221,6 +221,9 @@ public sealed partial class Mundo
     private void NascerMonstro(int andarIndice, Especie? especie = null)
     {
         var andar = Andares[andarIndice];
+        // nas cavernas fundas, de vez em quando nasce um mago sombrio (no máximo um por andar)
+        if (especie is null && andar.Profundidade >= 2 && _random.Next(10) == 0 && !Monstros[andarIndice].Any(m => m.Especie == Especie.Mago))
+            especie = Especie.Mago;
         especie ??= andar.Masmorra == MasmorraDoGelo ? EspecieDoGelo(andar.Profundidade) : andar.Masmorra == MasmorraDaLava ? EspecieDaLava(andar.Profundidade) : andar.Profundidade switch
         {
             1 => _random.Next(3) == 0 ? Especie.Goblin : Especie.Rato,
@@ -232,7 +235,7 @@ public sealed partial class Mundo
         {
             var p = new Posicao(_random.Next(andar.Mapa.Largura), _random.Next(andar.Mapa.Altura));
             if (!andar.Mapa.EhCaminhavel(p) || Distancia(p, andar.Chegada) < 22) continue;
-            Monstros[andarIndice].Add(Monstro.Criar(especie.Value, p, Ameaca));
+            Monstros[andarIndice].Add(especie == Especie.Mago ? CriarMago(p, false) : Monstro.Criar(especie.Value, p, Ameaca));
             return;
         }
     }

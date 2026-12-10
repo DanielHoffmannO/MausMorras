@@ -52,6 +52,7 @@ public sealed partial class Mundo
         Marcar(3);
         for (var n = 0; n < Andares.Count; n++) MoverMonstros(n);
         Marcar(4);
+        AvancarMagos();
         EnterrarMortos();
 
         Reabastecer(); Marcar(5);

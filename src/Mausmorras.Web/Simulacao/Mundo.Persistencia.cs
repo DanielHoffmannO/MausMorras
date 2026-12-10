@@ -28,7 +28,8 @@ public sealed partial class Mundo
         int? FestaTipo = null, long? FestaAte = null, int? FestasFeitas = null, int? PesquisasProntas = null, int? PesquisaAtual = null, long? PesquisaPronta = null,
         Guerra? Guerra = null, Missao? Missao = null, int? GuerrasVividas = null, int? MissoesCumpridas = null,
         List<ResumoDoDia>? Historia = null,
-        Dictionary<int, List<string>>? Feitos = null, int? Livros = null, List<int>? LivrosDe = null);
+        Dictionary<int, List<string>>? Feitos = null, int? Livros = null, List<int>? LivrosDe = null,
+        int? MagosDerrubados = null, int? ZumbisLevantados = null);
 
     public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(new Salvo(
         VersaoDoSave, Ciclo, _proximoId, Comida, Madeira, Tesouro, Mortes, Abates,
@@ -40,7 +41,8 @@ public sealed partial class Mundo
         FestaTipo, FestaAte, FestasFeitas, PesquisasProntas, PesquisaAtual, PesquisaPronta,
         GuerraAtual, MissaoAtual, GuerrasVividas, MissoesCumpridas,
         Historia,
-        GravarFeitos(), Livros, _livrosDe.OrderBy(i => i).ToList()));
+        GravarFeitos(), Livros, _livrosDe.OrderBy(i => i).ToList(),
+        MagosDerrubados, ZumbisLevantados));
 
     /// <exception cref="InvalidDataException">O arquivo não é um save desta versão.</exception>
     public static Mundo Carregar(byte[] dados, int semente)
@@ -91,6 +93,9 @@ public sealed partial class Mundo
         foreach (var linha in s.Cronica) Cronica.Enqueue(linha);
         foreach (var (linha, onde) in s.OndeFoi ?? new()) _ondeFoi[linha] = onde;
         RestaurarLetras(s.Feitos, s.Livros, s.LivrosDe); // save antigo: sem livros
+
+        MagosDerrubados = s.MagosDerrubados ?? 0; // save antigo: sem magos nem zumbis
+        ZumbisLevantados = s.ZumbisLevantados ?? 0;
 
         AtualizarDescidas();
         DesenharPaisagem();

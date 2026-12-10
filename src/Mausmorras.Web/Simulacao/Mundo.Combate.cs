@@ -28,9 +28,13 @@ public sealed partial class Mundo
 
         Monstros[h.Andar].Remove(m);
         Abates++;
-        h.Carga += m.EhChefe ? 100 : 1;
+        DeixarCorpo(h.Andar, m);
+        h.Carga += m.EhChefe ? 100 : m.EhZumbi ? 2 : 1;
+        // o saque do zumbi vale mais que o do monstro vivo: o dobro da carga e um pouco de ouro e ossos
+        if (m.EhZumbi) Tesouro += 4 + 2 * ((int)m.Original + 1);
         if (m.EhChefe) AbaterChefe(h, m);
-        GanharExperiencia(h, (int)m.Especie + 1);
+        if (m.Especie == Especie.Mago) DerrubarMago(m, h.NomeCompleto, Em(h));
+        GanharExperiencia(h, m.EhZumbi ? (int)m.Original + 1 : m.Especie == Especie.Mago ? 6 : (int)m.Especie + 1);
     }
 
     private void GanharExperiencia(Habitante h, int pontos)
@@ -61,6 +65,7 @@ public sealed partial class Mundo
 
         foreach (var m in Monstros[n])
         {
+            if (m.EhZumbi && ZumbiLento(m)) continue;
             Habitante? presa = null;
             var melhor = int.MaxValue;
             int bx = m.Posicao.X >> 5, by = m.Posicao.Y >> 5;
@@ -96,6 +101,7 @@ public sealed partial class Mundo
                 int dx = Math.Sign(presa!.Posicao.X - m.Posicao.X), dy = Math.Sign(presa.Posicao.Y - m.Posicao.Y);
                 destino = m.Posicao + (dx != 0 && (dy == 0 || _random.Next(2) == 0) ? new Posicao(dx, 0) : new Posicao(0, dy));
             }
+            else if (m.EhZumbi && PassoParaOMago(m, n) is { } rumo) destino = rumo;
             else if (m.Invasor) destino = andar.Passo(Alvo.Subir, m.Posicao, _random) ?? m.Posicao + Sortear();
             else
             {
@@ -145,6 +151,13 @@ public sealed partial class Mundo
             Encorpar(gigante, 0);
             Monstros[0].Add(gigante);
         }
+        // a partir da segunda invasão, um mago sombrio vem junto (dois na grande horda)
+        if (Invasoes >= 2)
+            for (var k = 0; k < (horda ? 2 : 1); k++)
+            {
+                var p = NoAnel(vila.Chegada, 105, 135);
+                if (vila.Mapa.EhCaminhavel(p) && vila.Distancia(Alvo.Subir, p) != Andar.SemCaminho) Monstros[0].Add(CriarMago(p, true));
+            }
         _mortesNaVespera = Mortes;
         Anotar(horda
             ? $"!!! A GRANDE HORDA do inverno marcha contra a vila (ameaça ×{ameaca:0.0}) !!!"
