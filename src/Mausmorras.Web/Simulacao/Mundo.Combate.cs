@@ -45,6 +45,7 @@ public sealed partial class Mundo
         // o saque do zumbi vale mais que o do monstro vivo: o dobro da carga e um pouco de ouro e ossos
         if (m.EhZumbi) Ganhar(Fonte.Saque, 4 + 2 * ExperienciaDe(m.Original));
         if (BiomaDaEspecie(m.Especie) is { } bioma) SaquearDoBioma(h, m, bioma);
+        if (EventoAtivo) SaquearDoEvento(h, m);
         if (m.EhChefe) AbaterChefe(h, m);
         if (m.Especie == Especie.Mago) DerrubarMago(m, h.NomeCompleto, Em(h));
         GanharExperiencia(h, m.EhZumbi ? ExperienciaDe(m.Original) : m.Especie == Especie.Mago ? 6 : ExperienciaDe(m.Especie));

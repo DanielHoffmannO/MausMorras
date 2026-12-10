@@ -101,6 +101,7 @@ static class Quadro
             diplomacia = mundo.Cidades.Select(c => new { c.Nome, c.Aliada, rancor = c.RancorAte > mundo.Ciclo, pronta = mundo.Ciclo >= c.ProximaDiplomacia }).ToArray(),
             bencaoPronta = mundo.BencaoPronta,
             reforcadas = mundo.Reforcadas.Select(p => new[] { p.X, p.Y }).ToArray(),
+            evento = mundo.EventoAtivo ? new { tipo = mundo.EventoTipo, nome = mundo.NomeDoEvento, restam = mundo.EventoRestam, onda = mundo.EventoOnda, ondas = mundo.OndasDoEvento } : null,
             festa = mundo.EmFesta ? Mundo.NomesDasFestas[mundo.FestaTipo] : null,
             pesquisas = Mundo.Pesquisas.Select((p, i) => new { p.Nome, p.Efeito, p.Madeira, p.Tesouro, p.Dias, pronta = mundo.Pesquisado(i) }).ToArray(),
             pesquisaAtual = mundo.PesquisaAtual,

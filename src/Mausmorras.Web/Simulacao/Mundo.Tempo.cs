@@ -34,6 +34,7 @@ public sealed partial class Mundo
             MelhorarCasas();
             ErguerPierDaVila();
             CuidarDasFestas();
+            SortearEvento();
             CuidarDasFamilias();
             GuardarResumoDoDia();
         }
@@ -44,6 +45,7 @@ public sealed partial class Mundo
         if (Ciclo % 900 == 0) ReceberCaravana();
         if (Ciclo % (CiclosPorDia * 4) == InicioDaNoite) Festejar();
         CuidarDasLetras();
+        AvancarEventos();
     }
 
     /// <summary>Com o cofre cheio e a taverna de pé, a vila faz festa: todos comem bem e aprendem um com o outro.</summary>

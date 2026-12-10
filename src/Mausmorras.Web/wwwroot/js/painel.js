@@ -21,6 +21,7 @@ function atualizar(){
   perguntar(d.decisao);
   botoes($('velocidades'), [['❚❚',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
   $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida+(d.comida < Math.max(30, d.vivos * 3) ? ' ⚠' : ''),'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')+(d.clima ? ' · '+['','chuva','neve','tempestade'][d.clima] : '')])
+    + (d.evento ? ' · <span style="color:var(--destaque)">☄ '+d.evento.nome+' ('+restaDoEvento(d.evento)+')</span>' : '')
     + (d.expedicaoTotal ? ' · <span style="color:var(--destaque)">⚔ expedição '+d.expedicaoTotal+'</span>' : '')
     + (andar === 0 && d.invasores > 5 ? ' · <span class="alerta">‼ vila sob ataque</span>' : '');
   if (hud.mais) $('detalhes').innerHTML = comNumeros([d.era.toUpperCase(),'crianças '+d.criancas,'guerreiras '+d.guerreiras,'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'expedição '+d.expedicao,'ameaça ×'+d.ameaca,'casas de pedra '+d.casasDePedra,'invasores '+d.invasores,'invasões '+d.invasoes,'chefes abatidos '+d.chefes,'abates '+d.abates,'mortes '+d.mortes]);
@@ -45,11 +46,14 @@ function atualizar(){
   if (hud.cidades) vizinhar(d.cidades);
   if (hud.gente) listar(d);
 }
+// o dia tem 24 "horas" de 25 ciclos; o evento mostra quanto falta e em que onda está
+function restaDoEvento(e){ return 'faltam ' + Math.ceil(e.restam / 25) + ' h' + (e.ondas ? ' · onda ' + Math.min(e.onda + 1, e.ondas) + '/' + e.ondas : ''); }
 // avisos que valem em qualquer andar (a vila continua lá em cima)
 function alertar(d){
   const gente = d.habitantes.filter(h => !h.crianca), faminta = gente.filter(h => h.fome >= 80).length, ferida = gente.filter(h => h.vidaMaxima > 1 && h.vida < h.vidaMaxima * .3).length;
   const lista = [];
   if (d.invasores > 0) lista.push([`‼ ${d.invasores} invasores${andar ? ' na vila' : ''}`, d.invasores > 5]);
+  if (d.evento) lista.push([`☄ ${d.evento.nome} · ${restaDoEvento(d.evento)}`, d.evento.tipo === 1 || d.evento.tipo === 0 && d.noite]);
   if (d.comida < Math.max(30, d.vivos * 3)) lista.push([d.comida <= 0 ? '⚠ sem comida' : `⚠ comida baixa (${d.comida})`, d.comida <= 0]);
   if (faminta) lista.push([`${faminta} com muita fome`, false]);
   if (ferida) lista.push([`${ferida} quase morrendo`, false]);
@@ -239,7 +243,7 @@ function abrirLugar(alvo){
 // ---- festas e pesquisa ----
 function painelPesquisa(){
   if (!estado || !estado.pesquisas) return;
-  $('festa').textContent = estado.festa ? 'Em festa: ' + estado.festa : 'Festa no dia 4 de cada estação.';
+  $('festa').textContent = (estado.festa ? 'Em festa: ' + estado.festa : 'Festa no dia 4 de cada estação.') + (estado.evento ? ' · Evento: ' + estado.evento.nome + ', ' + restaDoEvento(estado.evento) : ' · Eventos raros: lua de sangue, exército de goblins, chuva de lodo e dia de vento.');
   botoes($('pesquisas'), estado.pesquisas.map((p, i) => ({
     texto: p.nome + (p.pronta ? ' ✔' : estado.pesquisaAtual === i ? ' (' + estado.pesquisaRestam + ' dias)' : ' · ' + [p.tesouro && p.tesouro + ' tesouro', p.madeira && p.madeira + ' madeira', p.dias + ' dias'].filter(Boolean).join(', ')),
     ativo: estado.pesquisaAtual === i, clique: () => { if (!p.pronta && estado.pesquisaAtual < 0) enviar({cmd:'pesquisar', opcao:i}); } })));

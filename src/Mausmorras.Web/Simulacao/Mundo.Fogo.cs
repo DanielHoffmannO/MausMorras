@@ -25,6 +25,10 @@ public sealed partial class Mundo
     private int _casasQueimadasNoIncendio, _casasEmEscombros;
     private bool _incendioAtivo;
 
+    internal int CiclosEntrePassosDoFogo => DiaDeVentoAtivo ? 3 : CiclosPorPassoDoFogo;
+    /// <summary>Quantos passos o fogo já teve nesta sessão (só da memória; serve pra medir o vento).</summary>
+    internal int PassosDeFogoDados { get; private set; }
+
     /// <summary>Quantas células estão em chamas agora.</summary>
     public int CelulasEmChamas => _fogo.Count;
 
@@ -40,7 +44,7 @@ public sealed partial class Mundo
     };
 
     /// <summary>Dias de ventania: o fogo anda o dobro a favor do vento.</summary>
-    private bool Ventania => Dia % 3 == 0 || Clima == 3;
+    private bool Ventania => Dia % 3 == 0 || Clima == 3 || DiaDeVentoAtivo;
     private Posicao DirecaoDoVento => Lados[(int)(Dia / 3 % 4)];
 
     private double FatorDeEstacaoNoFogo => Estacao switch { Estacao.Verao => 1.6, Estacao.Outono => 1.2, Estacao.Inverno => 0.5, _ => 1 };
@@ -79,10 +83,17 @@ public sealed partial class Mundo
 
     private void AvancarFogo()
     {
-        if (Ciclo % CiclosPorPassoDoFogo != 0) return;
-        if (Clima == 3 && _random.Next(50) == 0) CairRaio();
-        if (Noite && Ciclo % 250 == 0 && _random.Next(8) == 0) CairTocha();
-        if (_fogo.Count > 0) PassoDoFogo();
+        if (Ciclo % CiclosPorPassoDoFogo == 0)
+        {
+            if (Clima == 3 && _random.Next(50) == 0) CairRaio();
+            if (Noite && Ciclo % 250 == 0 && _random.Next(8) == 0) CairTocha();
+        }
+        // no dia de vento o fogo anda mais depressa (um passo a cada 3 ciclos, em vez de 5)
+        if (Ciclo % CiclosEntrePassosDoFogo == 0)
+        {
+            PassosDeFogoDados++;
+            if (_fogo.Count > 0) PassoDoFogo();
+        }
         if (Ciclo % 100 == 0) { RebrotarOQueQueimou(); ReconstruirCasas(); }
     }
 
@@ -127,7 +138,7 @@ public sealed partial class Mundo
                     var q = p + l;
                     var alvo = mapa[q.X, q.Y];
                     if (!Inflamavel(alvo) || _fogo.Count >= MaximoDeFogo) continue;
-                    var chance = ChanceDeAlastrar(alvo) * FatorDeEstacaoNoFogo * (Ventania && l == vento ? 2 : 1);
+                    var chance = ChanceDeAlastrar(alvo) * FatorDeEstacaoNoFogo * (Ventania && l == vento ? 2 : 1) * (DiaDeVentoAtivo ? 1.5 : 1);
                     if (_random.NextDouble() < chance) { Atear(mapa, q); mudouPassagem = true; }
                 }
             if (--brasa.Resta > 0) continue;

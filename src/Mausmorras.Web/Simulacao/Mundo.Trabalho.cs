@@ -32,11 +32,11 @@ public sealed partial class Mundo
 
         h.Acao = alvo switch { Alvo.Pier => "pescando de barco", Alvo.Comida => "colhendo frutas", Alvo.Peixe => "pescando", Alvo.Minerio => "minerando", _ => "cortando madeira" };
         // o peixe não tem estação; fruta e lavoura rendem conforme o clima
-        var sorte = alvo == Alvo.Pier ? 3 : alvo == Alvo.Peixe ? 4 : alvo == Alvo.Minerio ? 3 : alvo == Alvo.Madeira ? 3 : SorteioDaColheita;
+        var sorte = alvo == Alvo.Pier ? SorteioDoBarco : alvo == Alvo.Peixe ? 4 : alvo == Alvo.Minerio ? 3 : alvo == Alvo.Madeira ? 3 : SorteioDaColheita;
         if (_random.Next(sorte) != 0) return;
 
-        h.Carga += alvo == Alvo.Pier ? 4 : 2; // o barco rende o dobro por pescaria, e com mais sorte
-        h.Folga = alvo == Alvo.Pier ? _random.Next(2, 8) : _random.Next(8, 30); // e vai procurar outro ponto
+        h.Carga += alvo == Alvo.Pier ? GanhoDoBarco : 2; // o barco rende o dobro por pescaria, e com mais sorte
+        h.Folga = alvo == Alvo.Pier ? _random.Next(1, DiaDeVentoAtivo ? 5 : 8) : _random.Next(8, 30); // e vai procurar outro ponto
         if (alvo == Alvo.Madeira && _random.Next(4) == 0) Derrubar(h.Posicao);
     }
 

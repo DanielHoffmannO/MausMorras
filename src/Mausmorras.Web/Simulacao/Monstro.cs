@@ -55,6 +55,8 @@ public sealed class Monstro
             Especie.UrsoPolar => (170, 18, 9),
             Especie.Devorador => (260, 22, 10),
             Especie.Unicornio => (80, 0, 0),
+            Especie.Gosma => (14, 4, 8),
+            Especie.ReiGoblin => (260, 13, 14),
             _ => (700, 22, 16)
         };
         return new Monstro { Especie = especie, Posicao = posicao, Vida = (int)(vida * ameaca), VidaMaxima = (int)(vida * ameaca), Forca = (int)(forca * ameaca), Faro = faro, Invasor = invasor };
@@ -91,6 +93,8 @@ public sealed class Monstro
         Especie.UrsoPolar => "um urso polar",
         Especie.Devorador => "um devorador",
         Especie.Unicornio => "um unicórnio",
+        Especie.Gosma => "uma gosma",
+        Especie.ReiGoblin => "o REI GOBLIN",
         _ => "o DRAGÃO"
     };
 
@@ -99,6 +103,7 @@ public sealed class Monstro
     {
         Especie.Ogro or Especie.Troll => 2,
         Especie.Gigante or Especie.Wyvern => 3,
+        Especie.ReiGoblin => 2,
         Especie.Dragao => 4,
         _ => 1
     };

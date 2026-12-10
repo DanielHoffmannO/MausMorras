@@ -339,7 +339,7 @@ public sealed partial class Mundo
         }
     }
 
-    private static int ExperienciaDe(Especie e) => e >= Especie.Escorpiao ? 5 + 2 * (e - Especie.Escorpiao) : (int)e + 1;
+    private static int ExperienciaDe(Especie e) => e == Especie.Gosma ? 2 : e == Especie.ReiGoblin ? 14 : e >= Especie.Escorpiao ? 5 + 2 * (e - Especie.Escorpiao) : (int)e + 1;
 
     /// <summary>O que cada criatura de bioma deixa ao cair, e a notícia na crônica (a primeira de cada tipo e depois uma a cada dez).</summary>
     private void SaquearDoBioma(Habitante h, Monstro m, Bioma b)

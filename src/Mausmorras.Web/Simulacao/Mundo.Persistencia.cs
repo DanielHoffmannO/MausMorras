@@ -31,7 +31,9 @@ public sealed partial class Mundo
         List<ResumoDoDia>? Historia = null,
         Dictionary<int, List<string>>? Feitos = null, int? Livros = null, List<int>? LivrosDe = null,
         int? MagosDerrubados = null, int? ZumbisLevantados = null, int[]? Fluxo = null,
-        List<Posicao>? TesourosDeBioma = null, int? CorrupcaoEspalhada = null);
+        List<Posicao>? TesourosDeBioma = null, int? CorrupcaoEspalhada = null,
+        int? EventoTipo = null, long? EventoInicio = null, long? EventoAte = null, int? EventoOnda = null, int? EventoAbates = null,
+        long? EventoUltimoFim = null, int? EventoUltimoTipo = null, int? EventosFeitos = null);
 
     public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(new Salvo(
         VersaoDoSave, Ciclo, _proximoId, Comida, Madeira, Tesouro, Mortes, Abates,
@@ -44,7 +46,8 @@ public sealed partial class Mundo
         GuerraAtual, MissaoAtual, GuerrasVividas, MissoesCumpridas,
         Historia,
         GravarFeitos(), Livros, _livrosDe.OrderBy(i => i).ToList(),
-        MagosDerrubados, ZumbisLevantados, GravarFluxo(), _tesourosDeBioma.ToList(), _corrupcaoEspalhada));
+        MagosDerrubados, ZumbisLevantados, GravarFluxo(), _tesourosDeBioma.ToList(), _corrupcaoEspalhada,
+        EventoTipo, EventoInicio, EventoAte, EventoOnda, EventoAbates, _eventoUltimoFim, _eventoUltimoTipo, EventosFeitos));
 
     /// <exception cref="InvalidDataException">O arquivo não é um save desta versão.</exception>
     public static Mundo Carregar(byte[] dados, int semente)
@@ -104,6 +107,7 @@ public sealed partial class Mundo
 
         _tesourosDeBioma.AddRange(s.TesourosDeBioma ?? new()); // save antigo: sem biomas
         _corrupcaoEspalhada = s.CorrupcaoEspalhada ?? 0;
+        RestaurarEventos(s.EventoTipo, s.EventoInicio, s.EventoAte, s.EventoOnda, s.EventoAbates, s.EventoUltimoFim, s.EventoUltimoTipo, s.EventosFeitos); // save antigo: sem eventos
         ReconhecerBiomas();
         AtualizarDescidas();
         DesenharPaisagem();
