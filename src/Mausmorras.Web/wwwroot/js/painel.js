@@ -310,7 +310,13 @@ function painelHistoria(){
     g.stroke();
   });
   const ultimo = dias[dias.length - 1];
+  if (ultimo.length > 7 && dias.some(r => r[7] > 0)){ // humor médio (0 a 100, escala fixa)
+    g.strokeStyle = '#e77fb0'; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath();
+    dias.forEach((r, i) => { const x = 3 + i * (W - 6) / (dias.length - 1), y = H - 4 - r[7] / 100 * (H - 8); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke(); g.setLineDash([]);
+  }
   $('historia-legenda').replaceChildren(...nomes.map((n, k) => Object.assign(document.createElement('span'), {textContent: `${n} ${ultimo[k + 1]}  `, style: 'color:' + cores[k]})),
+    ...(ultimo.length > 7 && ultimo[7] > 0 ? [Object.assign(document.createElement('span'), {textContent: `humor ${ultimo[7]}  `, style: 'color:#e77fb0'})] : []),
     Object.assign(document.createElement('div'), {textContent: `dias ${dias[0][0]} a ${ultimo[0]} (cada linha na própria escala)` + (ultimo.length > 6 ? ` · último dia: tesouro +${ultimo[5]} / −${ultimo[6]}` : '')}));
 }
 { const painelPesquisaBase2 = painelPesquisa; painelPesquisa = function(){ painelPesquisaBase2(); painelHistoria(); }; }
@@ -323,4 +329,21 @@ function painelHistoria(){
   atualizarLivro();
   const d = estado;
   if (d && d.livros > 0) $('numeros').innerHTML += ' · ' + comNumeros(['Livros: ' + d.livros + (d.prestigio ? ' (prestígio ' + d.prestigio + ')' : '')]);
+}; }
+// moral: rosto e cor do humor na ficha (e o que anda pesando) e a barra do humor da vila no topo
+let moralGente = {}; // o quadro leve não leva o humor de cada um: vale o do último quadro completo
+const rostoDoHumor = n => n >= 75 ? ['😄', '#6fd16f'] : n >= 60 ? ['🙂', '#a8d26a'] : n >= 40 ? ['😐', '#d9c85a'] : n >= 25 ? ['🙁', '#e0944a'] : ['😠', '#ff6b6b'];
+{ const fichaMoral = fichaDe; fichaDe = function(h, d){
+  fichaMoral(h, d);
+  const m = h && moralGente[h.id]; if (!m) return;
+  const [rosto, cor] = rostoDoHumor(m[0]);
+  $('ficha').append(Object.assign(document.createElement('span'), {textContent: `${rosto} humor ${m[0]}/100 · pesando: ${m[1]}`, style: 'color:' + cor}));
+}; }
+{ const atualizarMoral = atualizar; atualizar = function(){
+  if (estado && estado.moral && estado.moral.gente) moralGente = estado.moral.gente;
+  atualizarMoral();
+  const m = estado && estado.moral; if (!m) return;
+  const [rosto, cor] = rostoDoHumor(m.vila), cheios = Math.round(m.vila / 10);
+  const dica = (m.pesando && m.pesando.length ? 'pesando na vila: ' + m.pesando.join(', ') : 'humor médio da vila') + (m.ordem ? ' · ordem imposta' : '');
+  $('numeros').insertAdjacentHTML('beforeend', ' · <span title="' + dica + '" style="color:' + cor + '">' + rosto + ' ânimo ' + '█'.repeat(cheios) + '░'.repeat(10 - cheios) + ' ' + m.vila + (m.raiva ? ' ‼ raiva' : '') + '</span>');
 }; }

@@ -36,6 +36,7 @@ public sealed partial class Mundo
             CuidarDasFestas();
             SortearEvento();
             CuidarDasFamilias();
+            AvancarMoralDoDia();
             GuardarResumoDoDia();
         }
         // vila esvaziada se repõe mais depressa
@@ -45,6 +46,7 @@ public sealed partial class Mundo
         if (Ciclo % 900 == 0) ReceberCaravana();
         if (Ciclo % (CiclosPorDia * 4) == InicioDaNoite) Festejar();
         CuidarDasLetras();
+        AvancarMoral();
         AvancarEventos();
     }
 
@@ -61,6 +63,7 @@ public sealed partial class Mundo
             if (!h.Crianca) GanharExperiencia(h, h.Nivel);
         }
         Anotar("** Festa na praça! A vila come, canta e troca histórias. **", Praca);
+        AnimarComFesta();
     }
 
     private void AnunciarDia()

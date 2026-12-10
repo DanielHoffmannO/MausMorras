@@ -131,6 +131,7 @@ public sealed partial class Mundo
         {
             DeixarMarca(h);
             Habitantes.Remove(h);
+            LamentarMorte(h);
             Mortes++;
             Lembrar(h, ComoMorreu(h));
             if (h.Nivel >= NivelDeVeterano && !h.Crianca) Anotar(Epitafio(h), Em(h));

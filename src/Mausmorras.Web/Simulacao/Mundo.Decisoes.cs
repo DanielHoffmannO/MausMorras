@@ -19,7 +19,7 @@ public sealed partial class Mundo
     {
         if (DecisaoPendente is { } d)
         {
-            if (Ciclo >= d.Prazo) Decidir(d.Id, aceitar: false);
+            if (Ciclo >= d.Prazo) { DecisaoExpirou = true; Decidir(d.Id, aceitar: false); DecisaoExpirou = false; }
         }
         else if (Ciclo % CiclosPorDia == 150 && _random.Next(2) == 0) Perguntar();
     }
@@ -99,6 +99,7 @@ public sealed partial class Mundo
                     if (!h.Crianca) GanharExperiencia(h, h.Nivel * 2);
                 }
                 Anotar("** A vila festeja até o amanhecer. **", Praca);
+                AnimarComFesta();
             });
     }
 

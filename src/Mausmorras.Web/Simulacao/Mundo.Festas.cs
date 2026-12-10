@@ -99,6 +99,7 @@ public sealed partial class Mundo
         FestaTipo = (int)e;
         FestaAte = Ciclo + DiasDeFesta * CiclosPorDia;
         FestasFeitas++;
+        AnimarComFesta();
     }
 
     /// <summary>O jogador paga e a vila passa a pesquisar. Só uma por vez, e cada uma só uma vez.</summary>

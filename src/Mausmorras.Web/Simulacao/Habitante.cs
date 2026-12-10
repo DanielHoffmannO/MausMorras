@@ -74,5 +74,23 @@ public sealed class Habitante
     public int ConjugeId { get; set; }
     public int RivalId { get; set; }
 
+    /// <summary>Humor de 0 a 100 (50 neutro). Vai no save pelo módulo "moral" (Mundo.Moral.cs), não por aqui.</summary>
+    [JsonIgnore]
+    public int Humor { get; set; } = 50;
+
+    /// <summary>Até que dia dura o luto por um parente.</summary>
+    [JsonIgnore]
+    public long LutoAteDia { get; set; }
+
+    /// <summary>Ouviu um bardo hoje; contagem do que fez hoje (trabalho e descanso) para o humor. Só da memória.</summary>
+    [JsonIgnore]
+    public bool OuviuBardo { get; set; }
+    [JsonIgnore]
+    public int Trabalhou { get; set; }
+    [JsonIgnore]
+    public int Descansou { get; set; }
+    [JsonIgnore]
+    public int Amostras { get; set; }
+
     public string NomeCompleto => $"{Nome} {Sobrenome}";
 }

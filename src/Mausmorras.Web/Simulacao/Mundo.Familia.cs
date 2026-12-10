@@ -52,7 +52,7 @@ public sealed partial class Mundo
     /// <summary>Uma criança nasce quando há comida, casas e gente adulta pra criá-la.</summary>
     private void Procriar()
     {
-        if (Habitantes.Count >= LimiteDePopulacao || Comida < 60 || Casas * 5 < Habitantes.Count) return;
+        if (Habitantes.Count >= LimiteDePopulacao || Comida < 60 || Casas * 5 < Habitantes.Count || HumorAdiaFilho()) return;
 
         var maes = Habitantes.Where(h => h.Feminino && !h.Crianca && h.Andar == 0 && h.Vida > h.VidaMaxima / 2).ToList();
         if (maes.Count == 0) return;

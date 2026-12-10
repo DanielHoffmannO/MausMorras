@@ -48,7 +48,7 @@ public sealed partial class Mundo
         var livres = Habitantes.Where(h => Disponivel(h) && IdadeDe(h) >= 18).ToList();
 
         // casamento
-        if (livres.Count >= 2 && _sorteioFamilias.Next(4) == 0)
+        if (livres.Count >= 2 && (_sorteioFamilias.Next(4) == 0 ? !HumorAdiaCasamento() : HumorTrazCasamento()))
         {
             var solteiros = livres.Where(h => h.ConjugeId == 0).ToList();
             var a = solteiros.Count == 0 ? null : solteiros[_sorteioFamilias.Next(solteiros.Count)];
@@ -62,7 +62,7 @@ public sealed partial class Mundo
         }
 
         // rivalidade
-        if (livres.Count >= 2 && Habitantes.Count(h => h.RivalId != 0) / 2 < MaximoDeRivalidades && _sorteioFamilias.Next(5) == 0)
+        if (livres.Count >= 2 && Habitantes.Count(h => h.RivalId != 0) / 2 < RivalidadesPermitidas && (_sorteioFamilias.Next(5) == 0 || HumorTrazRivalidade()))
         {
             var sem = livres.Where(h => h.RivalId == 0).ToList();
             var a = sem.Count == 0 ? null : sem[_sorteioFamilias.Next(sem.Count)];

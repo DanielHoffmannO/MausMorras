@@ -112,7 +112,7 @@ static partial class Quadro
             missao = mundo.MissaoAtual is { } mi ? new { mi.Tipo, nome = Mundo.NomesDasMissoes[mi.Tipo], mi.X, mi.Y, enviada = mi.Grupo.Count > 0 } : null,
             guerrasVividas = mundo.GuerrasVividas,
             missoesCumpridas = mundo.MissoesCumpridas,
-            historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro, r.Entrou, r.Saiu }).ToArray() : null,
+            historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro, r.Entrou, r.Saiu, r.Humor }).ToArray() : null,
             livros = mundo.Livros,
             prestigio = mundo.Prestigio,
             extras = Extras(mundo, andar, completo) // campos de módulos (Quadro/Quadro.Assunto.cs); o navegador os espalha no estado

@@ -1,7 +1,7 @@
 namespace Mausmorras.Web.Simulacao;
 
 /// <summary>Um resumo por dia, para o gráfico "A história da vila".</summary>
-public sealed record ResumoDoDia(long Dia, int Gente, int Comida, int Madeira, int Tesouro, int Entrou = 0, int Saiu = 0);
+public sealed record ResumoDoDia(long Dia, int Gente, int Comida, int Madeira, int Tesouro, int Entrou = 0, int Saiu = 0, int Humor = 0);
 
 public sealed partial class Mundo
 {
@@ -13,7 +13,7 @@ public sealed partial class Mundo
     {
         if (Historia.Count > 0 && Historia[^1].Dia >= Dia) return;
         var (entrou, saiu) = FecharFluxoDoDia();
-        Historia.Add(new ResumoDoDia(Dia, Habitantes.Count, Comida, Madeira, Tesouro, entrou, saiu));
+        Historia.Add(new ResumoDoDia(Dia, Habitantes.Count, Comida, Madeira, Tesouro, entrou, saiu, (int)Math.Round(HumorDaVila)));
         if (Historia.Count > DiasDeHistoria) Historia.RemoveRange(0, Historia.Count - DiasDeHistoria);
     }
 

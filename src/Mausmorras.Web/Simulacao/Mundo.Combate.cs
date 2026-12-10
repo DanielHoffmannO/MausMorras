@@ -24,11 +24,12 @@ public sealed partial class Mundo
         Ferir(h, m, CalcularGolpe(h));
     }
 
-    private int CalcularGolpe(Habitante h)
+    internal int CalcularGolpe(Habitante h)
     {
         var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
         if (Decreto == 1) golpe = golpe * 85 / 100;
         if (h.Expedicao && CapitaLidera) golpe = golpe * 115 / 100 + (h.Id == CapitaId ? 3 : 0);
+        golpe = GolpeComHumor(h, golpe);
         return h.FuriaAte > Ciclo ? golpe * 3 / 2 : golpe;
     }
 
@@ -55,6 +56,7 @@ public sealed partial class Mundo
     private void GanharExperiencia(Habitante h, int pontos)
     {
         if (TemBiblioteca) pontos += (pontos + 1) / 2;
+        pontos = AjustarPorHumor(h, pontos);
         h.Experiencia += pontos;
         if (h.Experiencia < h.Nivel * 4) return;
         h.Experiencia = 0;
@@ -177,6 +179,7 @@ public sealed partial class Mundo
                 if (vila.Mapa.EhCaminhavel(p) && vila.Distancia(Alvo.Subir, p) != Andar.SemCaminho) Monstros[0].Add(CriarMago(p, true));
             }
         _mortesNaVespera = Mortes;
+        AbalarComInvasao(horda);
         Anotar(horda
             ? $"!!! A GRANDE HORDA do inverno marcha contra a vila (ameaça ×{ameaca:0.0}) !!!"
             : $"!! INVASÃO {Invasoes}: monstros atacam a vila à noite !!",
@@ -198,6 +201,7 @@ public sealed partial class Mundo
         _mortesNaVespera = null;
         var baixas = Mortes - antes;
         if (baixas > 0) Anotar($"A vila amanhece e conta {baixas} {(baixas == 1 ? "morto" : "mortos")}.");
+        if (baixas >= 5) Animar("derrota na defesa", -8, 3);
     }
 
     private void Desabar()
@@ -243,7 +247,7 @@ public sealed partial class Mundo
         // quem manda a expedição aceita um grupo menor
         var minimo = escolhido is null ? 6 : 4;
         var elite = Habitantes
-            .Where(h => h.Oficio == Oficio.Guerreira && !h.Crianca && h.Nivel >= (alvo == 0 ? 7 : 8) && !h.Voltando && h.Vida >= h.VidaMaxima * 0.8)
+            .Where(h => h.Oficio == Oficio.Guerreira && !h.Crianca && h.Nivel >= (alvo == 0 ? 7 : 8) && !h.Voltando && h.Vida >= h.VidaMaxima * 0.8 && !FogeDaExpedicao(h))
             .OrderByDescending(h => h.Nivel)
             .Take(14)
             .ToList();
@@ -284,9 +288,10 @@ public sealed partial class Mundo
         else if (!Caminhar(h, andar, Alvo.Covil)) h.Expedicao = false;
     }
 
-    private void AbaterChefe(Habitante h, Monstro m)
+    internal void AbaterChefe(Habitante h, Monstro m)
     {
         ChefesAbatidos++;
+        Animar("vitória sobre um chefe", 12, 3);
         Consagrar(h, m.Especie);
         Ganhar(Fonte.Saque, m.Especie == Especie.Dragao ? 2000 : 1500);
         if (m.Especie == Especie.Dragao) PartilharOTesouroDoDragao();

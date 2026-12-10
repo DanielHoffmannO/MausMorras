@@ -60,6 +60,7 @@ public sealed partial class Mundo
             foreach (var h in Habitantes)
             {
                 if (h.Id == b.Id || h.Andar != 0 || h.Vida <= 0 || Distancia(h.Posicao, b.Posicao) > 12 || !servidos.Add(h.Id)) continue;
+                h.OuviuBardo = true;
                 h.Fome = Math.Max(0, h.Fome - 2);
                 h.Vida = Math.Min(h.VidaMaxima, h.Vida + 1);
             }
@@ -108,6 +109,7 @@ public sealed partial class Mundo
         _baladasHoje++;
         Baladas++;
         GanharExperiencia(bardo, 2);
+        Animar("balada nova", 5, 2);
         Anotar($"♪ {bardo.NomeCompleto} compõe a balada de {heroi.NomeCompleto}, que {texto}.", Em(heroi));
     }
 
