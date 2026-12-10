@@ -78,7 +78,8 @@ public sealed partial class Mundo
                 else h.Armadura = Math.Min(8, h.Armadura + 1);
                 h.Carga += 4;
                 mapa[x, y] = TipoDeCelula.Chao;
-                if (h.Andar == 0) Anotar($"{h.NomeCompleto} acha um tesouro nas ruínas da mata.", Em(h));
+                if (h.Andar == 0 && _tesourosDeBioma.Contains(h.Posicao)) SaquearBauDeBioma(h);
+                else if (h.Andar == 0) Anotar($"{h.NomeCompleto} acha um tesouro nas ruínas da mata.", Em(h));
                 break;
             case TipoDeCelula.Altar when h.Vida < h.VidaMaxima:
                 h.Vida = h.VidaMaxima;

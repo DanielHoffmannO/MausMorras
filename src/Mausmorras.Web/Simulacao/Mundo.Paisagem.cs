@@ -30,6 +30,7 @@ public sealed partial class Mundo
         foreach (var caverna in Andares.Skip(1)) AlagarCaverna(caverna);
         AbrirMinas(vila);
         AbrirPantanos(vila);
+        AbrirBiomas(vila);
         vila.Reconstruir();
     }
 
@@ -184,6 +185,7 @@ public sealed partial class Mundo
                 {
                     TipoDeCelula.Estrada or TipoDeCelula.Ponte => 5,
                     TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao or TipoDeCelula.Flor or TipoDeCelula.Areia => 10,
+                    TipoDeCelula.Duna or TipoDeCelula.Oasis or TipoDeCelula.Cipo or TipoDeCelula.Lama => 12,
                     TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera => 18,
                     TipoDeCelula.Agua => 40,
                     TipoDeCelula.Pedra => 60,
@@ -298,7 +300,7 @@ public sealed partial class Mundo
     private void ReporTesouroDasRuinas()
     {
         var mapa = Andares[0].Mapa;
-        if (_random.Next(4) != 0 || Contar(mapa, TipoDeCelula.Bau) >= RuinasNaMata) return;
+        if (_random.Next(4) != 0 || Contar(mapa, TipoDeCelula.Bau) >= RuinasNaMata + _tesourosDeBioma.Count) return;
 
         var cantos = new List<Posicao>();
         for (var x = 1; x < LarguraDaVila - 1; x++)

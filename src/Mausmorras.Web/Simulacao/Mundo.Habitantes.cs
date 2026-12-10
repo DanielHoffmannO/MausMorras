@@ -9,7 +9,8 @@ public sealed partial class Mundo
     {
         if (h.Vida <= 0) return;
         var andar = Andares[h.Andar];
-        h.Fome = Math.Min(100, h.Fome + FomePorCiclo);
+        h.Fome = Math.Min(100, h.Fome + FomePorCiclo + (h.Andar == 0 ? DesgasteDoTerreno(andar.Mapa[h.Posicao.X, h.Posicao.Y]) : 0));
+        if (h.NaExcursao && h.Fome > 45) h.Fome = 45; // a ração da excursão
         if (h.Fome >= 100 && Ciclo % 10 == 0) h.Vida--;
 
         if (h.Crianca) { Brincar(h, andar); return; }
@@ -110,6 +111,7 @@ public sealed partial class Mundo
         }
 
         h.Acao = "descansando";
+        h.NaExcursao = false;
         Descarregar(h);
         if (h.Fome > 20) Comer(h);
         h.Vida = Math.Min(h.VidaMaxima, h.Vida + (TemEnfermaria ? 6 : 3));

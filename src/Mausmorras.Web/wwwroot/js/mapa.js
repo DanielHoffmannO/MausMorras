@@ -77,6 +77,14 @@ function aparencia(v, x, y, onda){
     ch = ['▲','▴','^','♠'][(q >> 2) % 4];
     cor = ['#ffd23f','#ff9a2a','#ff6a1a','#ffe27a'][(q * 7) % 4];
   } else if (v === 59 && andar === 0){ fundo = '#1c1816'; ch = semente(x, y) % 3 ? '▒' : '∙'; cor = '#4a413b'; }
+  if (andar === 0 && v >= 60 && v <= 65){ // deserto (duna, cacto, oásis) e selva (mata densa, cipós, lama)
+    const s = semente(x, y);
+    if (v === 60) ch = ['.', '·', ' ', '.', ':', ' '][s % 6];
+    else if (v === 62) ch = (s + onda) % 4 ? '≈' : '~';
+    else if (v === 63) ch = s % 3 ? '♣' : '♠';
+    else if (v === 64) ch = ['§', 'ʃ', '§', '~'][s % 4];
+    else if (v === 65) ch = (s + onda) % 5 ? '~' : '·';
+  }
   if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';

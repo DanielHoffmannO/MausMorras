@@ -49,6 +49,8 @@ public sealed class Monstro
             Especie.Salamandra => (50, 10, 10),
             Especie.Golem => (140, 17, 8),
             Especie.Tita => (1000, 27, 14),
+            Especie.Escorpiao => (40, 9, 7),
+            Especie.AranhaGigante => (65, 11, 9),
             _ => (700, 22, 16)
         };
         return new Monstro { Especie = especie, Posicao = posicao, Vida = (int)(vida * ameaca), VidaMaxima = (int)(vida * ameaca), Forca = (int)(forca * ameaca), Faro = faro, Invasor = invasor };
@@ -79,6 +81,8 @@ public sealed class Monstro
         Especie.Golem => "um golem de magma",
         Especie.Tita => "o TITÃ DE MAGMA",
         Especie.Mago => "um mago sombrio",
+        Especie.Escorpiao => "um escorpião do deserto",
+        Especie.AranhaGigante => "uma aranha gigante",
         _ => "o DRAGÃO"
     };
 

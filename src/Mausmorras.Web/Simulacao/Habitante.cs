@@ -60,6 +60,10 @@ public sealed class Habitante
     [JsonIgnore]
     public string? Ferimento { get; set; }
 
+    /// <summary>Saiu em excursão às ruínas de um bioma distante: leva ração (a fome não passa de um teto) até voltar à praça.</summary>
+    [JsonIgnore]
+    public bool NaExcursao { get; set; }
+
     /// <summary>Dia da última conversa com o jogador; uma por dia.</summary>
     [JsonIgnore]
     public long UltimaConversa { get; set; }

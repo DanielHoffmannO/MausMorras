@@ -29,6 +29,7 @@ public sealed partial class Mundo
             AtravessarInverno();
             SortearAcontecimento();
             ReporTesouroDasRuinas();
+            ReporTesouroDosBiomas();
             CrescerCidades();
             MelhorarCasas();
             ErguerPierDaVila();

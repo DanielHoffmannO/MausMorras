@@ -26,7 +26,7 @@ public sealed class MapaDaMasmorra
     {
         TipoDeCelula.Parede or TipoDeCelula.ParedeDecorada or TipoDeCelula.Pedra or TipoDeCelula.Casa or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Plantacao
             or TipoDeCelula.Muralha or TipoDeCelula.Torre or TipoDeCelula.Enfermaria or TipoDeCelula.Ferraria or TipoDeCelula.Taverna or TipoDeCelula.Templo
-            or TipoDeCelula.Arena or TipoDeCelula.Mercado or TipoDeCelula.Biblioteca or TipoDeCelula.Estatua or TipoDeCelula.Castelo or TipoDeCelula.CasaDePedra or TipoDeCelula.Mina or TipoDeCelula.Mangue or TipoDeCelula.Barco or TipoDeCelula.Geleira or TipoDeCelula.Basalto => false,
+            or TipoDeCelula.Arena or TipoDeCelula.Mercado or TipoDeCelula.Biblioteca or TipoDeCelula.Estatua or TipoDeCelula.Castelo or TipoDeCelula.CasaDePedra or TipoDeCelula.Mina or TipoDeCelula.Mangue or TipoDeCelula.Barco or TipoDeCelula.Geleira or TipoDeCelula.Basalto or TipoDeCelula.Cacto or TipoDeCelula.MataDensa => false,
         _ => true
     };
 

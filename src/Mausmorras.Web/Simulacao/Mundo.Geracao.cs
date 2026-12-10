@@ -226,6 +226,7 @@ public sealed partial class Mundo
         NascerMonstro(_andarDoDragao, Especie.Dragao);
 
         RepovoarSelvagens(tudoDeUmaVez: true);
+        RepovoarBiomas(tudoDeUmaVez: true);
     }
 
     private void NascerMonstro(int andarIndice, Especie? especie = null)

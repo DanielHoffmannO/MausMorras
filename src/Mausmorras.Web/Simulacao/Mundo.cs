@@ -159,6 +159,7 @@ public sealed partial class Mundo
                 if (Monstros[n].Count(m => !m.EhChefe) < LotacaoDe(Andares[n].Profundidade)) NascerMonstro(n);
 
         if (Ciclo % 40 == 0) RepovoarSelvagens();
+        if (Ciclo % 40 == 20) RepovoarBiomas(tudoDeUmaVez: false);
 
         if (Ciclo % 3000 == 0 && !Andares[_andarDoDragao].TemDragao)
         {

@@ -43,10 +43,11 @@ public sealed partial class Mundo
         DeixarCorpo(h.Andar, m);
         h.Carga += m.EhChefe ? 100 : m.EhZumbi ? 2 : 1;
         // o saque do zumbi vale mais que o do monstro vivo: o dobro da carga e um pouco de ouro e ossos
-        if (m.EhZumbi) Ganhar(Fonte.Saque, 4 + 2 * ((int)m.Original + 1));
+        if (m.EhZumbi) Ganhar(Fonte.Saque, 4 + 2 * ExperienciaDe(m.Original));
+        if (BiomaDaEspecie(m.Especie) is { } bioma) SaquearDoBioma(h, m, bioma);
         if (m.EhChefe) AbaterChefe(h, m);
         if (m.Especie == Especie.Mago) DerrubarMago(m, h.NomeCompleto, Em(h));
-        GanharExperiencia(h, m.EhZumbi ? (int)m.Original + 1 : m.Especie == Especie.Mago ? 6 : (int)m.Especie + 1);
+        GanharExperiencia(h, m.EhZumbi ? ExperienciaDe(m.Original) : m.Especie == Especie.Mago ? 6 : ExperienciaDe(m.Especie));
         return true;
     }
 
@@ -123,6 +124,8 @@ public sealed partial class Mundo
                 if (n == 0 && m.EhSelvagem && (Distancia(destino, andar.Chegada) < 42 || PertoDeCidade(destino))) continue;
             }
 
+            // a criatura de um bioma não sai dele (nem atrás de uma presa)
+            if (n == 0 && BiomaDaEspecie(m.Especie) is { } dele && !ChaoDoBioma(dele, andar.Mapa[destino.X, destino.Y])) continue;
             if (andar.Mapa.EhCaminhavel(destino) && (n == 0 || destino != andar.Chegada)) m.Posicao = destino;
         }
     }

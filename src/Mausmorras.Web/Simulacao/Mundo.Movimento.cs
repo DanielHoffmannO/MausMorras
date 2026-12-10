@@ -11,6 +11,7 @@ public sealed partial class Mundo
     {
         if (h.Andar == 0)
         {
+            if (IrAoTesouroDeBioma(h, andar)) return;
             // quem passa perto de uma ruína com tesouro faz um desvio
             if (andar.Distancia(Alvo.Ouro, h.Posicao) is > 0 and < 40)
             {

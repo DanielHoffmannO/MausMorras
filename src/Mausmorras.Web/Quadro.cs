@@ -74,7 +74,7 @@ static class Quadro
             }).ToArray(),
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
-                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? 17 : m.Especie == Especie.Mago ? 18 : m.Especie == Especie.Zumbi ? 19 : (int)m.Especie, m.Lado, m.VidaMaxima > 0 ? Math.Clamp(m.Vida * 100 / m.VidaMaxima, 0, 100) : 100 }).ToArray(),
+                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? 17 : m.Especie == Especie.Mago ? 18 : m.Especie == Especie.Zumbi ? 19 : m.Especie >= Especie.Escorpiao ? 1 + (int)m.Especie : (int)m.Especie, m.Lado, m.VidaMaxima > 0 ? Math.Clamp(m.Vida * 100 / m.VidaMaxima, 0, 100) : 100 }).ToArray(),
             // clarões e setas da luta: id, x, y, tipo, direção; a tela mostra cada id uma vez, por menos de um segundo
             efeitos = mundo.Efeitos.Where(e => e.Andar == andar && e.Ate >= mundo.Ciclo).Select(e => new[] { e.Id, e.X, e.Y, e.Tipo, e.Dx, e.Dy }).ToArray(),
             memoria = mundo.Memoria,

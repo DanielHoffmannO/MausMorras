@@ -30,7 +30,8 @@ public sealed partial class Mundo
         Guerra? Guerra = null, Missao? Missao = null, int? GuerrasVividas = null, int? MissoesCumpridas = null,
         List<ResumoDoDia>? Historia = null,
         Dictionary<int, List<string>>? Feitos = null, int? Livros = null, List<int>? LivrosDe = null,
-        int? MagosDerrubados = null, int? ZumbisLevantados = null, int[]? Fluxo = null);
+        int? MagosDerrubados = null, int? ZumbisLevantados = null, int[]? Fluxo = null,
+        List<Posicao>? TesourosDeBioma = null);
 
     public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(new Salvo(
         VersaoDoSave, Ciclo, _proximoId, Comida, Madeira, Tesouro, Mortes, Abates,
@@ -43,7 +44,7 @@ public sealed partial class Mundo
         GuerraAtual, MissaoAtual, GuerrasVividas, MissoesCumpridas,
         Historia,
         GravarFeitos(), Livros, _livrosDe.OrderBy(i => i).ToList(),
-        MagosDerrubados, ZumbisLevantados, GravarFluxo()));
+        MagosDerrubados, ZumbisLevantados, GravarFluxo(), _tesourosDeBioma.ToList()));
 
     /// <exception cref="InvalidDataException">O arquivo não é um save desta versão.</exception>
     public static Mundo Carregar(byte[] dados, int semente)
@@ -101,8 +102,11 @@ public sealed partial class Mundo
         MagosDerrubados = s.MagosDerrubados ?? 0; // save antigo: sem magos nem zumbis
         ZumbisLevantados = s.ZumbisLevantados ?? 0;
 
+        _tesourosDeBioma.AddRange(s.TesourosDeBioma ?? new()); // save antigo: sem biomas
+        ReconhecerBiomas();
         AtualizarDescidas();
         DesenharPaisagem();
+        AtualizarTesouros();
         for (var n = 0; n < Andares.Count; n++) MarcarMonstros(n);
     }
 

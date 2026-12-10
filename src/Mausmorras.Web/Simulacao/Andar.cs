@@ -25,13 +25,14 @@ public sealed class Andar
     /// <summary>O ciclo do mundo; o mundo atualiza a cada ciclo (a pausa dos campos conta por ele).</summary>
     public long Agora { get; set; }
     private readonly Dictionary<Alvo, long> _calculadoEm = new();
-    private static bool Lento(Alvo alvo) => alvo is Alvo.Comida or Alvo.Madeira or Alvo.Peixe or Alvo.Minerio or Alvo.Ouro or Alvo.Pier or Alvo.Arena or Alvo.Descer;
+    private static bool Lento(Alvo alvo) => alvo is Alvo.Comida or Alvo.Madeira or Alvo.Peixe or Alvo.Minerio or Alvo.Ouro or Alvo.Pier or Alvo.Arena or Alvo.Descer or Alvo.Tesouro;
 
     private readonly Dictionary<Alvo, int[]> _campos = new();
     private readonly HashSet<Alvo> _vencidos = new(Enum.GetValues<Alvo>());
     private readonly HashSet<Posicao> _monstros = new();
     private readonly HashSet<Posicao> _chefes = new();
     private readonly HashSet<Posicao> _descidasAtivas = new();
+    private readonly HashSet<Posicao> _tesouros = new();
 
     public int Indice { get; }
     public string Nome { get; }
@@ -107,6 +108,15 @@ public sealed class Andar
         _descidasAtivas.Clear();
         _descidasAtivas.UnionWith(escadas);
         _vencidos.Add(Alvo.Descer);
+    }
+
+    /// <summary>Os baús das ruínas dos biomas que ainda estão de pé (atraem quem sai em excursão).</summary>
+    public void AtivarTesouros(IEnumerable<Posicao> baus)
+    {
+        _tesouros.Clear();
+        _tesouros.UnionWith(baus);
+        _vencidos.Add(Alvo.Tesouro);
+        _calculadoEm.Remove(Alvo.Tesouro); // são poucos eventos por dia: o campo se refaz na hora, sem esperar a pausa
     }
 
     /// <summary>Chamado quando uma obra muda por onde dá pra passar.</summary>
@@ -204,6 +214,7 @@ public sealed class Andar
             Alvo.Covil => Covil,
             Alvo.Gelo => Gelo,
             Alvo.Lava => Lava,
+            Alvo.Tesouro => _tesouros,
             Alvo.Descer => _descidasAtivas.Count > 0 ? _descidasAtivas : Descidas.Keys,
             _ => null
         };

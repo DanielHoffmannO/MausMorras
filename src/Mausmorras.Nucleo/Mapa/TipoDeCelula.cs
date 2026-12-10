@@ -63,5 +63,13 @@ public enum TipoDeCelula
     Basalto,
     Cinzas,
     Fogo,
-    Queimado
+    Queimado,
+
+    // biomas da superfície (deserto e selva)
+    Duna,
+    Cacto,
+    Oasis,
+    MataDensa,
+    Cipo,
+    Lama
 }
