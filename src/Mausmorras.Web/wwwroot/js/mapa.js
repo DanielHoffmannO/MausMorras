@@ -94,13 +94,14 @@ function biomaDe(c){
   biomaDaCidade[c.nome] = {quando: agora, mapa: celulas, id: melhor};
   return melhor;
 }
-const PARTES_DA_CIDADE = new Set([2, 12, 22, 23, 39]);
+const PARTES_DA_CIDADE = new Set([2, 5, 12, 22, 23, 39]);
 function tingirDaCidade(v, x, y, cor, fundo){
   const c = (estado.cidades || []).find(c => { const dx = (x - c.x)/38, dy = (y - c.y)/27; return dx*dx + dy*dy < 1; });
   if (!c) return null;
   const b = biomaDe(c);
   if (b < 0) return null;
   const tom = TOM_DO_BIOMA[b], chao = CHAO_DO_BIOMA[b];
+  if (v === 5) return [mistura(cor, tom, 0.3), mistura(fundo, chao, 0.6)]; // a clareira de grama dentro da zona da cidade, suave
   if (v === 2 || v === 39) return [mistura(cor, tom, 0.35), mistura(fundo, chao, 0.7)];
   return [mistura(cor, tom, v === 12 ? 0.5 : 0.4), mistura(fundo, chao, 0.75)];
 }
@@ -111,7 +112,9 @@ function aparencia(v, x, y, onda){
     const clima = CLIMAS[estado.estacao]?.[v];
     if (clima) [cor, fundo] = clima;
     const s = semente(x, y);
-    if (v === 1){ ch = '▒'; cor = '#8a8578'; }
+    if (v === 1){ // ruína: pedras de muro caídas, com falhas, sobre o chão do bioma
+      ch = ['▙', '▛', '▟', '▜', '▚', '▞', '█', '▄'][s % 8]; cor = ['#b3a785', '#9d9277', '#c2b690'][(s >> 3) % 3]; fundo = '#2d2819';
+    }
     else if (v === 5) ch = [',', "'", '.', ',', ' ', ' '][s % 6];
     else if (v === 13) ch = s % 3 ? '♣' : '♠';
     else if (v === 41){
@@ -121,7 +124,8 @@ function aparencia(v, x, y, onda){
   } else if (v !== 0 && v !== 1) fundo = FUNDOS_DE_CAVERNA[estado.andares[andar].nome[0]] || FUNDO;
   if (v >= 52 && v <= 54){ // gruta gelada: gelo brilha, neve cobre, geleira é parede de cristal
     const s = semente(x, y);
-    if (v === 52){ fundo = '#12263a'; ch = s % 7 === 0 ? '∙' : s % 5 === 0 ? '·' : ' '; }
+    if (v === 52 && andar === 0){ fundo = '#3c6c8c'; cor = '#e6f7ff'; ch = ['·', ' ', '═', ' ', '·', '─'][s % 6]; } // lago congelado na tundra: claro, bem diferente da neve e do fundo
+    else if (v === 52){ fundo = '#12263a'; ch = s % 7 === 0 ? '∙' : s % 5 === 0 ? '·' : ' '; }
     else if (v === 53){ fundo = '#1e3144'; ch = s % 3 ? ' ' : '.'; }
     else { fundo = '#1d3f58'; ch = s % 4 ? '▓' : '▒'; }
   }
@@ -161,6 +165,10 @@ function aparencia(v, x, y, onda){
     else if (v === 74) cor = (s + onda) % 5 ? '#aef0ff' : '#ffffff';
     else ch = (s + onda) % 4 ? '*' : '✦', cor = ['#ffe6a0', '#ffc8f0', '#c8f0ff'][s % 3];
   }
+  if (andar === 0 && v === 11){ // pedra solta: tamanhos e tons variados, para não virar uma grade de "o"
+    const s = semente(x, y);
+    ch = ['o', '○', '∘', '●', 'o', '◦'][s % 6]; cor = ['#8c8478', '#79736a', '#9a9284'][(s >> 3) % 3];
+  }
   if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
@@ -171,6 +179,7 @@ function aparencia(v, x, y, onda){
     if (andar > 0) fundo = '#10253f';
     ch = (semente(x, y) + onda) % 4 ? '~' : '≈';
   }
+  if (andar === 0 && estado.noite && (v === 68 || v === 69 || v === 52 || v === 60)){ cor = mistura(cor, '#ffffff', .3); fundo = mistura(fundo, '#ffffff', .1); } // a noite escurece depois: aqui sobe um pouco o claro
   if (andar === 0 && PARTES_DA_CIDADE.has(v) && celulas){
     const t = tingirDaCidade(v, x, y, cor, fundo);
     if (t) [cor, fundo] = t;
@@ -193,7 +202,7 @@ const brilhoCogumelo = (() => {
 })();
 function desenharMini(vista){
   const visivel = mostrarMini && !!estado && !!celulas;
-  mini.style.display = visivel ? '' : 'none';
+  minicx.style.display = visivel ? '' : 'none';
   if (!visivel) return;
   const L = estado.largura, A = estado.altura;
   if (mapaRemendos && !mapaNovo && terreno.width === L && terreno.height === A){

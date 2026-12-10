@@ -60,7 +60,13 @@ function alertar(d){
   const chave = JSON.stringify(lista);
   if (chave !== alertado){
     alertado = chave;
-    $('alertas').replaceChildren(...lista.map(([t, p]) => Object.assign(document.createElement('span'), {textContent:t, className:p ? 'pisca' : ''})));
+    const itens = lista.map(([t, p]) => Object.assign(document.createElement('span'), {textContent:t, className:p ? 'pisca' : ''}));
+    // no celular os alertas viram um ícone com contador (toque abre a lista); no desktop continuam em lista
+    if (innerWidth <= 760 && itens.length){
+      const resumo = Object.assign(document.createElement('span'), {textContent:'⚠ ' + itens.length, className:'resumo' + (lista.some(a => a[1]) ? ' pisca' : '')});
+      resumo.onclick = () => $('alertas').classList.toggle('aberto');
+      $('alertas').replaceChildren(resumo, ...itens);
+    } else $('alertas').replaceChildren(...itens);
     document.title = (lista.some(a => a[1]) ? '‼ ' : '') + 'Mausmorras';
   }
 }

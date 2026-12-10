@@ -6,6 +6,28 @@ function irPeloMini(e){
 }
 mini.onpointerdown = e => { mini.setPointerCapture(e.pointerId); irPeloMini(e); };
 mini.onpointermove = e => { if (e.buttons) irPeloMini(e); };
+// mini-mapa no desktop: arraste a alça para outro canto, − e + mudam o tamanho, ✕ esconde (o botão "mini-mapa" volta); tudo fica lembrado
+const CANTOS = ['te', 'td', 'be', 'bd'], TAMANHOS = [120, 180, 260];
+function arrumarMini(){
+  if (!CANTOS.includes(hud.miniCanto)) hud.miniCanto = 'td';
+  hud.miniTam = Math.max(0, Math.min(2, hud.miniTam | 0));
+  CANTOS.forEach(c => minicx.classList.toggle('c-' + c, c === hud.miniCanto));
+  minicx.style.setProperty('--larg', TAMANHOS[hud.miniTam] + 'px');
+  sujo = true;
+}
+arrumarMini();
+function esconderMini(){ mostrarMini = hud.mini = false; hud.miniEscolhido = true; lembrar(); sujo = true; }
+$('mini-fechar').onclick = esconderMini;
+$('mini-menos').onclick = () => { hud.miniTam--; lembrar(); arrumarMini(); };
+$('mini-mais').onclick = () => { hud.miniTam++; lembrar(); arrumarMini(); };
+$('mini-alca').onpointerdown = e => { e.preventDefault(); $('mini-alca').setPointerCapture(e.pointerId); $('mini-alca').dataset.arrasta = 1; };
+$('mini-alca').onpointermove = e => {
+  if (!$('mini-alca').dataset.arrasta) return;
+  const r = $('palco').getBoundingClientRect();
+  hud.miniCanto = (e.clientY - r.top < r.height/2 ? 't' : 'b') + (e.clientX - r.left < r.width/2 ? 'e' : 'd');
+  arrumarMini();
+};
+$('mini-alca').onpointerup = $('mini-alca').onpointercancel = () => { delete $('mini-alca').dataset.arrasta; lembrar(); };
 $('alternar').onclick = () => { mostrarMini = hud.mini = !mostrarMini; hud.miniEscolhido = true; lembrar(); sujo = true; };
 function arrumar(){
   document.body.classList.toggle('sem-painel', !hud.painel);

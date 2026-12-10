@@ -179,3 +179,38 @@ aside fieldset{scroll-margin-top:44px}
 #menu-ctx .linha{padding:3px 8px;color:var(--apoio);font-size:12px}
 #menu-ctx .linha:first-child{color:var(--destaque)}
 @media (pointer:coarse){#menu-ctx button{padding:10px 12px}}
+
+/* mini-mapa do desktop: caixa com alça, cantos e tamanho (lembrados) */
+#minicx{position:absolute;width:var(--larg,180px);z-index:2;border:1px solid var(--borda);background:var(--bg)}
+#minicx.c-td{right:6px;top:6px}#minicx.c-te{left:6px;top:6px}
+#minicx.c-bd{right:6px;bottom:110px}#minicx.c-be{left:6px;bottom:90px}
+#mini{position:static;display:block;width:100%;border:0}
+#mini-barra{display:flex;align-items:center;gap:2px;padding:0 2px;font-size:11px;color:var(--apoio);background:#16171d;border-bottom:1px solid var(--borda)}
+#mini-alca{flex:1;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
+#mini-barra button{padding:0 4px;font-size:11px}
+#mini-barra button::before,#mini-barra button::after{content:none}
+#alertas .resumo{display:none}
+@media (max-width:760px){
+  #minicx{--larg:96px!important}
+  #minicx.c-td,#minicx.c-te,#minicx.c-bd,#minicx.c-be{left:auto;bottom:auto;right:6px;top:6px}
+  #mini-alca{display:none}
+  #mini-menos,#mini-mais{display:none}
+  #mini-barra{justify-content:flex-end}
+  #mini-barra button{padding:0 6px}
+  /* zoom em fileira baixa, pequeno e transparente, ao lado do botão painel */
+  #zoom{flex-direction:row;bottom:8px;right:104px;gap:4px;opacity:.6}
+  #zoom button{padding:3px 10px;font-size:15px}
+  #alternar{bottom:auto;top:auto;right:auto;left:auto;display:none}
+  /* alertas: um ícone com contador; toque abre a lista */
+  #alertas{bottom:34px;pointer-events:auto;max-width:70%}
+  body.sem-painel #alertas{bottom:34px}
+  #alertas .resumo{display:block;align-self:flex-start;padding:1px 7px;cursor:pointer}
+  #alertas span:not(.resumo){display:none}
+  #alertas.aberto span:not(.resumo){display:block}
+  #cursor{max-width:48%}
+}
+@media (min-width:761px){
+  /* legenda do desktop: coluna estreita à esquerda, que rola, em vez de cobrir um terço do mapa */
+  #legenda{max-width:min(340px,34%);max-height:calc(100% - 12px);font-size:11px;line-height:1.35;overflow-x:hidden;opacity:.96}
+}
+@media (max-width:760px){#legenda{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:48px;-webkit-overflow-scrolling:touch}}
