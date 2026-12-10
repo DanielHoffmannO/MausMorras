@@ -1,0 +1,159 @@
+using System.Diagnostics;
+using Mausmorras.Nucleo.Mapa;
+using Mausmorras.Web.Simulacao;
+
+namespace Mausmorras.Web;
+
+static partial class Teste
+{
+    /// <summary>Exercita os comandos do jogador pra pegar exceções antes de ir pro ar.</summary>
+    [Prova(10, "comandos")]
+    private static void ProvarComandos(Mundo mundo)
+    {
+        for (var i = 0; i < 50; i++) mundo.Avancar();
+
+        var h = mundo.Habitantes.First(x => !x.Crianca && x.Andar == 0);
+        mundo.Ordenar(h.Id, new Posicao(h.Posicao.X + 12, h.Posicao.Y));
+        mundo.MudarOficio(h.Id, Oficio.Pescador);
+        foreach (var poder in new[] { "madeira", "comida", "tesouro", "cura", "bencao", "imigrantes", "monstros", "desabamento", "dragao", "invasao" })
+            mundo.InvocarPoder(poder);
+
+        var praca = mundo.Andares[0].Chegada;
+        foreach (var tipo in new[] { "casa", "lavoura", "torre" })
+            mundo.ConstruirEm(tipo, new Posicao(praca.X + 25, praca.Y + 20));
+        for (var i = 0; i < 100; i++) mundo.Avancar();
+
+        // responde um punhado de decisões, aceitando e recusando
+        for (int i = 0, respondidas = 0; i < 20000 && respondidas < 12; i++)
+        {
+            mundo.Avancar();
+            if (mundo.DecisaoPendente is not { } d) continue;
+            mundo.Decidir(d.Id, aceitar: respondidas++ % 3 != 2);
+            if (mundo.DecisaoPendente is not null) throw new InvalidOperationException("a decisão não saiu da tela");
+        }
+        Console.WriteLine("decisões ok · " + string.Join(" | ", mundo.Cronica.Where(l => l.Contains("refugiado") || l.Contains("baú") || l.Contains("festa") || l.Contains("resgate") || l.Contains("mercador")).TakeLast(5)));
+
+        for (var foco = 1; foco < Mundo.Focos.Length; foco++) { mundo.MudarFoco(foco); Console.WriteLine($"foco {Mundo.Focos[foco]}: guerreiras {mundo.Habitantes.Count(x => x.Oficio == Oficio.Guerreira)} exploradores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Explorador)} coletores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Coletor)}"); }
+        mundo.MudarFoco(0);
+        for (var dec = 1; dec < Mundo.Decretos.Length; dec++) mundo.Decretar(dec);
+        if (mundo.Decreto != 2) throw new Exception("decreto não pegou");
+        mundo.Decretar(0);
+        {
+            var gente = mundo.Habitantes.Where(x => !x.Crianca && x.Andar == 0).Take(10).ToList();
+            var ids = gente.Select(x => x.Id).ToList();
+            mundo.MudarOficioDoGrupo(ids, Oficio.Pescador);
+            if (gente.Any(x => x.Oficio != Oficio.Pescador)) throw new Exception("grupo: ofício não trocou");
+            var destino = mundo.Andares[0].Chegada;
+            mundo.OrdenarGrupo(ids, destino);
+            if (gente.Count(x => x.Ordem.Count > 0 || x.Posicao == destino) < 8) throw new Exception("grupo: poucos receberam a ordem");
+            Console.WriteLine("grupo ok");
+        }
+        foreach (var tipo in new[] { "biblioteca", "estatua", "castelo" }) mundo.ConstruirEm(tipo, new Posicao(praca.X + 30, praca.Y - 20));
+        mundo.Presentear(mundo.Cidades[0].Nome);
+        Console.WriteLine("cidades: " + string.Join(" | ", mundo.Cidades.Select(c => $"{c.Nome} {Mundo.Estagios[c.Estagio]} {c.Gente} hab {c.Casas} casas")) + $" · caravanas na estrada {mundo.Caravanas.Count}");
+        Console.WriteLine($"heróis vivos {mundo.Habitantes.Count(x => x.Titulo is not null)} · na memória {mundo.Memoria.Count} · {mundo.Memoria.FirstOrDefault()}");
+        Console.WriteLine($"crônica com lugar: {mundo.Cronica.Count(l => mundo.OndeFoi(l) is not null)} de {mundo.Cronica.Count}");
+
+        {
+            var guerreira = mundo.Habitantes.FirstOrDefault(x => !x.Crianca && x.Oficio == Oficio.Guerreira);
+            if (guerreira is not null)
+            {
+                mundo.DesignarCapita(guerreira.Id);
+                if (mundo.CapitaId != guerreira.Id) throw new Exception("capitã não foi designada");
+                mundo.Conversar(guerreira.Id);
+                if (guerreira.UltimaConversa != mundo.Dia) throw new Exception("conversa não registrada");
+                mundo.Conversar(guerreira.Id);
+                Console.WriteLine($"capitã ok · {guerreira.NomeCompleto} · conversa ok");
+            }
+        }
+        if (mundo.Minas == 0) throw new Exception("minas: nenhuma mina no mapa");
+        {
+            var mineiros = mundo.Habitantes.Where(x => !x.Crianca && x.Andar == 0 && !x.Expedicao).Take(6).Select(x => x.Id).ToList();
+            mundo.MudarOficioDoGrupo(mineiros, Oficio.Minerador);
+            var minerou = false;
+            for (var i = 0; i < 1500 && !minerou; i++)
+            {
+                mundo.Avancar();
+                minerou = mundo.Habitantes.Any(x => mineiros.Contains(x.Id) && x.Oficio == Oficio.Minerador && x.Acao == "minerando");
+            }
+            if (!minerou) throw new Exception("minas: ninguém chegou a minerar");
+            Console.WriteLine($"minas ok · {mundo.Minas} minas, mineradores {mundo.Habitantes.Count(x => x.Oficio == Oficio.Minerador)}");
+        }
+
+        {
+            // pântanos: existem, dá pra chegar neles andando e o save antigo (sem brejo) ganha pântanos ao carregar
+            var mapa = mundo.Andares[0].Mapa;
+            int brejos = 0, mangues = 0, alcancados = 0;
+            var vistos = new HashSet<Posicao>();
+            var fila = new Queue<Posicao>();
+            fila.Enqueue(mundo.Andares[0].Chegada); vistos.Add(mundo.Andares[0].Chegada);
+            while (fila.TryDequeue(out var p))
+                foreach (var l in new[] { new Posicao(1, 0), new Posicao(-1, 0), new Posicao(0, 1), new Posicao(0, -1) })
+                {
+                    var n = new Posicao(p.X + l.X, p.Y + l.Y);
+                    if (mapa.EhCaminhavel(n) && vistos.Add(n)) fila.Enqueue(n);
+                }
+            for (var x = 0; x < mapa.Largura; x++)
+                for (var y = 0; y < mapa.Altura; y++)
+                {
+                    if (mapa[x, y] == TipoDeCelula.Brejo) { brejos++; if (vistos.Contains(new Posicao(x, y))) alcancados++; }
+                    if (mapa[x, y] == TipoDeCelula.Mangue) { mangues++; if (mapa.EhCaminhavel(x, y)) throw new Exception("pântano: mangue passável"); }
+                }
+            if (mundo.Pantanos == 0 || brejos < 100 || mangues == 0) throw new Exception("pântano: nenhum pântano no mapa");
+            if (alcancados < brejos / 2) throw new Exception("pântano: brejo inalcançável");
+            var antigo = Mundo.Carregar(mundo.Salvar(), 3);
+            var mapaAntigo = antigo.Andares[0].Mapa;
+            for (var x = 0; x < mapaAntigo.Largura; x++)
+                for (var y = 0; y < mapaAntigo.Altura; y++)
+                    if (mapaAntigo[x, y] is TipoDeCelula.Brejo or TipoDeCelula.Junco or TipoDeCelula.Mangue) mapaAntigo[x, y] = TipoDeCelula.Grama;
+            var recarregado = Mundo.Carregar(antigo.Salvar(), 4);
+            if (recarregado.Pantanos == 0) throw new Exception("pântano: save antigo não ganhou pântanos");
+            Console.WriteLine($"pântanos ok · {mundo.Pantanos} pântanos, {brejos} brejos ({alcancados} alcançáveis), {mangues} mangues · save antigo recriou {recarregado.Pantanos}");
+        }
+        {
+            var viz = mundo.Cidades[1];
+            for (var t = 0; t < 40 && !viz.Aliada; t++)
+            {
+                viz.RancorAte = 0; viz.ProximaDiplomacia = 0;
+                mundo.InvocarPoder("tesouro");
+                mundo.Diplomatizar(viz.Nome, "alianca");
+            }
+            if (!viz.Aliada) throw new Exception("diplomacia: aliança nunca saiu");
+            var outra = mundo.Cidades[2];
+            outra.Gente = Math.Max(outra.Gente, 40);
+            outra.Aliada = false;
+            var pagou = false;
+            for (var t = 0; t < 40 && !pagou; t++)
+            {
+                outra.RancorAte = 0; outra.ProximaDiplomacia = 0;
+                var antes = mundo.Tesouro;
+                mundo.Diplomatizar(outra.Nome, "tributo");
+                pagou = mundo.Tesouro > antes;
+            }
+            if (!pagou) throw new Exception("diplomacia: tributo nunca saiu");
+            outra.RancorAte = mundo.Ciclo + 100;
+            outra.ProximaDiplomacia = 0;
+            var gente = outra.Gente;
+            mundo.Diplomatizar(outra.Nome, "alianca");
+            if (outra.Aliada) throw new Exception("diplomacia: cidade com rancor aceitou conversa");
+            var torre = mundo.PosicoesDasTorres.FirstOrDefault();
+            if (mundo.PosicoesDasTorres.Count > 0)
+            {
+                mundo.InvocarPoder("madeira");
+                mundo.UsarLugar("reforcar", torre);
+                if (!mundo.Reforcadas.Contains(torre)) throw new Exception("torre não foi reforçada");
+            }
+            if (mundo.TemTemplo)
+            {
+                var templo = Enumerable.Range(0, mundo.Andares[0].Mapa.Largura).SelectMany(x => Enumerable.Range(0, mundo.Andares[0].Mapa.Altura).Select(y => new Posicao(x, y)))
+                    .First(p => mundo.Andares[0].Mapa[p.X, p.Y] == TipoDeCelula.Templo);
+                mundo.InvocarPoder("tesouro");
+                var ferida = mundo.Habitantes.First(x => x.Andar == 0);
+                ferida.Vida = 1;
+                mundo.UsarLugar("bencao", templo);
+                if (ferida.Vida != ferida.VidaMaxima) throw new Exception("templo não curou");
+            }
+            Console.WriteLine($"interações ok · {viz.Nome} aliada · tributo pago · {mundo.Reforcadas.Count} torres reforçadas · templo {(mundo.TemTemplo ? "curou" : "ainda não existe")}");
+        }
+    }
+}
