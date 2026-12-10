@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Web.Simulacao;
@@ -13,6 +14,15 @@ public sealed partial class Mundo
     private const int TetoDaCorrupcao = 1500;
 
     private int _corrupcaoEspalhada;
+
+    private sealed record CorrupcaoSalva(int Espalhada);
+
+    [ModuloSalvo("corrupcao")]
+    private CorrupcaoSalva GravarCorrupcao() => new(_corrupcaoEspalhada);
+
+    [ModuloSalvo("corrupcao")]
+    private void CarregarCorrupcao(JsonElement? dados, Salvo legado) =>
+        _corrupcaoEspalhada = LerExtra<CorrupcaoSalva>(dados)?.Espalhada ?? legado.CorrupcaoEspalhada ?? 0; // save antigo: sem biomas
     private int _bencaosDeUnicornio;
 
     public int CorrupcaoEspalhada => _corrupcaoEspalhada;

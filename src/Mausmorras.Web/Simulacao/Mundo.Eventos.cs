@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Web.Simulacao;
@@ -46,13 +47,22 @@ public sealed partial class Mundo
     internal int SorteioDoBarco => DiaDeVentoAtivo ? 2 : 3;
     internal int GanhoDoBarco => DiaDeVentoAtivo ? 6 : 4;
 
-    private void RestaurarEventos(int? tipo, long? inicio, long? ate, int? onda, int? abates, long? ultimoFim, int? ultimoTipo, int? feitos)
+    private sealed record EventosSalvos(int Tipo, long Inicio, long Ate, int Onda, int Abates, long UltimoFim, int UltimoTipo, int Feitos);
+
+    [ModuloSalvo("eventos")]
+    private EventosSalvos GravarEventos() => new(EventoTipo, EventoInicio, EventoAte, EventoOnda, EventoAbates, _eventoUltimoFim, _eventoUltimoTipo, EventosFeitos);
+
+    [ModuloSalvo("eventos")]
+    private void CarregarEventos(JsonElement? dados, Salvo legado)
     {
-        EventoTipo = tipo is >= 0 and < 4 ? tipo.Value : -1;
-        (EventoInicio, EventoAte, EventoOnda, EventoAbates) = (inicio ?? 0, ate ?? 0, onda ?? 0, abates ?? 0);
-        _eventoUltimoFim = ultimoFim ?? 0;
-        _eventoUltimoTipo = ultimoTipo ?? -1;
-        EventosFeitos = feitos ?? 0;
+        // save antigo (antes de Extras): os campos estavam soltos no Salvo; save sem evento nenhum: tudo zerado
+        var s = LerExtra<EventosSalvos>(dados) ?? new EventosSalvos(legado.EventoTipo ?? -1, legado.EventoInicio ?? 0, legado.EventoAte ?? 0,
+            legado.EventoOnda ?? 0, legado.EventoAbates ?? 0, legado.EventoUltimoFim ?? 0, legado.EventoUltimoTipo ?? -1, legado.EventosFeitos ?? 0);
+        EventoTipo = s.Tipo is >= 0 and < 4 ? s.Tipo : -1;
+        (EventoInicio, EventoAte, EventoOnda, EventoAbates) = (s.Inicio, s.Ate, s.Onda, s.Abates);
+        _eventoUltimoFim = s.UltimoFim;
+        _eventoUltimoTipo = s.UltimoTipo;
+        EventosFeitos = s.Feitos;
     }
 
     /// <summary>Pode ligar um evento agora? Só de manhã, em dia ímpar (as invasões são nas noites pares), longe da festa e com a vila de pé.</summary>

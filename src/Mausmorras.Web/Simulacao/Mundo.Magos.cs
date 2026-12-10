@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Mausmorras.Nucleo.Mapa;
 
 namespace Mausmorras.Web.Simulacao;
@@ -12,6 +13,18 @@ public sealed partial class Mundo
 
     public int MagosDerrubados { get; private set; }
     public int ZumbisLevantados { get; private set; }
+
+    private sealed record MagosSalvos(int Derrubados, int Zumbis);
+
+    [ModuloSalvo("magos")]
+    private MagosSalvos GravarMagos() => new(MagosDerrubados, ZumbisLevantados);
+
+    [ModuloSalvo("magos")]
+    private void CarregarMagos(JsonElement? dados, Salvo legado)
+    {
+        var s = LerExtra<MagosSalvos>(dados) ?? new MagosSalvos(legado.MagosDerrubados ?? 0, legado.ZumbisLevantados ?? 0); // save antigo: sem magos nem zumbis
+        (MagosDerrubados, ZumbisLevantados) = (s.Derrubados, s.Zumbis);
+    }
 
     private sealed record Corpo(int Andar, Posicao Posicao, Especie Especie, int Vida, int Forca, int Faro, bool Invasor, long Ciclo);
 

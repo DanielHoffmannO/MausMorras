@@ -16,6 +16,8 @@ public sealed partial class Mundo
 
     private sealed record Escada(Posicao Posicao, int Andar);
 
+    // Os campos acima de Extras são o formato antigo e ficam como estão (save antigo precisa carregar). Os de eventos, corrupção e magos
+    // agora vão em Extras e este record só os lê quando o save é antigo.
     private sealed record Salvo(
         int Versao, long Ciclo, int ProximoId, int Comida, int Madeira, int Tesouro, int Mortes, int Abates,
         int Nascimentos, int Invasoes, int ChefesAbatidos, int AndarDoDragao,
@@ -33,7 +35,9 @@ public sealed partial class Mundo
         int? MagosDerrubados = null, int? ZumbisLevantados = null, int[]? Fluxo = null,
         List<Posicao>? TesourosDeBioma = null, int? CorrupcaoEspalhada = null,
         int? EventoTipo = null, long? EventoInicio = null, long? EventoAte = null, int? EventoOnda = null, int? EventoAbates = null,
-        long? EventoUltimoFim = null, int? EventoUltimoTipo = null, int? EventosFeitos = null);
+        long? EventoUltimoFim = null, int? EventoUltimoTipo = null, int? EventosFeitos = null,
+        // a partir daqui NÃO se acrescenta campo: módulo novo guarda o estado em Extras (ver Mundo.Extras.cs e ARQUITETURA.md)
+        Dictionary<string, JsonElement>? Extras = null);
 
     public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(new Salvo(
         VersaoDoSave, Ciclo, _proximoId, Comida, Madeira, Tesouro, Mortes, Abates,
@@ -46,8 +50,9 @@ public sealed partial class Mundo
         GuerraAtual, MissaoAtual, GuerrasVividas, MissoesCumpridas,
         Historia,
         GravarFeitos(), Livros, _livrosDe.OrderBy(i => i).ToList(),
-        MagosDerrubados, ZumbisLevantados, GravarFluxo(), _tesourosDeBioma.ToList(), _corrupcaoEspalhada,
-        EventoTipo, EventoInicio, EventoAte, EventoOnda, EventoAbates, _eventoUltimoFim, _eventoUltimoTipo, EventosFeitos));
+        null, null, GravarFluxo(), _tesourosDeBioma.ToList(), null,
+        null, null, null, null, null, null, null, null,
+        GravarExtras()));
 
     /// <exception cref="InvalidDataException">O arquivo não é um save desta versão.</exception>
     public static Mundo Carregar(byte[] dados, int semente)
@@ -102,12 +107,8 @@ public sealed partial class Mundo
         foreach (var (linha, onde) in s.OndeFoi ?? new()) _ondeFoi[linha] = onde;
         RestaurarLetras(s.Feitos, s.Livros, s.LivrosDe); // save antigo: sem livros
 
-        MagosDerrubados = s.MagosDerrubados ?? 0; // save antigo: sem magos nem zumbis
-        ZumbisLevantados = s.ZumbisLevantados ?? 0;
-
         _tesourosDeBioma.AddRange(s.TesourosDeBioma ?? new()); // save antigo: sem biomas
-        _corrupcaoEspalhada = s.CorrupcaoEspalhada ?? 0;
-        RestaurarEventos(s.EventoTipo, s.EventoInicio, s.EventoAte, s.EventoOnda, s.EventoAbates, s.EventoUltimoFim, s.EventoUltimoTipo, s.EventosFeitos); // save antigo: sem eventos
+        CarregarExtras(s); // eventos, corrupção, magos... (save antigo: cada módulo lê os campos antigos do Salvo)
         ReconhecerBiomas();
         AtualizarDescidas();
         DesenharPaisagem();

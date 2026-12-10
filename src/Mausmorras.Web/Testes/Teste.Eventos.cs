@@ -197,6 +197,7 @@ static partial class Teste
         // save antigo, sem os campos do evento, carrega sem evento
         var velho = System.Text.Json.Nodes.JsonNode.Parse(fuga.Salvar())!.AsObject();
         foreach (var campo in new[] { "EventoTipo", "EventoInicio", "EventoAte", "EventoOnda", "EventoAbates", "EventoUltimoFim", "EventoUltimoTipo", "EventosFeitos" }) velho.Remove(campo);
+        SemModulo(velho, "eventos");
         var antigo = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(velho.ToJsonString()), 7);
         if (antigo.EventoAtivo || antigo.EventosFeitos != 0) throw new Exception("eventos: save antigo veio com evento");
         for (var i = 0; i < 50; i++) antigo.Avancar();

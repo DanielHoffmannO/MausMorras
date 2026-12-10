@@ -110,7 +110,7 @@ static partial class Teste
         if (de.CorrupcaoEspalhada != mundo.CorrupcaoEspalhada || de.Monstros[0].Count(m => m.Especie == Especie.Unicornio) != mundo.Monstros[0].Count(m => m.Especie == Especie.Unicornio))
             throw new Exception("terras vivas: a corrupção ou os unicórnios não voltaram do save");
         var no = System.Text.Json.Nodes.JsonNode.Parse(dados)!.AsObject();
-        no.Remove("CorrupcaoEspalhada");
+        no.Remove("CorrupcaoEspalhada"); SemModulo(no, "corrupcao");
         var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 12);
         for (var i = 0; i < 100; i++) velho.Avancar();
         Console.WriteLine($"terras vivas ok · corrompido {cont[TipoDeCelula.TerraCorrompida]} retorcida {cont[TipoDeCelula.ArvoreRetorcida]} espinhos {cont[TipoDeCelula.Espinhos]} · sagrado {cont[TipoDeCelula.ChaoSagrado]} cristal {cont[TipoDeCelula.CristalSagrado]} flor {cont[TipoDeCelula.FlorBrilhante]} · {altares} altar · devoradores {devoradores.Count} unicórnios {unicornios.Count} dentro do bioma · espalhou {tomadas + 1} células até o teto · devorador limpa o chão · unicórnio cura · save ida e volta");
