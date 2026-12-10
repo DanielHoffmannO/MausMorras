@@ -3,7 +3,7 @@ using Mausmorras.Web.Simulacao;
 namespace Mausmorras.Web;
 
 /// <summary>O que vai pela rede: uma fotografia do mundo, do ponto de vista de um andar.</summary>
-static class Quadro
+static partial class Quadro
 {
     /// <summary>O lobo alfa não é uma espécie: vai pela rede como variante. Ids de variante começam em 100 (a espécie é o número do enum Especie).</summary>
     public const int VarianteAlfa = 100;
@@ -114,8 +114,8 @@ static class Quadro
             missoesCumpridas = mundo.MissoesCumpridas,
             historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro, r.Entrou, r.Saiu }).ToArray() : null,
             livros = mundo.Livros,
-            evento = mundo.EventoAtivo ? new { tipo = mundo.EventoTipo, nome = mundo.NomeDoEvento, restam = mundo.EventoRestam, onda = mundo.EventoOnda, ondas = mundo.OndasDoEvento } : null,
-            prestigio = mundo.Prestigio
+            prestigio = mundo.Prestigio,
+            extras = Extras(mundo, andar, completo) // campos de módulos (Quadro/Quadro.Assunto.cs); o navegador os espalha no estado
         };
     }
 
