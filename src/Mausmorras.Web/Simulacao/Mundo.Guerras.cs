@@ -86,7 +86,8 @@ public sealed partial class Mundo
         if (DecisaoPendente is not null) return;
         Propor($"Guerra: {a.Nome} contra {b.Nome}",
             $"As duas vizinhas se atacam e os campos queimam. Um presente de {PresenteDaPaz} de comida pode apaziguar os dois lados. Ficar de fora poupa o cofre, mas refugiados vão bater à porta. Também dá pra apoiar um dos lados ({PrecoDoApoio} de tesouro) no painel.",
-            "Apaziguar", "Ficar de fora", aceitar => { if (aceitar) Apaziguar(); else Anotar("(você) A vila fica de fora da guerra."); });
+            "Apaziguar", "Ficar de fora",
+            new PesoDaDecisao(Custa(0, PresenteDaPaz, "a guerra termina em paz", 0), Custa(0, 0, "poupa o cofre", 1, nota: "a guerra segue e refugiados podem chegar")), aceitar => { if (aceitar) Apaziguar(); else Anotar("(você) A vila fica de fora da guerra."); });
     }
 
     public void Apaziguar()
@@ -212,6 +213,30 @@ public sealed partial class Mundo
         }
     }
 
+    /// <summary>A ruína pergunta; público só pelo gancho de teste.</summary>
+    private void ProporEnigma(List<Habitante> vivos, Lugar? onde)
+    {
+        var e = Enigmas[_random.Next(Enigmas.Length)];
+        var certaPrimeiro = _random.Next(2) == 0;
+        Propor("Enigma da ruína", e.Pergunta, certaPrimeiro ? e.Certa : e.Errada, certaPrimeiro ? e.Errada : e.Certa,
+        new PesoDaDecisao(Custa(0, 0, "300 a 500 de tesouro se acertar", 1, vidas: true, nota: "errar fere o grupo"), Custa(0, 0, "300 a 500 de tesouro se acertar", 1, vidas: true, nota: "errar fere o grupo")), aceitar =>
+        {
+            if (aceitar == certaPrimeiro)
+            {
+                var premio = 300 + _random.Next(0, 200);
+                Tesouro += premio;
+                foreach (var h in vivos) GanharExperiencia(h, h.Nivel * 2);
+                MissoesCumpridas++;
+                Anotar($"** O enigma da ruína é decifrado: uma câmara se abre com {premio} de tesouro. **", onde);
+            }
+            else
+            {
+                foreach (var h in vivos) Ferir(h, 0.3, "numa armadilha da ruína");
+                Anotar("!! Resposta errada: a ruína dispara uma armadilha e o grupo volta ferido.", onde);
+            }
+        });
+    }
+
     private void ResolverMissao(Missao m, List<Habitante> vivos)
     {
         var onde = Em(0, new Posicao(m.X, m.Y));
@@ -220,24 +245,7 @@ public sealed partial class Mundo
         switch (m.Tipo)
         {
             case 0:
-                var e = Enigmas[_random.Next(Enigmas.Length)];
-                var certaPrimeiro = _random.Next(2) == 0;
-                Propor("Enigma da ruína", e.Pergunta, certaPrimeiro ? e.Certa : e.Errada, certaPrimeiro ? e.Errada : e.Certa, aceitar =>
-                {
-                    if (aceitar == certaPrimeiro)
-                    {
-                        var premio = 300 + _random.Next(0, 200);
-                        Tesouro += premio;
-                        foreach (var h in vivos) GanharExperiencia(h, h.Nivel * 2);
-                        MissoesCumpridas++;
-                        Anotar($"** O enigma da ruína é decifrado: uma câmara se abre com {premio} de tesouro. **", onde);
-                    }
-                    else
-                    {
-                        foreach (var h in vivos) Ferir(h, 0.3, "numa armadilha da ruína");
-                        Anotar("!! Resposta errada: a ruína dispara uma armadilha e o grupo volta ferido.", onde);
-                    }
-                });
+                ProporEnigma(vivos, onde);
                 break;
             case 1:
                 var bandidos = 6 + (int)Dia / 2 + _random.Next(0, 8);

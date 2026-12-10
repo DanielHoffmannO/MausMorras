@@ -18,7 +18,7 @@ function atualizarAndares(d){
 function atualizar(){
   const d = estado;
   atualizarAndares(d);
-  perguntar(d.decisao);
+  perguntar(d.decisao, d.pesoDecisao);
   botoes($('velocidades'), [['❚❚',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
   $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida+(d.comida < Math.max(30, d.vivos * 3) ? ' ⚠' : ''),'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')+(d.clima ? ' · '+['','chuva','neve','tempestade'][d.clima] : '')])
     + (d.evento ? ' · <span style="color:var(--destaque)">☄ '+d.evento.nome+' ('+restaDoEvento(d.evento)+')</span>' : '')
@@ -65,15 +65,58 @@ function alertar(d){
   }
 }
 let alertado = '';
-function perguntar(q){
+const NOMES_DO_RISCO = ['baixo', 'médio', 'alto'];
+function dicaDaOpcao(o){
+  const linha = (rotulo, texto) => '<div><span class="d-rotulo">' + rotulo + '</span> ' + texto + '</div>';
+  return linha('Custa:', o.custo) + linha('Pode render:', o.ganho)
+    + linha('Risco:', '<b class="r' + o.risco + '">' + NOMES_DO_RISCO[o.risco].toUpperCase() + '</b>' + (o.vidas ? ' · pode custar vidas' : ''))
+    + '<div class="d-padrao">' + o.padrao + '</div>';
+}
+function mostrarDica(o, botao){
+  const dica = $('d-dica');
+  dica.innerHTML = dicaDaOpcao(o);
+  dica.hidden = false;
+  dica.className = botao === 'd-sim' ? 'esq' : 'dir';
+}
+const esconderDica = () => { $('d-dica').hidden = true; };
+let perguntaDoCartao = -1;
+function perguntar(q, peso){
   $('decisao').hidden = !q;
-  if (!q) return;
+  if (!q){ perguntaDoCartao = -1; esconderDica(); return; }
   $('d-titulo').textContent = q.titulo;
   $('d-texto').textContent = q.texto;
   $('d-prazo').value = q.resta;
-  for (const [botao, texto, aceitar] of [['d-sim', q.aceitar, 1], ['d-nao', q.recusar, 0]]){
-    $(botao).textContent = texto;
-    $(botao).onpointerdown = () => { enviar({cmd:'decidir', id:q.id, aceitar}); $('decisao').hidden = true; };
+  const p = peso && peso.id === q.id ? peso : null;
+  $('d-aviso').hidden = !p;
+  if (p){
+    $('d-aviso').textContent = p.aviso + ' · opção prudente: ' + q.recusar + ' ★';
+    $('d-aviso').className = 'g' + p.grav;
+  }
+  if (perguntaDoCartao === q.id) return; // o resto só muda quando chega outra pergunta (não mexe no botão no meio do toque)
+  perguntaDoCartao = q.id;
+  esconderDica();
+  for (const [botao, texto, aceitar, o] of [['d-sim', q.aceitar, 1, p && p.sim], ['d-nao', q.recusar, 0, p && p.nao]]){
+    const b = $(botao);
+    b.textContent = texto + (o && o.prudente ? ' ★' : '');
+    b.className = o ? 'r' + o.risco : '';
+    const decidir = () => { enviar({cmd:'decidir', id:q.id, aceitar}); $('decisao').hidden = true; esconderDica(); };
+    let segurou = false, relogio = 0;
+    b.onpointerenter = e => { if (o && e.pointerType !== 'touch') mostrarDica(o, botao); };
+    b.onpointerleave = () => { clearTimeout(relogio); esconderDica(); };
+    b.onpointerdown = e => {
+      if (e.pointerType !== 'touch') return decidir(); // mouse: clica na hora, como sempre
+      segurou = false;
+      clearTimeout(relogio);
+      relogio = setTimeout(() => { segurou = true; if (o) mostrarDica(o, botao); }, 450); // toque e segurar mostra a dica
+    };
+    b.onpointerup = e => {
+      if (e.pointerType !== 'touch') return;
+      clearTimeout(relogio);
+      if (segurou){ esconderDica(); return; } // só olhou a dica: não decide
+      decidir();
+    };
+    b.onpointercancel = () => { clearTimeout(relogio); esconderDica(); };
+    b.oncontextmenu = e => e.preventDefault();
   }
 }
 let noticiado = '', marca = null;

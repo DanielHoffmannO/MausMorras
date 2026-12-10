@@ -1,7 +1,7 @@
 namespace Mausmorras.Web.Simulacao;
 
 /// <summary>Uma escolha que a vila deixa na mão de quem joga. A segunda opção é a prudente: vale se o prazo acabar.</summary>
-public sealed record Decisao(int Id, string Titulo, string Texto, string Aceitar, string Recusar, long Prazo);
+public sealed record Decisao(int Id, string Titulo, string Texto, string Aceitar, string Recusar, long Prazo, PesoDaDecisao Peso);
 
 /// <summary>De vez em quando acontece algo que a vila não resolve sozinha.</summary>
 public sealed partial class Mundo
@@ -19,7 +19,7 @@ public sealed partial class Mundo
     {
         if (DecisaoPendente is { } d)
         {
-            if (Ciclo >= d.Prazo) { DecisaoExpirou = true; Decidir(d.Id, aceitar: false); DecisaoExpirou = false; }
+            if (Ciclo >= d.Prazo) { Anotar($"(prazo) Sem resposta em \"{d.Titulo}\": vale a opção prudente, {d.Recusar.ToLower()}."); DecisaoExpirou = true; Decidir(d.Id, aceitar: false); DecisaoExpirou = false; }
         }
         else if (Ciclo % CiclosPorDia == 150 && _random.Next(2) == 0) Perguntar();
     }
@@ -37,9 +37,9 @@ public sealed partial class Mundo
         possiveis[_random.Next(possiveis.Count)]();
     }
 
-    private void Propor(string titulo, string texto, string aceitar, string recusar, Action<bool> efeito)
+    private void Propor(string titulo, string texto, string aceitar, string recusar, PesoDaDecisao peso, Action<bool> efeito)
     {
-        DecisaoPendente = new Decisao(++_decisoes, titulo, texto, aceitar, recusar, Ciclo + PrazoDaDecisao);
+        DecisaoPendente = new Decisao(++_decisoes, titulo, texto, aceitar, recusar, Ciclo + PrazoDaDecisao, peso);
         _efeito = efeito;
     }
 
@@ -47,6 +47,7 @@ public sealed partial class Mundo
     {
         if (DecisaoPendente is not { } d || d.Id != id) return;
         DecisaoPendente = null;
+        if (Ciclo < d.Prazo) Anotar($"(você) {d.Titulo}: {(aceitar ? d.Aceitar : d.Recusar).ToLower()}.");
         var efeito = _efeito;
         _efeito = null;
         efeito?.Invoke(aceitar);
@@ -56,7 +57,8 @@ public sealed partial class Mundo
     {
         var quantos = _random.Next(4, 11);
         Propor("Gente no portão", $"{quantos} refugiados pedem abrigo. Comem do celeiro, e ninguém sabe o que trazem consigo.",
-            "Acolher", "Mandar seguir", aceitar =>
+            "Acolher", "Mandar seguir",
+            new PesoDaDecisao(Custa(0, quantos * 20, $"+{quantos} moradores", 1, vidas: true, nota: "1 chance em 4 de febre"), OpcaoPeso.Nada("os refugiados vão embora")), aceitar =>
             {
                 if (!aceitar) { Anotar("Os refugiados seguem viagem."); return; }
                 for (var i = 0; i < quantos && Habitantes.Count < LimiteMaximoDePessoas; i++) Habitantes.Add(NovoHabitante(crianca: false));
@@ -70,7 +72,8 @@ public sealed partial class Mundo
     private void ApareceMercador()
     {
         Propor("Mercador encapuzado", $"Vende um baú trancado por {PrecoDoBau} de tesouro e jura que há armas dentro.",
-            "Comprar", "Recusar", aceitar =>
+            "Comprar", "Recusar",
+            new PesoDaDecisao(Custa(PrecoDoBau, 0, "armas para até 10 guerreiras", 2, vidas: true, nota: "1 chance em 3 de ser armadilha com monstros"), OpcaoPeso.Nada()), aceitar =>
             {
                 if (!aceitar) { Anotar("O mercador encapuzado vai embora resmungando."); return; }
                 if (Tesouro < PrecoDoBau) { Anotar("Já não há tesouro pra pagar o mercador."); return; }
@@ -89,7 +92,8 @@ public sealed partial class Mundo
     private void PedemFesta()
     {
         Propor("A praça quer festa", $"Uma festa gasta {ComidaDaFesta} de comida; todos se fartam e aprendem uns com os outros.",
-            "Festejar", "Guardar comida", aceitar =>
+            "Festejar", "Guardar comida",
+            new PesoDaDecisao(Custa(0, ComidaDaFesta, "todos sem fome e com experiência", 0), OpcaoPeso.Nada("a comida fica no celeiro")), aceitar =>
             {
                 if (!aceitar) { Anotar("A festa fica pra depois."); return; }
                 Comida = Math.Max(0, Comida - ComidaDaFesta);
@@ -107,7 +111,8 @@ public sealed partial class Mundo
     {
         var cidade = Cidades[_random.Next(Cidades.Count)];
         Propor($"{cidade.Nome} pede ajuda", $"Monstros cercam {cidade.Nome}. Mandar mantimentos custa 200 de comida.",
-            "Ajudar", "Não podemos", aceitar =>
+            "Ajudar", "Não podemos",
+            new PesoDaDecisao(Custa(0, 200, $"{cidade.Gente * 5} de tesouro de volta", 0), Custa(0, 0, "poupa a comida", 1, vidas: true, nota: $"a cidade perde {cidade.Gente / 3} moradores")), aceitar =>
             {
                 if (aceitar)
                 {
@@ -129,7 +134,8 @@ public sealed partial class Mundo
         var presos = abaixo.Where(h => h.Andar == andar).Take(5).Select(h => h.Id).ToHashSet();
         var nome = Andares[andar].Nome;
         Propor("Sinais de fumaça", $"{presos.Count} dos nossos estão cercados na caverna {nome}. O resgate custa {ComidaDoResgate} de comida.",
-            "Resgatar", "Que se virem", aceitar =>
+            "Resgatar", "Que se virem",
+            new PesoDaDecisao(Custa(0, ComidaDoResgate, $"{presos.Count} moradores voltam para a vila", 0), Custa(0, 0, "poupa a comida", 2, vidas: true, nota: "os cercados ficam feridos")), aceitar =>
             {
                 var vivos = Habitantes.Where(h => presos.Contains(h.Id) && h.Andar == andar).ToList();
                 if (!aceitar)

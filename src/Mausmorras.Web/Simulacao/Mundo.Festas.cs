@@ -52,14 +52,14 @@ public sealed partial class Mundo
     public void ProporFesta()
     {
         var e = Estacao;
-        var (custo, texto, aceitar) = e switch
+        var (custo, texto, aceitar, peso) = e switch
         {
-            Estacao.Primavera => ("100 de comida", "Sementes benzidas e dança entre as lavouras: a colheita rende mais por alguns dias.", "Festejar o plantio"),
-            Estacao.Verao => ("150 de tesouro", "As guerreiras medem forças diante da vila; todas aprendem com a disputa e o cofre ganha apostas.", "Fazer o torneio"),
-            Estacao.Outono => ("200 de comida", "Mesas postas na praça: ninguém passa fome e os visitantes deixam tesouro.", "Fazer a colheita festiva"),
-            _ => ("150 de tesouro", "Mercadores armam barracas e trazem mantimentos; as fogueiras seguram a fome por dias.", "Abrir a feira")
+            Estacao.Primavera => ("100 de comida", "Sementes benzidas e dança entre as lavouras: a colheita rende mais por alguns dias.", "Festejar o plantio", Custa(0, 100, "colheita maior por alguns dias", 0)),
+            Estacao.Verao => ("150 de tesouro", "As guerreiras medem forças diante da vila; todas aprendem com a disputa e o cofre ganha apostas.", "Fazer o torneio", Custa(150, 0, "guerreiras aprendem e as apostas rendem tesouro", 0)),
+            Estacao.Outono => ("200 de comida", "Mesas postas na praça: ninguém passa fome e os visitantes deixam tesouro.", "Fazer a colheita festiva", Custa(0, 200, "ninguém com fome e tesouro dos visitantes", 0)),
+            _ => ("150 de tesouro", "Mercadores armam barracas e trazem mantimentos; as fogueiras seguram a fome por dias.", "Abrir a feira", Custa(150, 0, "+300 de comida e menos fome por dias", 0))
         };
-        Propor(NomesDasFestas[(int)e], $"{texto} Custa {custo}.", aceitar, "Poupar", sim =>
+        Propor(NomesDasFestas[(int)e], $"{texto} Custa {custo}.", aceitar, "Poupar", new PesoDaDecisao(peso, OpcaoPeso.Nada("a festa não acontece")), sim =>
         {
             if (!sim) { Anotar($"{NomesDasFestas[(int)e]} não acontece este ano."); return; }
             Festejar(e);

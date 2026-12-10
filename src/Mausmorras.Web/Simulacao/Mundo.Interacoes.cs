@@ -59,7 +59,8 @@ public sealed partial class Mundo
     {
         var c = Cidades.Where(x => !x.Aliada && x.Estagio >= 1 && x.RancorAte <= Ciclo).OrderBy(_ => _random.Next()).First();
         Propor($"{c.Nome} quer aliança", $"A cidade oferece paz e comércio, se a vila pagar {PrecoDaAlianca} de tesouro pelo tratado.",
-            "Assinar", "Recusar", aceitar =>
+            "Assinar", "Recusar",
+            new PesoDaDecisao(Custa(PrecoDaAlianca, 0, "paz e comércio com a cidade", 0), OpcaoPeso.Nada("a cidade guarda o tratado")), aceitar =>
             {
                 if (!aceitar) { Anotar($"{c.Nome} guarda o tratado, por ora."); return; }
                 if (Tesouro < PrecoDaAlianca) { Anotar("O tesouro não deu pro tratado."); return; }
@@ -72,7 +73,8 @@ public sealed partial class Mundo
     {
         var n = _random.Next(6, 13);
         Propor("Peregrinos na estrada", $"{n} peregrinos pedem pouso e pão (80 de comida). Dizem deixar oferendas, mas há quem ande de olho nas suas coisas.",
-            "Hospedar", "Seguir viagem", aceitar =>
+            "Hospedar", "Seguir viagem",
+            new PesoDaDecisao(Custa(0, 80, $"{n * 20} de tesouro em oferendas", 1, nota: "1 chance em 5 de furto de 100 de tesouro"), OpcaoPeso.Nada("os peregrinos seguem viagem")), aceitar =>
             {
                 if (!aceitar) { Anotar("Os peregrinos seguem viagem."); return; }
                 Comida = Math.Max(0, Comida - 80);

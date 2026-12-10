@@ -38,7 +38,8 @@ public sealed partial class Mundo
     {
         if (DecisaoPendente is not null) { Tesouro += 3000; return; }
         Propor("O tesouro do dragão", "O covil estava cheio. Guardar tudo no cofre ou dividir com quem lutou e com o povo?",
-            "Dividir", "Guardar no cofre", aceitar =>
+            "Dividir", "Guardar no cofre",
+            new PesoDaDecisao(Custa(0, 0, "+1000 de tesouro e experiência para todos", 0, nota: "abre mão de 2000 de tesouro"), OpcaoPeso.Nada("+3000 de tesouro no cofre")), aceitar =>
             {
                 if (!aceitar) { Tesouro += 3000; Anotar("O tesouro do dragão vai pro cofre da vila: +3000."); return; }
                 Tesouro += 1000;
