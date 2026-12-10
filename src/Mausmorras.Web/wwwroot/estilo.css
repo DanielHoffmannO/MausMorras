@@ -152,3 +152,11 @@ aside fieldset{scroll-margin-top:44px}
   #oficios button{flex:0 0 auto}
 }
 #legenda{z-index:4}
+/* menu do botão direito (js/menu.js) */
+#menu-ctx{position:fixed;z-index:20;min-width:190px;max-width:min(300px,calc(100vw - 8px));max-height:calc(100vh - 8px);overflow:auto;display:flex;flex-direction:column;gap:2px;padding:4px;background:rgba(13,14,18,.97);border:1px solid var(--destaque);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#menu-ctx button{text-align:left;padding:5px 8px;background:transparent;border:1px solid transparent;color:var(--texto);font:inherit;cursor:pointer}
+#menu-ctx button:hover:not(:disabled),#menu-ctx button:focus-visible{border-color:var(--destaque);color:var(--destaque)}
+#menu-ctx button:disabled{color:var(--apoio);cursor:default;opacity:.7}
+#menu-ctx .linha{padding:3px 8px;color:var(--apoio);font-size:12px}
+#menu-ctx .linha:first-child{color:var(--destaque)}
+@media (pointer:coarse){#menu-ctx button{padding:10px 12px}}
