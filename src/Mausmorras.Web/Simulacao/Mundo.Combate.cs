@@ -43,7 +43,7 @@ public sealed partial class Mundo
         DeixarCorpo(h.Andar, m);
         h.Carga += m.EhChefe ? 100 : m.EhZumbi ? 2 : 1;
         // o saque do zumbi vale mais que o do monstro vivo: o dobro da carga e um pouco de ouro e ossos
-        if (m.EhZumbi) Tesouro += 4 + 2 * ((int)m.Original + 1);
+        if (m.EhZumbi) Ganhar(Fonte.Saque, 4 + 2 * ((int)m.Original + 1));
         if (m.EhChefe) AbaterChefe(h, m);
         if (m.Especie == Especie.Mago) DerrubarMago(m, h.NomeCompleto, Em(h));
         GanharExperiencia(h, m.EhZumbi ? (int)m.Original + 1 : m.Especie == Especie.Mago ? 6 : (int)m.Especie + 1);
@@ -283,7 +283,7 @@ public sealed partial class Mundo
     {
         ChefesAbatidos++;
         Consagrar(h, m.Especie);
-        Tesouro += m.Especie == Especie.Dragao ? 2000 : 1500;
+        Ganhar(Fonte.Saque, m.Especie == Especie.Dragao ? 2000 : 1500);
         if (m.Especie == Especie.Dragao) PartilharOTesouroDoDragao();
         foreach (var outro in Habitantes) outro.Expedicao = false;
         if (m.Especie != Especie.Gigante) Anotar($"** {h.NomeCompleto} derruba {m.Nome}! O tesouro vai pra vila. **", Em(h));

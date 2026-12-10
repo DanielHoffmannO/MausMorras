@@ -24,7 +24,7 @@ function atualizar(){
     + (d.expedicaoTotal ? ' · <span style="color:var(--destaque)">⚔ expedição '+d.expedicaoTotal+'</span>' : '')
     + (andar === 0 && d.invasores > 5 ? ' · <span class="alerta">‼ vila sob ataque</span>' : '');
   if (hud.mais) $('detalhes').innerHTML = comNumeros([d.era.toUpperCase(),'crianças '+d.criancas,'guerreiras '+d.guerreiras,'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'expedição '+d.expedicao,'ameaça ×'+d.ameaca,'casas de pedra '+d.casasDePedra,'invasores '+d.invasores,'invasões '+d.invasoes,'chefes abatidos '+d.chefes,'abates '+d.abates,'mortes '+d.mortes]);
-  if (hud.mais) $('detalhes').innerHTML += '<br>próxima obra: ' + d.proximaObra;
+  if (hud.mais) $('detalhes').innerHTML += '<br>próxima obra: ' + d.proximaObra + '<br>Tesouro hoje: ' + d.tesouroHoje + ' · guardado ' + d.reservaDoTesouro;
   alertar(d);
   $('titulo').textContent = andar ? 'Caverna ' + d.andares[andar].nome : 'Vila';
   const h = d.habitantes.find(h => h.id === seguido);
@@ -307,7 +307,7 @@ function painelHistoria(){
   });
   const ultimo = dias[dias.length - 1];
   $('historia-legenda').replaceChildren(...nomes.map((n, k) => Object.assign(document.createElement('span'), {textContent: `${n} ${ultimo[k + 1]}  `, style: 'color:' + cores[k]})),
-    Object.assign(document.createElement('div'), {textContent: `dias ${dias[0][0]} a ${ultimo[0]} (cada linha na própria escala)`}));
+    Object.assign(document.createElement('div'), {textContent: `dias ${dias[0][0]} a ${ultimo[0]} (cada linha na própria escala)` + (ultimo.length > 6 ? ` · último dia: tesouro +${ultimo[5]} / −${ultimo[6]}` : '')}));
 }
 { const painelPesquisaBase2 = painelPesquisa; painelPesquisa = function(){ painelPesquisaBase2(); painelHistoria(); }; }
 // livros: página de história do herói na ficha e "Livros: N" no painel

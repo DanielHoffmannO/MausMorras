@@ -172,7 +172,7 @@ public sealed partial class Mundo
             var comida = v.Carga * (TemEstatua ? 3 : 2);
             var tesouro = v.Carga * (TemEstatua ? 5 : 3);
             Comida += comida;
-            Tesouro += tesouro;
+            Ganhar(Fonte.Caravanas, tesouro);
             Anotar($"A caravana de {v.Origem} chega: +{comida} comida, +{tesouro} tesouro.", Praca);
         }
     }

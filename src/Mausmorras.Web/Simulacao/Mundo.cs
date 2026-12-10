@@ -23,7 +23,6 @@ public sealed partial class Mundo
     public long Ciclo { get; private set; }
     public int Comida { get; private set; } = 600;
     public int Madeira { get; private set; }
-    public int Tesouro { get; private set; }
     public int Mortes { get; private set; }
     public int Abates { get; private set; }
     public int Nascimentos { get; private set; }

@@ -77,7 +77,7 @@ public sealed partial class Mundo
 
         Edificar(tipo, p);
         Madeira -= madeira;
-        Tesouro -= tesouro;
+        Gastar(Fonte.Obras, tesouro);
         switch (tipo)
         {
             case TipoDeCelula.Biblioteca: TemBiblioteca = true; Anotar("++ A biblioteca abre: o povo aprende mais depressa.", _ultimaObra); break;
@@ -107,7 +107,7 @@ public sealed partial class Mundo
     /// <summary>Uma vez por dia, com a cidade crescida, algumas casas de madeira viram casas de pedra.</summary>
     private void MelhorarCasas()
     {
-        if (!(TemTaverna && TemFerraria) || Tesouro < 200 + Reserva) return;
+        if (!(TemTaverna && TemFerraria) || Tesouro < 200 + ReservaAutomatica) return;
 
         var mapa = Andares[0].Mapa;
         var praca = Andares[0].Chegada;
@@ -116,13 +116,13 @@ public sealed partial class Mundo
             for (var y = praca.Y - 55; y <= praca.Y + 55; y++)
                 if (EhCasaSozinha(mapa, x, y)) sozinhas.Add(new Posicao(x, y));
 
-        for (var i = 0; i < 3 && sozinhas.Count > 0 && Tesouro >= PrecoDaCasaDePedra * 3 + Reserva; i++)
+        for (var i = 0; i < 3 && sozinhas.Count > 0 && PodeGastarAuto(PrecoDaCasaDePedra, Fonte.Casas); i++)
         {
             var escolhida = _random.Next(sozinhas.Count);
             var p = sozinhas[escolhida];
             sozinhas.RemoveAt(escolhida);
             Preencher(p, 2, 2, (_, _) => TipoDeCelula.CasaDePedra);
-            Tesouro -= PrecoDaCasaDePedra;
+            Gastar(Fonte.Casas, PrecoDaCasaDePedra);
             if (++CasasDePedra % 20 == 0) Anotar($"++ A vila já tem {CasasDePedra} casas de pedra.", Em(0, p));
         }
     }

@@ -244,7 +244,7 @@ public sealed partial class Mundo
                 if (forca + _random.Next(-3, 4) >= bandidos)
                 {
                     var saque = 250 + bandidos * 15;
-                    Tesouro += saque; Comida += 100;
+                    Ganhar(Fonte.Saque, saque); Comida += 100;
                     foreach (var h in vivos) GanharExperiencia(h, h.Nivel * 2);
                     MissoesCumpridas++;
                     Anotar($"** O covil de bandidos é destruído: {saque} de tesouro e 100 de comida recuperados. **", onde);
@@ -263,7 +263,7 @@ public sealed partial class Mundo
                     break;
                 }
                 var carga = 150 + vivos.Count * 25;
-                Comida += carga; Tesouro += carga + 100;
+                Comida += carga; Ganhar(Fonte.Caravanas, carga + 100);
                 MissoesCumpridas++;
                 Anotar($"** A caravana perdida chega à vila escoltada e paga {carga + 100} de tesouro e {carga} de comida. **", Praca);
                 break;

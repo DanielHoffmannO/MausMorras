@@ -144,9 +144,9 @@ public sealed partial class Mundo
         switch (h.Oficio)
         {
             case Oficio.Coletor or Oficio.Pescador: Comida += CargaRendida(h.Carga); break;
-            case Oficio.Minerador: Tesouro += h.Carga * 6; break;
+            case Oficio.Minerador: Ganhar(Fonte.Minerio, h.Carga * 6); break;
             case Oficio.Lenhador: Madeira += CargaRendida(h.Carga) * 3; break;
-            default: Tesouro += h.Carga * 5; break;
+            default: Ganhar(Fonte.Saque, h.Carga * 5); break;
         }
         h.Carga = 0;
     }
@@ -177,10 +177,10 @@ public sealed partial class Mundo
     {
         // guarda uma reserva até a arena e o mercado existirem
         // e, depois, a reserva da próxima obra grande
-        if (!TemFerraria || Tesouro < 60 + (TemArena && TemMercado ? 0 : 100) + Reserva) return;
+        if (!TemFerraria || Tesouro < 60 + (TemArena && TemMercado ? 0 : 100) + ReservaAutomatica) return;
         var guerreira = h.Oficio == Oficio.Guerreira;
         // cada melhoria custa mais que a anterior
-        if (h.Arma < (guerreira ? 14 : 6) && Tesouro >= PrecoDaForja(h.Arma)) { Tesouro -= PrecoDaForja(h.Arma); h.Arma++; }
-        else if (h.Armadura < (guerreira ? 12 : 6) && Tesouro >= PrecoDaForja(h.Armadura)) { Tesouro -= PrecoDaForja(h.Armadura); h.Armadura++; }
+        if (h.Arma < (guerreira ? 14 : 6) && PodeGastarAuto(PrecoDaForja(h.Arma), Fonte.Forja)) { Gastar(Fonte.Forja, PrecoDaForja(h.Arma)); h.Arma++; }
+        else if (h.Armadura < (guerreira ? 12 : 6) && PodeGastarAuto(PrecoDaForja(h.Armadura), Fonte.Forja)) { Gastar(Fonte.Forja, PrecoDaForja(h.Armadura)); h.Armadura++; }
     }
 }

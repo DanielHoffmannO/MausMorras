@@ -103,7 +103,7 @@ public sealed partial class Mundo
             BrejeirosAbatidos++;
             var jacare = b.Tipo == BichoDoBrejo.Jacare;
             alvo.Carne += jacare ? 18 : 6;
-            Tesouro += jacare ? 12 : 3; // o couro do jacaré e as pernas do sapo vão pro mercado
+            Ganhar(Fonte.Saque, jacare ? 12 : 3); // o couro do jacaré e as pernas do sapo vão pro mercado
             alvo.Voltando = true;
             GanharExperiencia(alvo, jacare ? 4 : 2);
             if (jacare || BrejeirosAbatidos % 10 == 0)

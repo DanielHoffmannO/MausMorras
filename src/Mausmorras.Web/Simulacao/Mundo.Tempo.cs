@@ -49,9 +49,9 @@ public sealed partial class Mundo
     private void Festejar()
     {
         var custo = Habitantes.Count * 20;
-        if (!TemTaverna || Tesouro < custo + Reserva) return;
+        if (!TemTaverna || !PodeFestejar(custo)) return;
 
-        Tesouro -= custo;
+        Gastar(Fonte.Festa, custo);
         foreach (var h in Habitantes)
         {
             h.Fome = 0;

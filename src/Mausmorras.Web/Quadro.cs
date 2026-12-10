@@ -45,6 +45,8 @@ static class Quadro
             comida = mundo.Comida,
             madeira = mundo.Madeira,
             tesouro = mundo.Tesouro,
+            tesouroHoje = mundo.TesouroHoje,
+            reservaDoTesouro = mundo.ReservaAutomatica,
             casas = mundo.Casas,
             lavouras = mundo.Lavouras,
             torres = mundo.Torres,
@@ -107,7 +109,7 @@ static class Quadro
             missao = mundo.MissaoAtual is { } mi ? new { mi.Tipo, nome = Mundo.NomesDasMissoes[mi.Tipo], mi.X, mi.Y, enviada = mi.Grupo.Count > 0 } : null,
             guerrasVividas = mundo.GuerrasVividas,
             missoesCumpridas = mundo.MissoesCumpridas,
-            historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro }).ToArray() : null,
+            historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro, r.Entrou, r.Saiu }).ToArray() : null,
             livros = mundo.Livros,
             prestigio = mundo.Prestigio
         };
