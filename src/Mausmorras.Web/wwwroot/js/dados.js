@@ -35,3 +35,7 @@ const LUZES = new Set([17,23,26,27,33,34,44,58]);
 const MINI = {5:'#1f3a24',9:'#1f3a24',13:'#2c5a2a',18:'#3d6a30',6:'#2f6ea8',2:'#4a463c',10:'#4a3c28',38:'#9a8a5a',39:'#b9a37a',40:'#d9a55a',41:'#35543a',11:'#6a6a70',12:'#b0673f',22:'#c9c5b8',46:'#e0b25a',47:'#3a5a34',48:'#5a6a30',49:'#1f4a2c',50:'#8a6a3a',51:'#c9a05a',52:'#3a5a74',53:'#8fa9b8',54:'#7fc4e4',55:'#e0531a',56:'#3b3436',57:'#4a4543',58:'#ff6a1a',59:'#2a2422'};
 const ESTACOES = {Primavera:'primavera',Verao:'verão',Outono:'outono',Inverno:'inverno'};
 const FUNDO = '#0d0e12', PROPORCAO = 1.6;
+
+// efeitos da luta: empurrão, investida, esquiva, inimigo na lava ou no fogo, batida na parede, recuo
+const EFEITOS = [['#f2d675','→'], ['#ff79c6','→'], ['#4fb3d9','~'], ['#ff7a1a','*'], ['#ffffff','!'], ['#9fd8ff','←']];
+const efeitosVistos = new Map();

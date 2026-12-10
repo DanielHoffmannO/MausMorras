@@ -52,6 +52,10 @@ public sealed class Habitante
     [JsonIgnore]
     public long FuriaAte { get; set; }
 
+    /// <summary>Até que ciclo a investida está descansando.</summary>
+    [JsonIgnore]
+    public long Recarga { get; set; }
+
     /// <summary>O que feriu por último; vira o epitáfio na crônica.</summary>
     [JsonIgnore]
     public string? Ferimento { get; set; }

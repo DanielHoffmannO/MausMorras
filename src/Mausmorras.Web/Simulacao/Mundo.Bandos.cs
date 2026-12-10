@@ -122,7 +122,7 @@ public sealed partial class Mundo
 
         if (distancia <= 1)
         {
-            if (_random.Next(2) == 0)
+            if (_random.Next(2) == 0 && !TentarEsquivar(m, presa!))
             {
                 presa!.Vida -= DanoNoHabitante(m, presa);
                 presa.Ferimento = $"nas garras de {m.Nome}";

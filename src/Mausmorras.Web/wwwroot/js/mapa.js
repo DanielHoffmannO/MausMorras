@@ -220,6 +220,26 @@ function desenhar(){
     luzes.forEach(([x,y]) => ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w));
     ctx.globalCompositeOperation = 'source-over';
   }
+  // clarões e setas da luta: cada efeito aparece uma vez, por meio segundo
+  if (estado.efeitos && estado.efeitos.length){
+    const agora = Date.now();
+    estado.efeitos.forEach(([id, ex, ey, tipo, dx, dy]) => {
+      if (!efeitosVistos.has(id)) efeitosVistos.set(id, agora);
+      const idade = agora - efeitosVistos.get(id);
+      if (idade > 600) return;
+      const [cor, ch] = EFEITOS[tipo] || EFEITOS[0];
+      ctx.globalAlpha = 1 - idade/600;
+      ctx.fillStyle = cor;
+      if (tipo === 2 || tipo === 3) ctx.fillRect(ox+ex*w, oy+ey*h, w, h);
+      ctx.font = 'bold ' + Math.round(h*0.9) + 'px ' + FONTE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = tipo === 2 || tipo === 3 ? '#fff' : cor;
+      const seta = dx > 0 ? '→' : dx < 0 ? '←' : dy > 0 ? '↓' : dy < 0 ? '↑' : ch;
+      ctx.fillText(tipo === 0 || tipo === 1 || tipo === 5 ? seta : ch, ox+(ex+.5)*w, oy+(ey+.5)*h);
+      ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+      sujo = true; // enquanto o efeito dura a tela redesenha
+    });
+    if (efeitosVistos.size > 300) for (const [id, t] of efeitosVistos) if (agora - t > 2000) efeitosVistos.delete(id);
+  }
   // um quadro pisca no lugar da notícia que se clicou
   if (marca && marca.andar === andar && Date.now() < marca.ate && Math.floor(Date.now()/300) % 2 === 0){
     ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 3*dpr;

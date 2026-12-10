@@ -20,11 +20,23 @@ public sealed partial class Mundo
     internal void Lutar(Habitante h, Monstro m)
     {
         h.Acao = $"lutando contra {m.Nome}";
+        if (LutaDinamica && ManobrarNaLuta(h, m)) return;
+        Ferir(h, m, CalcularGolpe(h));
+    }
+
+    private int CalcularGolpe(Habitante h)
+    {
         var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
         if (Decreto == 1) golpe = golpe * 85 / 100;
         if (h.Expedicao && CapitaLidera) golpe = golpe * 115 / 100 + (h.Id == CapitaId ? 3 : 0);
-        m.Vida -= h.FuriaAte > Ciclo ? golpe * 3 / 2 : golpe;
-        if (m.Vida > 0) return;
+        return h.FuriaAte > Ciclo ? golpe * 3 / 2 : golpe;
+    }
+
+    /// <summary>Tira vida do monstro; se ele cai, dá o prêmio. Devolve se morreu.</summary>
+    private bool Ferir(Habitante h, Monstro m, int dano)
+    {
+        m.Vida -= dano;
+        if (m.Vida > 0) return false;
 
         Monstros[h.Andar].Remove(m);
         Abates++;
@@ -35,6 +47,7 @@ public sealed partial class Mundo
         if (m.EhChefe) AbaterChefe(h, m);
         if (m.Especie == Especie.Mago) DerrubarMago(m, h.NomeCompleto, Em(h));
         GanharExperiencia(h, m.EhZumbi ? (int)m.Original + 1 : m.Especie == Especie.Mago ? 6 : (int)m.Especie + 1);
+        return true;
     }
 
     private void GanharExperiencia(Habitante h, int pontos)
@@ -83,7 +96,7 @@ public sealed partial class Mundo
 
             if (distancia <= 1)
             {
-                if (_random.Next(2) == 0)
+                if (_random.Next(2) == 0 && !TentarEsquivar(m, presa!))
                 {
                     presa!.Vida -= DanoNoHabitante(m, presa);
                     presa.Ferimento = m.Especie == Especie.Dragao ? "nas garras do DRAGÃO" : $"nas garras de {m.Nome}";

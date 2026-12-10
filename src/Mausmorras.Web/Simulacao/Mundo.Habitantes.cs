@@ -28,6 +28,7 @@ public sealed partial class Mundo
         if (h.Voltando) { Voltar(h, andar); return; }
 
         if (Noite && h.Andar == 0 && h.Oficio is Oficio.Lenhador or Oficio.Coletor or Oficio.Pescador or Oficio.Minerador or Oficio.Bardo or Oficio.Escritor) { Dormir(h, andar); return; }
+        if (LutaDinamica && h.Oficio == Oficio.Guerreira && h.Treino == 0 && AvancarNaLuta(h, andar)) return;
         if (h.Treino > 0) { Treinar(h, andar); return; }
         if (h.Oficio == Oficio.Guerreira) { Guerrear(h, andar); return; }
 
