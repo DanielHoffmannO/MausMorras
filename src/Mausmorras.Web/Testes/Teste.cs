@@ -43,6 +43,7 @@ static partial class Teste
 
     public static void Rodar(int ciclos)
     {
+        if (FerramentasDeSave(ciclos)) return;
         MedirTamanho();
         if (ciclos <= 0) return; // "--teste 0": só as medidas
         var mundo = new Mundo(1);
