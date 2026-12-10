@@ -98,6 +98,7 @@ public sealed partial class Mundo
     private void Evoluir()
     {
         if (Ciclo % 4 == 0) AtirarDasTorres();
+        AvancarCorrupcao();
         if (Ciclo % 6 == 0) Rebrotar();
         if (Ciclo % 25 == 0) FaxinarCaverna(Andares[1 + (int)(Ciclo / 25 % (Andares.Count - 1))]);
         if (_obraDaMuralha.Count > 0 && Ciclo % 3 == 0 && Madeira >= 3) AssentarMuralha();
@@ -259,7 +260,7 @@ public sealed partial class Mundo
     {
         foreach (var torre in PosicoesDasTorres)
         {
-            var alvo = Monstros[0].FirstOrDefault(m => Distancia(m.Posicao, torre) <= 16);
+            var alvo = Monstros[0].FirstOrDefault(m => m.Especie != Especie.Unicornio && Distancia(m.Posicao, torre) <= 16);
             if (alvo is null) continue;
             alvo.Vida -= Reforcadas.Contains(torre) ? 10 : 5;
             if (alvo.Vida <= 0)

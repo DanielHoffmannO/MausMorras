@@ -77,5 +77,13 @@ public enum TipoDeCelula
     Micelio,
     CogumeloGigante,
     Tundra,
-    Pinheiro
+    Pinheiro,
+
+    // terras corrompidas e terras sagradas
+    TerraCorrompida,
+    ArvoreRetorcida,
+    Espinhos,
+    ChaoSagrado,
+    CristalSagrado,
+    FlorBrilhante
 }

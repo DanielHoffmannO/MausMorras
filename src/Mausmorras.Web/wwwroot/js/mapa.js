@@ -101,6 +101,15 @@ function aparencia(v, x, y, onda){
     else if (v === 68) ch = ['·', ' ', '.', ' ', '·', ' '][s % 6];
     else if (v === 69) ch = s % 3 ? '♣' : '♠';
   }
+  if (andar === 0 && v >= 70 && v <= 75){ // terras corrompidas (70 a 72) e terras sagradas (73 a 75)
+    const s = semente(x, y);
+    if (v === 70) ch = (s + onda) % 11 === 0 ? '∙' : s % 3 ? '·' : ',';
+    else if (v === 71) ch = s % 2 ? 'Ƭ' : 'Ϟ';
+    else if (v === 72) ch = s % 2 ? '‡' : '†';
+    else if (v === 73) ch = (s + onda) % 13 === 0 ? '·' : ' ';
+    else if (v === 74) cor = (s + onda) % 5 ? '#aef0ff' : '#ffffff';
+    else ch = (s + onda) % 4 ? '*' : '✦', cor = ['#ffe6a0', '#ffc8f0', '#c8f0ff'][s % 3];
+  }
   if (andar === 0 && v >= 47 && v <= 49){ // brejo, juncos e mangue (50 e 51 são píer e barco)
     const s = semente(x, y);
     if (v === 47) ch = (s + onda) % 5 ? '≈' : '·';
@@ -248,7 +257,7 @@ function desenhar(){
   }
   if (escuro || andar > 0){
     ctx.globalCompositeOperation = 'lighter';
-    luzes.forEach(([x,y,v]) => (v === 67 ? ctx.drawImage(brilhoCogumelo, ox+(x-2)*w, oy+(y+.5)*h - 2.5*w, 5*w, 5*w) : ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w)));
+    luzes.forEach(([x,y,v]) => (v === 67 || v === 74 ? ctx.drawImage(brilhoCogumelo, ox+(x-2)*w, oy+(y+.5)*h - 2.5*w, 5*w, 5*w) : ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w)));
     ctx.globalCompositeOperation = 'source-over';
   }
   // clarões e setas da luta: cada efeito aparece uma vez, por meio segundo

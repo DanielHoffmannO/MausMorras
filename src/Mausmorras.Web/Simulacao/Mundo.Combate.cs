@@ -80,6 +80,7 @@ public sealed partial class Mundo
         foreach (var m in Monstros[n])
         {
             if (m.EhZumbi && ZumbiLento(m)) continue;
+            if (m.Especie == Especie.Unicornio) { PassearUnicornio(m, andar, blocos); continue; }
             Habitante? presa = null;
             var melhor = int.MaxValue;
             int bx = m.Posicao.X >> 5, by = m.Posicao.Y >> 5;

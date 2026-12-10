@@ -82,6 +82,7 @@ public sealed partial class Mundo
             grade.Clear();
             var largura = Andares[n].Mapa.Largura;
             foreach (var m in Monstros[n])
+                if (m.Especie != Especie.Unicornio) // ninguém luta com o unicórnio
                 for (var dx = 0; dx < m.Lado; dx++)
                     for (var dy = 0; dy < m.Lado; dy++)
                     {

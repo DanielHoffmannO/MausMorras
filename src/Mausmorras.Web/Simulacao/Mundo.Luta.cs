@@ -217,6 +217,7 @@ public sealed partial class Mundo
         var melhor = 7;
         foreach (var m in lista)
         {
+            if (m.Especie == Especie.Unicornio) continue;
             var d = Distancia(m.Posicao, h.Posicao);
             if (d < 2 || d >= melhor || !VaiAoEncontro(h, m, h.Andar)) continue;
             melhor = d;
