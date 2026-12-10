@@ -143,7 +143,7 @@ public sealed partial class Mundo
                 // portões largos no meio de cada lado
                 if (!borda || Math.Abs(x) <= 3 || Math.Abs(y) <= 3) continue;
                 var p = new Posicao(c.X + x, c.Y + y);
-                if (mapa[p.X, p.Y] is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao or TipoDeCelula.Arvore or TipoDeCelula.Flor
+                if (mapa[p.X, p.Y] is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Chao or TipoDeCelula.Arvore or TipoDeCelula.Flor || ChaoDeBioma(mapa[p.X, p.Y])
                     && !Habitantes.Any(h => h.Andar == 0 && h.Posicao == p))
                     mapa[p.X, p.Y] = Math.Abs(x) == meiaLargura && Math.Abs(y) == meiaAltura ? TipoDeCelula.Torre : TipoDeCelula.Muralha;
             }

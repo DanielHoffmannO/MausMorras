@@ -146,27 +146,35 @@ public sealed partial class Mundo
                 if (d + 0.28 * Ruido(x, y, sal, 28) + 0.12 * Ruido(x, y, sal + 1, 9) > 1) continue;
 
                 // longe da vila (e das bocas, minas e muralhas, que ficam todas perto dela) e das cidades
-                if (AreaProtegidaDosBiomas(praca, x, y)) continue;
+                // (a zona das cidades não é mais protegida aqui: elas ficam com o chão do bioma onde estão)
+                if (AreaDaVilaProtegida(praca, x, y)) continue;
+                var cidade = CidadeNaZona(x, y);
 
                 var atual = mapa[x, y];
                 if (b == Bioma.Tundra && atual == TipoDeCelula.Agua)
                 {
+                    if (cidade is not null) continue;
                     if (Math.Abs(x - (praca.X - 80)) >= 22) mapa[x, y] = TipoDeCelula.Gelo; // o rio (e as pontes) não congela
                     continue;
                 }
                 if (!(atual is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Flor
                       || b == Bioma.Deserto && atual == TipoDeCelula.Areia)) continue;
 
-                mapa[x, y] = CelulaDoBioma(b, x, y, sal);
+                mapa[x, y] = cidade is null ? CelulaDoBioma(b, x, y, sal) : CelulaDeCidadeNoBioma(b, cidade, x, y, sal);
             }
     }
 
     /// <summary>A vila, as minas e as bocas das masmorras (todas perto da praça) e as cidades: nenhum bioma pinta nem se espalha aí.</summary>
     private bool AreaProtegidaDosBiomas(Posicao praca, int x, int y)
     {
-        double vx = (x - praca.X) / 210.0, vy = (y - praca.Y) / 150.0;
-        if (vx * vx + vy * vy < 1) return true;
+        if (AreaDaVilaProtegida(praca, x, y)) return true;
         return Cidades.Any(c => ((x - c.X) / 38.0) * ((x - c.X) / 38.0) + ((y - c.Y) / 27.0) * ((y - c.Y) / 27.0) < 1);
+    }
+
+    private static bool AreaDaVilaProtegida(Posicao praca, int x, int y)
+    {
+        double vx = (x - praca.X) / 210.0, vy = (y - praca.Y) / 150.0;
+        return vx * vx + vy * vy < 1;
     }
 
     private static TipoDeCelula CelulaDoBioma(Bioma b, int x, int y, int sal)
@@ -209,7 +217,7 @@ public sealed partial class Mundo
             var cabe = true;
             for (var x = -rx - 2; x <= rx + 2 && cabe; x++)
                 for (var y = -ry - 2; y <= ry + 2 && cabe; y++)
-                    cabe = DoBioma(b, mapa[cx + x, cy + y]);
+                    cabe = DoBioma(b, mapa[cx + x, cy + y]) && CidadeNaZona(cx + x, cy + y) is null;
             if (!cabe) continue;
             for (var x = -rx; x <= rx; x++)
                 for (var y = -ry; y <= ry; y++)
@@ -231,7 +239,7 @@ public sealed partial class Mundo
             var livre = true;
             for (var i = -1; i <= largura && livre; i++)
                 for (var j = -1; j <= altura && livre; j++)
-                    livre = DoBioma(b, mapa[x + i, y + j]);
+                    livre = DoBioma(b, mapa[x + i, y + j]) && CidadeNaZona(x + i, y + j) is null;
             if (!livre || _tesourosDeBioma.Any(p => Distancia(p, new Posicao(x, y)) < 30)) continue;
 
             var chao = ChaoPadraoDoBioma(b);

@@ -150,13 +150,16 @@ public sealed partial class Mundo
         if (vila.Descidas.Keys.Any(e => Distancia(centro, e) < 8)) return false;
         for (var i = -1; i <= largura; i++)
             for (var j = -1; j <= altura; j++)
-                if (vila.Mapa[x + i, y + j] is not (TipoDeCelula.Grama or TipoDeCelula.Chao or TipoDeCelula.Terra or TipoDeCelula.Arvore or TipoDeCelula.Flor)
+                if (vila.Mapa[x + i, y + j] is not (TipoDeCelula.Grama or TipoDeCelula.Chao or TipoDeCelula.Terra or TipoDeCelula.Arvore or TipoDeCelula.Flor) && !ChaoDeBioma(vila.Mapa[x + i, y + j])
                     || Habitantes.Any(h => h.Andar == 0 && h.Posicao.X == x + i && h.Posicao.Y == y + j))
                     return false;
 
         for (var i = -1; i <= largura; i++)
             for (var j = -1; j <= altura; j++)
+            {
                 if (vila.Mapa[x + i, y + j] == TipoDeCelula.Arvore) vila.Mapa[x + i, y + j] = TipoDeCelula.Grama;
+                else if (ChaoDeBioma(vila.Mapa[x + i, y + j])) vila.Mapa[x + i, y + j] = ChaoLimpoDoBioma(vila.Mapa[x + i, y + j]);
+            }
         return true;
     }
 

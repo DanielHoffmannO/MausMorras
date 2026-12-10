@@ -55,6 +55,55 @@ function simbolo(ch, cor, w, h, fundo){
 }
 // sorteio fixo por posição, pra o terreno variar sem piscar
 const semente = (x, y) => ((x*73856093) ^ (y*19349663)) >>> 7;
+// cidade em cima de bioma: casas, muralha, torres e ruas ganham o tom do bioma (só no desenho; o jogo não muda)
+const BIOMA_DA_CELULA = {60:0, 61:0, 63:1, 64:1, 65:1, 66:2, 67:2, 68:3, 69:3, 70:4, 71:4, 72:4, 73:5, 74:5, 75:5};
+const TOM_DO_BIOMA = ['#c9a45a', '#4f8a3e', '#9a64c4', '#a9c4d8', '#86409f', '#eadfb2'];
+const CHAO_DO_BIOMA = ['#3a2f18', '#16301c', '#241636', '#2c3a48', '#22102c', '#3a3a42'];
+const mistura = (() => {
+  const guarda = new Map();
+  return (a, b, t) => {
+    const k = a + b + t;
+    let r = guarda.get(k);
+    if (!r){
+      const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      const [x, y] = [n(a), n(b)];
+      r = '#' + x.map((v, i) => Math.round(v + (y[i] - v)*t).toString(16).padStart(2, '0')).join('');
+      guarda.set(k, r);
+    }
+    return r;
+  };
+})();
+// o bioma de cada cidade sai do chão em volta da cidade (anel logo fora da clareira); refeito de tempos em tempos
+const biomaDaCidade = {};
+function biomaDe(c){
+  const agora = Date.now(), b = biomaDaCidade[c.nome];
+  if (b && agora - b.quando < 5000 && b.mapa === celulas) return b.id;
+  const votos = [0, 0, 0, 0, 0, 0]; let n = 0;
+  for (let a = 0; a < 40; a++){
+    const ang = a/40*2*Math.PI;
+    for (const k of [0.8, 1, 1.15]){
+      const x = Math.round(c.x + Math.cos(ang)*40*k), y = Math.round(c.y + Math.sin(ang)*29*k);
+      if (x < 0 || y < 0 || x >= estado.largura || y >= estado.altura) continue;
+      n++;
+      const id = BIOMA_DA_CELULA[celulas[y*estado.largura + x]];
+      if (id !== undefined) votos[id]++;
+    }
+  }
+  let melhor = -1;
+  for (let i = 0; i < 6; i++) if (votos[i] >= n*0.45 && (melhor < 0 || votos[i] > votos[melhor])) melhor = i;
+  biomaDaCidade[c.nome] = {quando: agora, mapa: celulas, id: melhor};
+  return melhor;
+}
+const PARTES_DA_CIDADE = new Set([2, 12, 22, 23, 39]);
+function tingirDaCidade(v, x, y, cor, fundo){
+  const c = (estado.cidades || []).find(c => { const dx = (x - c.x)/38, dy = (y - c.y)/27; return dx*dx + dy*dy < 1; });
+  if (!c) return null;
+  const b = biomaDe(c);
+  if (b < 0) return null;
+  const tom = TOM_DO_BIOMA[b], chao = CHAO_DO_BIOMA[b];
+  if (v === 2 || v === 39) return [mistura(cor, tom, 0.35), mistura(fundo, chao, 0.7)];
+  return [mistura(cor, tom, v === 12 ? 0.5 : 0.4), mistura(fundo, chao, 0.75)];
+}
 function aparencia(v, x, y, onda){
   let [ch, cor] = CELULAS[v], fundo = FUNDO;
   if (andar === 0){
@@ -121,6 +170,10 @@ function aparencia(v, x, y, onda){
   if (v === 6){
     if (andar > 0) fundo = '#10253f';
     ch = (semente(x, y) + onda) % 4 ? '~' : '≈';
+  }
+  if (andar === 0 && PARTES_DA_CIDADE.has(v) && celulas){
+    const t = tingirDaCidade(v, x, y, cor, fundo);
+    if (t) [cor, fundo] = t;
   }
   return [ch, cor, fundo];
 }
