@@ -123,7 +123,7 @@ const brilho = (() => {
 const brilhoCogumelo = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(90,240,220,.62)'); r.addColorStop(1, 'rgba(90,240,220,0)');
+  r.addColorStop(0, 'rgba(90,240,220,.34)'); r.addColorStop(1, 'rgba(90,240,220,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return c;
 })();
@@ -248,7 +248,7 @@ function desenhar(){
   }
   if (escuro || andar > 0){
     ctx.globalCompositeOperation = 'lighter';
-    luzes.forEach(([x,y,v]) => (v === 67 ? ctx.drawImage(brilhoCogumelo, ox+(x-4)*w, oy+(y+.5)*h - 4.5*w, 9*w, 9*w) : ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w)));
+    luzes.forEach(([x,y,v]) => (v === 67 ? ctx.drawImage(brilhoCogumelo, ox+(x-2)*w, oy+(y+.5)*h - 2.5*w, 5*w, 5*w) : ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w)));
     ctx.globalCompositeOperation = 'source-over';
   }
   // clarões e setas da luta: cada efeito aparece uma vez, por meio segundo
