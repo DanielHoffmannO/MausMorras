@@ -10,6 +10,9 @@ public sealed class MapaDaMasmorra
     /// <summary>Um byte por célula (y * Largura + x): 1 se dá pra andar. Só leitura: a buscas de caminho usam direto, sem passar pelo switch.</summary>
     public byte[] Passavel => _passavel;
 
+    /// <summary>O tipo de cada célula (y * Largura + x). Só leitura: varreduras grandes usam direto, sem o indexador.</summary>
+    public TipoDeCelula[] Celulas => _celulas;
+
     // tabela pelo valor do tipo, pra o setter não precisar do switch
     private static readonly bool[] TabelaDeLivres = CriarTabela();
     private static bool[] CriarTabela()

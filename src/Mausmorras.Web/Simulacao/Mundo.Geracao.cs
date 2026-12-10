@@ -5,7 +5,17 @@ namespace Mausmorras.Web.Simulacao;
 
 public sealed partial class Mundo
 {
-    private const int LarguraDaVila = 600, AlturaDaVila = 400, LarguraDasCavernas = 240, AlturaDasCavernas = 160;
+    private const int LarguraDasCavernas = 240, AlturaDasCavernas = 160;
+    /// <summary>Tamanho do mundo novo; o save antigo (600x400) continua com o tamanho que tinha.</summary>
+    internal const int LarguraPadrao = 1000, AlturaPadrao = 700, LarguraAntiga = 600, AlturaAntiga = 400;
+
+    private int LarguraDaVila = LarguraPadrao, AlturaDaVila = AlturaPadrao;
+
+    /// <summary>Quantas vezes a superfície é maior que a antiga (240 mil células): o que era contado pro mapa velho cresce junto.</summary>
+    private double Escala => LarguraDaVila * AlturaDaVila / (double)(LarguraAntiga * AlturaAntiga);
+    /// <summary>Terreno (serras, lagos, ruínas) cresce com a área; bicho cresce menos, pra não pesar nem lotar a mata.</summary>
+    private int PorArea(int antigo) => (int)Math.Round(antigo * Escala);
+    private int PorBicho(int antigo) => (int)Math.Round(antigo * Math.Min(Escala, 2.0));
 
     /// <summary>Quantos andares tem cada masmorra; a primeira é a mais funda e guarda o dragão.</summary>
     private static readonly int[] AndaresPorMasmorra = { 5, 4, 3 };
@@ -50,8 +60,8 @@ public sealed partial class Mundo
         entradas.Add(new Posicao(praca.X + 135, praca.Y - 78));
         entradas.Add(new Posicao(praca.X - 150, praca.Y + 85));
 
-        Manchas(mapa, 38, 5, 14, 3, 10, TipoDeCelula.Pedra, praca, entradas); // serras
-        Manchas(mapa, 32, 3, 10, 2, 6, TipoDeCelula.Agua, praca, entradas); // lagos
+        Manchas(mapa, PorArea(38), 5, 14, 3, 10, TipoDeCelula.Pedra, praca, entradas); // serras
+        Manchas(mapa, PorArea(32), 3, 10, 2, 6, TipoDeCelula.Agua, praca, entradas); // lagos
         foreach (var e in entradas)
         {
             Limpar(mapa, e, 3, 3);
@@ -246,7 +256,7 @@ public sealed partial class Mundo
         var vila = Andares[0];
         (Especie Especie, int Quantos, int Longe)[] bando =
         {
-            (Especie.Lobo, 40, 60), (Especie.Ogro, 14, 85), (Especie.Gigante, 3, 130), (Especie.Wyvern, 2, 160)
+            (Especie.Lobo, PorBicho(40), 60), (Especie.Ogro, PorBicho(14), 85), (Especie.Gigante, Escala > 1.5 ? 4 : 3, 130), (Especie.Wyvern, Escala > 1.5 ? 3 : 2, 160)
         };
 
         foreach (var (especie, quantos, longe) in bando)

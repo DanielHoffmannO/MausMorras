@@ -17,7 +17,8 @@ public sealed class Presa
 /// <summary>Cervos e javalis vagam pela mata; exploradores caçadores abatem e trazem carne pra vila.</summary>
 public sealed partial class Mundo
 {
-    private const int CervosNaMata = 36, JavalisNaMata = 14;
+    private int CervosNaMata => PorBicho(36);
+    private int JavalisNaMata => PorBicho(14);
 
     public List<Presa> Presas { get; } = new();
     /// <summary>Quantos bichos de caça foram abatidos desde que o servidor subiu (só estatística).</summary>

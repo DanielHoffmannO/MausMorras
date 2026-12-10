@@ -11,7 +11,8 @@ public sealed partial class Mundo
 
     private sealed record AndarSalvo(
         string Nome, int Profundidade, int Masmorra, Posicao Chegada, int? Pai, Posicao NoPai,
-        List<Escada> Descidas, List<Posicao> Covil, bool NoCaminhoDoCovil, byte[] Celulas, byte[] Explorado);
+        List<Escada> Descidas, List<Posicao> Covil, bool NoCaminhoDoCovil, byte[] Celulas, byte[] Explorado,
+        int? Largura = null, int? Altura = null); // sem tamanho = save do mapa antigo (600x400)
 
     private sealed record Escada(Posicao Posicao, int Andar);
 
@@ -68,6 +69,8 @@ public sealed partial class Mundo
         _temAcampamento = s.Acampamentos;
         _pisadas = s.Pisadas;
 
+        // a superfície guarda o tamanho dela; save antigo não guarda e era 600x400
+        (LarguraDaVila, AlturaDaVila) = (s.Andares[0].Largura ?? LarguraAntiga, s.Andares[0].Altura ?? AlturaAntiga);
         foreach (var a in s.Andares) Andares.Add(Restaurar(a, Andares.Count));
         Habitantes.AddRange(s.Habitantes);
         Memoria.AddRange(s.Memoria ?? new());
@@ -116,10 +119,10 @@ public sealed partial class Mundo
             }
 
         return new AndarSalvo(a.Nome, a.Profundidade, a.Masmorra, a.Chegada, a.Pai, a.NoPai,
-            a.Descidas.Select(d => new Escada(d.Key, d.Value)).ToList(), a.Covil.ToList(), a.NoCaminhoDoCovil, celulas, explorado);
+            a.Descidas.Select(d => new Escada(d.Key, d.Value)).ToList(), a.Covil.ToList(), a.NoCaminhoDoCovil, celulas, explorado, largura, altura);
     }
 
-    private static Andar Restaurar(AndarSalvo s, int indice)
+    private Andar Restaurar(AndarSalvo s, int indice)
     {
         var (largura, altura) = s.Profundidade == 0 ? (LarguraDaVila, AlturaDaVila) : (LarguraDasCavernas, AlturaDasCavernas);
         if (s.Celulas.Length != largura * altura) throw new InvalidDataException("mapa de outro tamanho");

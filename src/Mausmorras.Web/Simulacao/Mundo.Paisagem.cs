@@ -5,7 +5,11 @@ namespace Mausmorras.Web.Simulacao;
 /// <summary>Geografia que dá cara ao mapa: rio, pontes, estradas, praias, campos de flores, ruínas e lagos.</summary>
 public sealed partial class Mundo
 {
-    private const int MinasNasSerras = 16, RuinasNaMata = 18, CirculosDePedra = 7, CamposDeFlores = 120, LagosPorCaverna = 6;
+    private const int LagosPorCaverna = 6;
+    private int MinasNasSerras => PorArea(16);
+    private int RuinasNaMata => PorArea(18);
+    private int CirculosDePedra => PorArea(7);
+    private int CamposDeFlores => PorArea(120);
 
     /// <summary>
     /// Vale pro mundo novo e pro save de antes da paisagem: se a vila ainda não tem estrada, desenha tudo,
@@ -59,7 +63,7 @@ public sealed partial class Mundo
         vila.Reconstruir();
     }
 
-    private const int PantanosNaMata = 4;
+    private int PantanosNaMata => PorArea(4);
     public int Pantanos { get; private set; }
 
     /// <summary>
@@ -147,6 +151,16 @@ public sealed partial class Mundo
     /// (onde a estrada passa por água vira ponte) e aproveita a estrada que já existe. Vazio se não houver.
     /// </summary>
     private List<Posicao> Rota(Posicao de, Posicao para)
+    {
+        var inicio = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { return RotaInterna(de, para); }
+        finally { TicksDeRota += System.Diagnostics.Stopwatch.GetTimestamp() - inicio; ChamadasDeRota++; }
+    }
+
+    /// <summary>Quanto as buscas de rota custaram desde que o processo subiu (só serve pra medir).</summary>
+    public static long TicksDeRota, ChamadasDeRota;
+
+    private List<Posicao> RotaInterna(Posicao de, Posicao para)
     {
         var mapa = Andares[0].Mapa;
         var custo = new int[LarguraDaVila * AlturaDaVila];

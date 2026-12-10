@@ -12,6 +12,21 @@ public sealed class Andar
     public const int SemCaminho = int.MaxValue;
     private static readonly (int X, int Y)[] Vizinhos = { (0, -1), (0, 1), (1, 0), (-1, 0) };
 
+    /// <summary>Quanto o cálculo dos campos custou desde que o processo subiu (por alvo): ticks e chamadas. Só serve pra medir.</summary>
+    public static readonly long[] TicksPorAlvo = new long[Enum.GetValues<Alvo>().Length];
+    public static readonly long[] ChamadasPorAlvo = new long[Enum.GetValues<Alvo>().Length];
+
+    /// <summary>
+    /// Em andares grandes (a superfície) os campos de colheita não são refeitos mais de uma vez a cada tantos ciclos,
+    /// por mais que uma obra os invalide: cada refação varre o mapa inteiro, e quem anda segue o campo velho, passo a passo,
+    /// já conferindo se a célula do passo é livre. Zero (o padrão) desliga o atraso.
+    /// </summary>
+    public int PausaDosCampos { get; set; }
+    /// <summary>O ciclo do mundo; o mundo atualiza a cada ciclo (a pausa dos campos conta por ele).</summary>
+    public long Agora { get; set; }
+    private readonly Dictionary<Alvo, long> _calculadoEm = new();
+    private static bool Lento(Alvo alvo) => alvo is Alvo.Comida or Alvo.Madeira or Alvo.Peixe or Alvo.Minerio or Alvo.Ouro or Alvo.Pier or Alvo.Arena or Alvo.Descer;
+
     private readonly Dictionary<Alvo, int[]> _campos = new();
     private readonly HashSet<Alvo> _vencidos = new(Enum.GetValues<Alvo>());
     private readonly HashSet<Posicao> _monstros = new();
@@ -163,6 +178,9 @@ public sealed class Andar
     private int[] Campo(Alvo alvo)
     {
         if (_campos.TryGetValue(alvo, out var campo) && !_vencidos.Contains(alvo)) return campo;
+        // o campo velho serve por um tempo (só os de colheita, só no andar grande)
+        if (campo is not null && PausaDosCampos > 0 && Lento(alvo) && _calculadoEm.TryGetValue(alvo, out var quando) && Agora - quando < PausaDosCampos) return campo;
+        var inicioDoCalculo = System.Diagnostics.Stopwatch.GetTimestamp();
 
         int largura = Mapa.Largura, altura = Mapa.Altura;
         campo ??= new int[largura * altura];
@@ -192,6 +210,8 @@ public sealed class Andar
         if (conhecidos is not null)
             foreach (var p in conhecidos) Origem(p.X, p.Y);
         else if (alvo == Alvo.Subir) Origem(Chegada.X, Chegada.Y);
+        else if (alvo == Alvo.Fronteira && Indice == 0) { } // a superfície nasce toda explorada: nunca há fronteira
+        else if (VarrerRapido(alvo, Origem)) { }
         else
             for (var y = 0; y < altura; y++)
                 for (var x = 0; x < largura; x++)
@@ -214,8 +234,49 @@ public sealed class Andar
         }
 
         _campos[alvo] = campo;
+        _calculadoEm[alvo] = Agora;
         _vencidos.Remove(alvo);
+        TicksPorAlvo[(int)alvo] += System.Diagnostics.Stopwatch.GetTimestamp() - inicioDoCalculo;
+        ChamadasPorAlvo[(int)alvo]++;
         return campo;
+    }
+
+    /// <summary>
+    /// Acha as origens de alvos "ao lado de um tipo de célula" direto no vetor, sem o indexador (o mapa grande tem 700 mil células).
+    /// Devolve falso se o alvo não é desse tipo e precisa da varredura lenta.
+    /// </summary>
+    private bool VarrerRapido(Alvo alvo, Action<int, int> origem)
+    {
+        var vizinhoE = new bool[256];
+        bool proprio = false, naoAgua = false;
+        void Marcar(params TipoDeCelula[] tipos) { foreach (var t in tipos) vizinhoE[(int)t] = true; }
+        switch (alvo)
+        {
+            case Alvo.Comida: Marcar(TipoDeCelula.ArvoreFrutifera, TipoDeCelula.Plantacao); break;
+            case Alvo.Madeira: Marcar(TipoDeCelula.Arvore); break;
+            case Alvo.Peixe: Marcar(TipoDeCelula.Agua, TipoDeCelula.Brejo); naoAgua = true; break;
+            case Alvo.Arena: Marcar(TipoDeCelula.Arena); break;
+            case Alvo.Minerio: Marcar(TipoDeCelula.Mina); break;
+            case Alvo.Pier: Marcar(TipoDeCelula.Pier); proprio = true; break;
+            default: return false;
+        }
+
+        int largura = Mapa.Largura, altura = Mapa.Altura;
+        var celulas = Mapa.Celulas;
+        var livre = Mapa.Passavel;
+        for (var y = 1; y < altura - 1; y++)
+        {
+            var linha = y * largura;
+            for (var x = 1; x < largura - 1; x++)
+            {
+                var i = linha + x;
+                if (livre[i] == 0) continue;
+                if (proprio) { if (vizinhoE[(int)celulas[i]]) origem(x, y); continue; }
+                if (naoAgua && celulas[i] == TipoDeCelula.Agua) continue;
+                if (vizinhoE[(int)celulas[i - 1]] || vizinhoE[(int)celulas[i + 1]] || vizinhoE[(int)celulas[i - largura]] || vizinhoE[(int)celulas[i + largura]]) origem(x, y);
+            }
+        }
+        return true;
     }
 
     private bool EhOrigem(Alvo alvo, int x, int y) => alvo switch

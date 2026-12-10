@@ -27,8 +27,12 @@ public sealed partial class Mundo
     public int Abates { get; private set; }
     public int Nascimentos { get; private set; }
 
-    public Mundo(int semente)
+    public Mundo(int semente) : this(semente, LarguraPadrao, AlturaPadrao) { }
+
+    /// <summary>Só os testes pedem outro tamanho (o mapa antigo, pra provar que o save velho carrega).</summary>
+    internal Mundo(int semente, int largura, int altura)
     {
+        (LarguraDaVila, AlturaDaVila) = (largura, altura);
         _random = new Random(semente);
         GerarMundo();
         for (var i = 0; i < Populacao; i++) Habitantes.Add(NovoHabitante(crianca: false));
@@ -62,6 +66,7 @@ public sealed partial class Mundo
         AvancarGelo();
         AvancarLava();
         AvancarFogo();
+        Marcar(7);
     }
 
     // índice dos monstros por célula, refeito a cada ciclo: ninguém precisa varrer a lista toda pra achar um vizinho
@@ -97,12 +102,16 @@ public sealed partial class Mundo
         return null;
     }
 
-    /// <summary>Tempo gasto em cada parte do ciclo (campos, tempo, caravanas, gente, monstros, reabastecer, evoluir), em ticks; só serve pra medir.</summary>
-    public static readonly long[] Perfil = new long[7];
+    /// <summary>Tempo gasto em cada parte do ciclo (campos, tempo, caravanas, gente, monstros, reabastecer, evoluir, resto), em ticks; só serve pra medir.</summary>
+    public static readonly long[] Perfil = new long[8];
 
     // os campos de distância são recalculados de tempos em tempos, um andar por vez, pra diluir o custo
     private void ManterCampos()
     {
+        // a superfície grande não refaz os campos de colheita a cada obra (ver Andar.PausaDosCampos)
+        var superficie = Andares[0];
+        superficie.Agora = Ciclo;
+        superficie.PausaDosCampos = superficie.Mapa.Largura * superficie.Mapa.Altura > 300_000 ? 100 : 0;
         // cada andar refaz o mapa de monstros a cada duas voltas: monstros andam pouco e o custo era o maior da simulação
         if (Ciclo / Andares.Count % 2 == 0) MarcarMonstros((int)(Ciclo % Andares.Count));
         if (Ciclo % 4 == 0) Andares[(int)(Ciclo / 4 % Andares.Count)].Renovar();
@@ -110,8 +119,9 @@ public sealed partial class Mundo
     }
 
     // na superfície, os guerreiros só saem atrás de invasores e da caça menor; gigantes e wyverns ficam pras expedições
+    // na superfície grande só contam os que estão a menos de 200 células da praça: ninguém caça mais longe, e o campo de distância custava um terço do ciclo
     private void MarcarMonstros(int n) => Andares[n].MarcarMonstros(
-        Monstros[n].Where(m => !m.EhChefe && (n > 0 || m.Invasor || m.Especie is Especie.Lobo or Especie.Ogro)),
+        Monstros[n].Where(m => !m.EhChefe && (n > 0 || (m.Invasor || m.Especie is Especie.Lobo or Especie.Ogro) && Distancia(m.Posicao, Andares[0].Chegada) < 200)),
         Monstros[n].Where(m => m.EhChefe).ToList());
 
     private void EnterrarMortos()

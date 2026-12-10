@@ -7,12 +7,85 @@ namespace Mausmorras.Web;
 /// <summary>Roda a simulação sem tela, pra conferir equilíbrio e desempenho (docker build --target teste).</summary>
 static class Teste
 {
+    /// <summary>
+    /// Compara o mapa antigo (600x400) com o atual: tempo de gerar, memória, custo de um ciclo, tamanho do save e da mensagem de rede.
+    /// Os números saem no log do build; nada aqui reprova, só mede (o que reprova fica em ProvarMundoMaior).
+    /// </summary>
+    private static void MedirTamanho()
+    {
+        const int Ciclos = 1500;
+        foreach (var (largura, altura) in new[] { (Mundo.LarguraAntiga, Mundo.AlturaAntiga), (Mundo.LarguraPadrao, Mundo.AlturaPadrao) })
+        {
+            GC.Collect();
+            var base0 = GC.GetTotalMemory(true);
+            var cronometro = Stopwatch.StartNew();
+            var m = new Mundo(11, largura, altura);
+            var gerar = cronometro.ElapsedMilliseconds;
+            var memoriaGerada = (GC.GetTotalMemory(true) - base0) / (1024 * 1024);
+
+            var perfilAntes = (long[])Mundo.Perfil.Clone();
+            Array.Clear(Andar.TicksPorAlvo); Array.Clear(Andar.ChamadasPorAlvo);
+            Mundo.TicksDeRota = 0; Mundo.ChamadasDeRota = 0;
+            var tempos = new double[Ciclos];
+            for (var i = 0; i < Ciclos; i++)
+            {
+                cronometro.Restart();
+                m.Avancar();
+                tempos[i] = cronometro.Elapsed.TotalMilliseconds;
+            }
+            var memoriaDepois = (GC.GetTotalMemory(true) - base0) / (1024 * 1024);
+            var nomesDaFase = new[] { "campos", "tempo", "caravanas", "gente", "monstros", "reabastecer", "evoluir", "resto" };
+            Console.WriteLine($"MEDIDA {largura}x{altura} · ms por ciclo em cada fase: " + string.Join(" ", nomesDaFase.Select((n, i) => $"{n} {(Mundo.Perfil[i] - perfilAntes[i]) * 1000.0 / Stopwatch.Frequency / Ciclos:0.00}")));
+            Console.WriteLine($"MEDIDA {largura}x{altura} · campos de distância (total em ms/chamadas): " + string.Join(" ", Enum.GetValues<Alvo>().Where(a => Andar.ChamadasPorAlvo[(int)a] > 0).Select(a => $"{a} {Andar.TicksPorAlvo[(int)a] * 1000 / Stopwatch.Frequency}/{Andar.ChamadasPorAlvo[(int)a]}")) + $" · rotas {Mundo.TicksDeRota * 1000 / Stopwatch.Frequency} ms/{Mundo.ChamadasDeRota}");
+            var media = tempos.Average();
+            Array.Sort(tempos);
+
+            cronometro.Restart();
+            var dados = m.Salvar();
+            var tSalvar = cronometro.ElapsedMilliseconds;
+            long gz;
+            cronometro.Restart();
+            using (var saida = new MemoryStream())
+            {
+                using (var compactado = new System.IO.Compression.GZipStream(saida, System.IO.Compression.CompressionLevel.Fastest, true)) compactado.Write(dados);
+                gz = saida.Length;
+            }
+            var tGz = cronometro.ElapsedMilliseconds;
+            cronometro.Restart();
+            var carregado = Mundo.Carregar(dados, 2);
+            var tCarregar = cronometro.ElapsedMilliseconds;
+
+            // rede: o mapa inteiro (ao abrir ou trocar de andar) e um quadro comum, em JSON, e quanto sobra depois de comprimir
+            cronometro.Restart();
+            var celulas = Quadro.Celulas(m, 0);
+            var tCelulas = cronometro.Elapsed.TotalMilliseconds;
+            long Comprimido(byte[] bytes)
+            {
+                using var saida = new MemoryStream();
+                using (var d = new System.IO.Compression.DeflateStream(saida, System.IO.Compression.CompressionLevel.Fastest, true)) d.Write(bytes);
+                return saida.Length;
+            }
+            cronometro.Restart();
+            var comMapa = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(Quadro.De(m, 0, celulas, 1, true), System.Text.Json.JsonSerializerOptions.Web);
+            var tQuadro = cronometro.ElapsedMilliseconds;
+            var semMapa = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(Quadro.De(m, 0, null, 1, false), System.Text.Json.JsonSerializerOptions.Web);
+            var gzMapa = Comprimido(comMapa);
+
+            Console.WriteLine($"MEDIDA {largura}x{altura} · gerar {gerar} ms · memória do mundo {memoriaGerada} MB (depois de {Ciclos} ciclos {memoriaDepois} MB) · ciclo médio {media:0.00} ms, p99 {tempos[(int)(Ciclos * 0.99)]:0.0} ms, pior {tempos[^1]:0.0} ms");
+            Console.WriteLine($"MEDIDA {largura}x{altura} · save {dados.Length / 1024} KB cru, {gz / 1024} KB compactado (salvar {tSalvar} ms + gzip {tGz} ms, carregar {tCarregar} ms) · rede: mapa inteiro {comMapa.Length / 1024} KB em JSON, {gzMapa / 1024} KB comprimido (montar células {tCelulas:0.0} ms, quadro {tQuadro} ms) · quadro comum {semMapa.Length / 1024} KB · habitantes {carregado.Habitantes.Count}");
+        }
+        GC.Collect();
+        Console.WriteLine($"MEDIDA processo: {Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024)} MB de memória residente");
+    }
+
     public static void Rodar(int ciclos)
     {
+        MedirTamanho();
+        if (ciclos <= 0) return; // "--teste 0": só as medidas
         var mundo = new Mundo(1);
         ProvarComandos(mundo);
         var relogio = Stopwatch.StartNew();
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => Console.WriteLine("perfil ms: " + string.Join(" ", new[] { "campos", "tempo", "caravanas", "gente", "monstros", "reabastecer", "evoluir" }.Select((n, i) => $"{n} {Mundo.Perfil[i] * 1000 / Stopwatch.Frequency}")));
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Console.WriteLine("perfil ms: " + string.Join(" ", new[] { "campos", "tempo", "caravanas", "gente", "monstros", "reabastecer", "evoluir", "resto" }.Select((n, i) => $"{n} {Mundo.Perfil[i] * 1000 / Stopwatch.Frequency}")));
         var antes = new Dictionary<int, (int, Posicao)>();
 
         for (var i = 1; i <= ciclos; i++)
@@ -180,7 +253,7 @@ static class Teste
             }
             if (mundo.TemTemplo)
             {
-                var templo = Enumerable.Range(0, 600).SelectMany(x => Enumerable.Range(0, 400).Select(y => new Posicao(x, y)))
+                var templo = Enumerable.Range(0, mundo.Andares[0].Mapa.Largura).SelectMany(x => Enumerable.Range(0, mundo.Andares[0].Mapa.Altura).Select(y => new Posicao(x, y)))
                     .First(p => mundo.Andares[0].Mapa[p.X, p.Y] == TipoDeCelula.Templo);
                 mundo.InvocarPoder("tesouro");
                 var ferida = mundo.Habitantes.First(x => x.Andar == 0);
@@ -207,6 +280,7 @@ static class Teste
         ProvarFogo();
         ProvarCorpos();
         ProvarTesouro();
+        ProvarMundoMaior(mundo);
         var dados = mundo.Salvar();
         var carregado = Mundo.Carregar(dados, 2);
         if (carregado.CapitaId != mundo.CapitaId) throw new Exception("a capitã não voltou do save");
@@ -216,6 +290,40 @@ static class Teste
         Console.WriteLine($"save ok · {dados.Length / 1024} KB · {carregado.Habitantes.Count} habitantes depois de carregar");
 
         Console.WriteLine("comandos ok · " + string.Join(" | ", mundo.Cronica.Reverse().Take(6)));
+    }
+
+    /// <summary>
+    /// O mundo de 1000x700: as cidades cabem e se espalham, tudo é alcançável a pé, e o save do mapa antigo (600x400,
+    /// sem o tamanho gravado) carrega com o tamanho que tinha, roda e volta igual.
+    /// </summary>
+    private static void ProvarMundoMaior(Mundo mundo)
+    {
+        var vila = mundo.Andares[0];
+        if (vila.Mapa.Largura != Mundo.LarguraPadrao || vila.Mapa.Altura != Mundo.AlturaPadrao) throw new Exception("mundo maior: a vila não tem o tamanho novo");
+        if (mundo.Cidades.Count != 6) throw new Exception($"mundo maior: {mundo.Cidades.Count} cidades em vez de 6");
+        var longe = 0;
+        foreach (var c in mundo.Cidades)
+        {
+            if (c.X < 20 || c.Y < 20 || c.X >= vila.Mapa.Largura - 20 || c.Y >= vila.Mapa.Altura - 20) throw new Exception("mundo maior: cidade na beira do mapa");
+            if (vila.Distancia(Alvo.Subir, new Posicao(c.X, c.Y)) == Andar.SemCaminho) throw new Exception($"mundo maior: {c.Nome} não tem caminho até a vila");
+            longe = Math.Max(longe, Math.Abs(c.X - vila.Chegada.X));
+        }
+        if (longe < 300) throw new Exception("mundo maior: as cidades não se espalharam");
+        foreach (var boca in vila.Descidas.Keys)
+            if (vila.Distancia(Alvo.Subir, boca) == Andar.SemCaminho) throw new Exception("mundo maior: boca de masmorra sem caminho");
+
+        var antigo = new Mundo(5, Mundo.LarguraAntiga, Mundo.AlturaAntiga);
+        if (antigo.Cidades.Count != 4) throw new Exception("mundo maior: o mapa antigo deveria ter 4 cidades");
+        var no = System.Text.Json.Nodes.JsonNode.Parse(antigo.Salvar())!.AsObject();
+        foreach (var a in no["Andares"]!.AsArray()) { a!.AsObject().Remove("Largura"); a.AsObject().Remove("Altura"); }
+        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 6);
+        if (velho.Andares[0].Mapa.Largura != Mundo.LarguraAntiga || velho.Andares[0].Mapa.Altura != Mundo.AlturaAntiga) throw new Exception("mundo maior: o save antigo mudou de tamanho");
+        for (var i = 0; i < 300; i++) velho.Avancar();
+        var de = Mundo.Carregar(velho.Salvar(), 7);
+        if (!de.Salvar().AsSpan().SequenceEqual(velho.Salvar())) throw new Exception("mundo maior: o save antigo não volta igual");
+        var novo = Mundo.Carregar(mundo.Salvar(), 8);
+        if (novo.Andares[0].Mapa.Largura != Mundo.LarguraPadrao) throw new Exception("mundo maior: o save novo perdeu o tamanho");
+        Console.WriteLine($"mundo maior ok · {Mundo.LarguraPadrao}x{Mundo.AlturaPadrao} · {mundo.Cidades.Count} cidades até {longe} células da praça · save antigo {Mundo.LarguraAntiga}x{Mundo.AlturaAntiga} carrega, roda e volta igual");
     }
 
     /// <summary>Economia do tesouro: o gasto automático respeita a reserva mínima, o tesouro cresce e a vila ainda forja e festeja.</summary>
@@ -607,7 +715,11 @@ static class Teste
             mundo.Avancar();
             pescou = mundo.Habitantes.Any(x => elegiveis.Contains(x.Id) && x.Acao == "pescando de barco");
         }
-        if (!pescou) throw new Exception("barcos: ninguém chegou a pescar de barco");
+        if (!pescou)
+        {
+            var quadro = string.Join(" | ", mundo.Habitantes.Where(x => elegiveis.Contains(x.Id)).Select(x => $"{x.Acao} em {x.Posicao} andar {x.Andar} oficio {x.Oficio} voltando {x.Voltando} treino {x.Treino} pier {mundo.Andares[0].Distancia(Alvo.Pier, x.Posicao)} peixe {mundo.Andares[0].Distancia(Alvo.Peixe, x.Posicao)}"));
+            throw new Exception($"barcos: ninguém chegou a pescar de barco (píeres {mundo.Pieres}, eleitos {elegiveis.Count}, comida {mundo.Comida}, dia {mundo.Dia}): {quadro}");
+        }
         Console.WriteLine($"barcos ok · {mundo.Pieres} píeres");
     }
 
@@ -626,7 +738,7 @@ static class Teste
 
         var bichos = andares.SelectMany(a => mundo.Monstros[a.Indice]).ToList();
         if (!bichos.Any(m => m.Especie == Especie.Morcego) || !bichos.Any(m => m.Especie == Especie.LoboGelado) || !bichos.Any(m => m.Especie == Especie.Yeti)) throw new Exception("gelo: faltam bichos próprios");
-        if (mundo.Monstros[andares[2].Indice].Count(m => m.Especie == Especie.Colosso) != 1) throw new Exception("gelo: o Colosso não está no fundo");
+        if (mundo.Monstros[andares[2].Indice].Count(m => m.Especie == Especie.Colosso) > 1) throw new Exception("gelo: mais de um Colosso no fundo"); // pode ter caído numa expedição antes: outro se forma com o tempo
         if (mundo.Monstros.Where((_, n) => mundo.Andares[n].Masmorra != Mundo.MasmorraDoGelo).Any(l => l.Any(m => m.Especie is Especie.Morcego or Especie.Yeti or Especie.Colosso))) throw new Exception("gelo: bicho do gelo fora da gruta");
 
         // expedição escolhida pelo jogador marcha até o fundo da gruta
@@ -656,8 +768,8 @@ static class Teste
         for (var k = descidas.Count - 1; k >= 0; k--)
             if (descidas[k]!["Posicao"]!["X"]!.GetValue<int>() == bocaLava.X && descidas[k]!["Posicao"]!["Y"]!.GetValue<int>() == bocaLava.Y) descidas.RemoveAt(k);
         var celulas = Convert.FromBase64String(lista[0]!["Celulas"]!.GetValue<string>());
-        celulas[bocaLava.Y * 600 + bocaLava.X] = (byte)TipoDeCelula.Grama;
-        celulas[boca.Y * 600 + boca.X] = (byte)TipoDeCelula.Grama;
+        celulas[bocaLava.Y * Mundo.LarguraPadrao + bocaLava.X] = (byte)TipoDeCelula.Grama;
+        celulas[boca.Y * Mundo.LarguraPadrao + boca.X] = (byte)TipoDeCelula.Grama;
         lista[0]!["Celulas"] = Convert.ToBase64String(celulas);
         if (Contar(base0.Andares.First(a => a.Masmorra == Mundo.MasmorraDoGelo).Mapa, TipoDeCelula.Cogumelo) != 0) throw new Exception("gelo: cogumelo na gruta nova");
         var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 3);
@@ -728,7 +840,7 @@ static class Teste
         for (var k = descidas.Count - 1; k >= 0; k--)
             if (descidas[k]!["Posicao"]!["X"]!.GetValue<int>() == boca.X && descidas[k]!["Posicao"]!["Y"]!.GetValue<int>() == boca.Y) descidas.RemoveAt(k);
         var celulas = Convert.FromBase64String(lista[0]!["Celulas"]!.GetValue<string>());
-        celulas[boca.Y * 600 + boca.X] = (byte)TipoDeCelula.Grama;
+        celulas[boca.Y * Mundo.LarguraPadrao + boca.X] = (byte)TipoDeCelula.Grama;
         lista[0]!["Celulas"] = Convert.ToBase64String(celulas);
         var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 3);
         if (velho.Andares.Count(a => a.Masmorra == Mundo.MasmorraDaLava) != 3) throw new Exception("lava: save antigo não ganhou o vulcão");

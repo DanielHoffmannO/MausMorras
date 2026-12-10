@@ -36,7 +36,8 @@ public sealed partial class Mundo
     private const int ComidaDoPresente = 200;
 
     private static readonly string[] NomesDeCidades = { "Pedra Alta", "Porto Sereno", "Vau do Corvo", "Campo Largo", "Três Pinheiros", "Monte Claro", "Rio Manso" };
-    private static readonly (int X, int Y)[] SitiosDasCidades = { (215, 118), (-222, -128), (55, -158), (-48, 152) };
+    // as quatro primeiras são as do mapa antigo; as duas últimas só cabem no mapa grande
+    private static readonly (int X, int Y)[] SitiosDasCidades = { (215, 118), (-222, -128), (55, -158), (-48, 152), (390, -215), (-400, 205) };
     public static readonly string[] Estagios = { "povoado", "aldeia", "vila", "cidade" };
     private static readonly int[] GenteDoEstagio = { 0, 30, 55, 85 };
 
@@ -56,7 +57,9 @@ public sealed partial class Mundo
         for (var i = 0; i < SitiosDasCidades.Length; i++)
         {
             var praca = Andares[0].Chegada;
-            var c = new Cidade { Nome = nomes[i], X = praca.X + SitiosDasCidades[i].X, Y = praca.Y + SitiosDasCidades[i].Y, Gente = _random.Next(12, 24) };
+            int cx = praca.X + SitiosDasCidades[i].X, cy = praca.Y + SitiosDasCidades[i].Y;
+            if (cx < 40 || cy < 30 || cx >= LarguraDaVila - 40 || cy >= AlturaDaVila - 30) continue; // não cabe neste mapa
+            var c = new Cidade { Nome = nomes[i], X = cx, Y = cy, Gente = _random.Next(12, 24) };
             Cidades.Add(c);
             AbrirTerreno(c);
         }
