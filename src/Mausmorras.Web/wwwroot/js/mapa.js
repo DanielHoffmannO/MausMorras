@@ -169,7 +169,7 @@ function desenharMini(vista){
   ctxMini.fillStyle = FUNDO; ctxMini.fillRect(0, 0, L, alto);
   ctxMini.drawImage(terreno, 0, 0, L, alto);
   const ponto = (x, y, cor, t) => { ctxMini.fillStyle = cor; ctxMini.fillRect(x - t/2, y*PROPORCAO - t/2, t, t); };
-  estado.monstros.forEach(([x,y,e,l]) => { l = l || 1; ponto(x + (l-1)/2, y + (l-1)/2, '#ff4d4d', Math.max(e === 4 || (e >= 7 && e < 17) ? 9 : e === 18 ? 5 : 3, l*3)); });
+  estado.monstros.forEach(([x,y,e,l]) => { l = l || 1; ponto(x + (l-1)/2, y + (l-1)/2, '#ff4d4d', Math.max(e === 4 || (e >= 7 && e < 17) ? 9 : e === 17 ? 5 : 3, l*3)); });
   estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? '#f2d675' : '#fff', g.id === seguido ? 9 : 3); });
   if (andar === 0){
     estado.cidades.forEach(c => ponto(c.x, c.y, '#f2d675', 12));
@@ -229,7 +229,7 @@ function desenhar(){
   }
   (estado.presas || []).forEach(([x,y,e]) => entidade(x, y, PRESAS[e][0], PRESAS[e][1], false, PRESAS[e][3]));
   estado.monstros.forEach(([x,y,e,l,vida]) => {
-    if (!l || l < 2) return entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4 || e === 18);
+    if (!l || l < 2) return entidade(x, y, MONSTROS[e][0], MONSTROS[e][1], e === 4 || e === 17);
     if (x + l < x0 || x > x1 || y + l < y0 || y > y1) return;
     // monstro grande: um bloco só, com o símbolo ampliado e a barra de vida em cima
     const cor = MONSTROS[e][1], bx = ox+x*w, by = oy+y*h, bw = l*w, bh = l*h;

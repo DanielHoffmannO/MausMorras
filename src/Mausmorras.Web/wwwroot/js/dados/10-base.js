@@ -1,0 +1,33 @@
+// Células básicas do terreno e da vila: uma célula por linha. celula(número do enum TipoDeCelula, símbolo, cor, nome, {fundo, mini, luz}).
+celula(0, "#", "#4a4a52", "Parede");
+celula(1, "%", "#8a6a3a", "Parede decorada", {fundo: "#1c1b1f"});
+celula(2, ".", "#7a7568", "Chão", {fundo: "#1a1916", mini: "#4a463c"});
+celula(3, "+", "#c9974a", "Porta");
+celula(4, ">", "#6fc9c0", "Escada");
+celula(5, ",", "#6a9b5e", "Grama", {fundo: "#132017", mini: "#1f3a24"});
+celula(6, "~", "#3f6ea0", "Água", {fundo: "#10253f", mini: "#2f6ea8"});
+celula(7, ":", "#9c8a5e", "Entulho", {fundo: "#2a2218"});
+celula(8, "$", "#d4af37", "Ouro");
+celula(9, "!", "#b57edc", "Item", {fundo: "#132017", mini: "#1f3a24"});
+celula(10, "\"", "#6b4630", "Terra", {fundo: "#221c13", mini: "#4a3c28"});
+celula(11, "o", "#8c8478", "Pedra", {fundo: "#212126", mini: "#6a6a70"});
+celula(12, "⌂", "#a0623c", "Casa", {fundo: "#2b1b13", mini: "#b0673f"});
+celula(13, "♣", "#3f6b34", "Árvore", {fundo: "#0f1d12", mini: "#2c5a2a"});
+celula(14, "▼", "#e8622e", "Entrada de masmorra");
+celula(15, "▲", "#c9974a", "Saída pra vila");
+celula(16, ".", "#a0623c", "Piso", {fundo: "#221a14"});
+celula(17, "^", "#e8833a", "Fogueira", {fundo: "#3a2210", luz: true});
+celula(18, "♣", "#8a9f4a", "Árvore frutífera", {fundo: "#0f1d12", mini: "#3d6a30"});
+celula(19, "z", "#6a5a7a", "Cama");
+celula(20, "b", "#7a5a2a", "Baú");
+celula(21, "✿", "#c9a23a", "Lavoura", {fundo: "#26200e"});
+// Monstros básicos: um monstro por linha. monstro(número do enum Especie, símbolo, cor, nome).
+monstro(0, "r", "#a8887a", "rato");
+monstro(1, "g", "#8fd14f", "goblin");
+monstro(2, "O", "#e8622e", "orc");
+monstro(3, "T", "#ff4d4d", "troll");
+monstro(4, "D", "#ffd23f", "DRAGÃO");
+monstro(5, "λ", "#b9c2cc", "lobo");
+monstro(6, "G", "#c98a4b", "ogro");
+monstro(7, "H", "#d45fbf", "GIGANTE");
+monstro(8, "Ѧ", "#7fe0ff", "WYVERN");

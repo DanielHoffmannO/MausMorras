@@ -5,6 +5,9 @@ namespace Mausmorras.Web;
 /// <summary>O que vai pela rede: uma fotografia do mundo, do ponto de vista de um andar.</summary>
 static class Quadro
 {
+    /// <summary>O lobo alfa não é uma espécie: vai pela rede como variante. Ids de variante começam em 100 (a espécie é o número do enum Especie).</summary>
+    public const int VarianteAlfa = 100;
+
     public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true, int[]? mudancas = null)
     {
         var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
@@ -74,7 +77,7 @@ static class Quadro
             }).ToArray(),
             monstros = mundo.Monstros[andar]
                 .Where(m => a.Mapa.FoiExplorada(m.Posicao.X, m.Posicao.Y))
-                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? 17 : m.Especie == Especie.Mago ? 18 : m.Especie == Especie.Zumbi ? 19 : m.Especie >= Especie.Escorpiao ? 1 + (int)m.Especie : (int)m.Especie, m.Lado, m.VidaMaxima > 0 ? Math.Clamp(m.Vida * 100 / m.VidaMaxima, 0, 100) : 100 }).ToArray(),
+                .Select(m => new[] { m.Posicao.X, m.Posicao.Y, m.EhAlfa ? VarianteAlfa : (int)m.Especie, m.Lado, m.VidaMaxima > 0 ? Math.Clamp(m.Vida * 100 / m.VidaMaxima, 0, 100) : 100 }).ToArray(),
             // clarões e setas da luta: id, x, y, tipo, direção; a tela mostra cada id uma vez, por menos de um segundo
             efeitos = mundo.Efeitos.Where(e => e.Andar == andar && e.Ate >= mundo.Ciclo).Select(e => new[] { e.Id, e.X, e.Y, e.Tipo, e.Dx, e.Dy }).ToArray(),
             memoria = mundo.Memoria,
@@ -101,7 +104,6 @@ static class Quadro
             diplomacia = mundo.Cidades.Select(c => new { c.Nome, c.Aliada, rancor = c.RancorAte > mundo.Ciclo, pronta = mundo.Ciclo >= c.ProximaDiplomacia }).ToArray(),
             bencaoPronta = mundo.BencaoPronta,
             reforcadas = mundo.Reforcadas.Select(p => new[] { p.X, p.Y }).ToArray(),
-            evento = mundo.EventoAtivo ? new { tipo = mundo.EventoTipo, nome = mundo.NomeDoEvento, restam = mundo.EventoRestam, onda = mundo.EventoOnda, ondas = mundo.OndasDoEvento } : null,
             festa = mundo.EmFesta ? Mundo.NomesDasFestas[mundo.FestaTipo] : null,
             pesquisas = Mundo.Pesquisas.Select((p, i) => new { p.Nome, p.Efeito, p.Madeira, p.Tesouro, p.Dias, pronta = mundo.Pesquisado(i) }).ToArray(),
             pesquisaAtual = mundo.PesquisaAtual,
@@ -112,6 +114,7 @@ static class Quadro
             missoesCumpridas = mundo.MissoesCumpridas,
             historia = completo ? mundo.Historia.Select(r => new[] { (int)r.Dia, r.Gente, r.Comida, r.Madeira, r.Tesouro, r.Entrou, r.Saiu }).ToArray() : null,
             livros = mundo.Livros,
+            evento = mundo.EventoAtivo ? new { tipo = mundo.EventoTipo, nome = mundo.NomeDoEvento, restam = mundo.EventoRestam, onda = mundo.EventoOnda, ondas = mundo.OndasDoEvento } : null,
             prestigio = mundo.Prestigio
         };
     }

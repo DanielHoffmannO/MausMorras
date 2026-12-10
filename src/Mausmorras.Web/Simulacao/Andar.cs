@@ -13,8 +13,8 @@ public sealed class Andar
     private static readonly (int X, int Y)[] Vizinhos = { (0, -1), (0, 1), (1, 0), (-1, 0) };
 
     /// <summary>Quanto o cálculo dos campos custou desde que o processo subiu (por alvo): ticks e chamadas. Só serve pra medir.</summary>
-    public static readonly long[] TicksPorAlvo = new long[Enum.GetValues<Alvo>().Length];
-    public static readonly long[] ChamadasPorAlvo = new long[Enum.GetValues<Alvo>().Length];
+    public static readonly long[] TicksPorAlvo = new long[Enum.GetValues<Alvo>().Max(a => (int)a) + 1];
+    public static readonly long[] ChamadasPorAlvo = new long[Enum.GetValues<Alvo>().Max(a => (int)a) + 1];
 
     /// <summary>
     /// Em andares grandes (a superfície) os campos de colheita não são refeitos mais de uma vez a cada tantos ciclos,

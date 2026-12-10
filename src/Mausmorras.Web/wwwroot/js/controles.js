@@ -24,6 +24,8 @@ $('b-painel').onclick = () => { hud.painel = !hud.painel; lembrar(); arrumar(); 
 $('aba').onclick = $('fechar').onclick = $('b-painel').onclick;
 $('legenda').onclick = () => $('b-legenda').onclick();
 $('b-legenda').onclick = () => { $('legenda').hidden = !$('legenda').hidden; arrumar(); };
+// a legenda é montada no servidor juntando wwwroot/legenda/*.html (um arquivo por assunto)
+fetch('legenda.html').then(r => r.ok ? r.text() : '').then(h => { $('legenda').innerHTML = h; }).catch(() => {});
 $('b-centro').onclick = () => { if (!estado || !estado.chegada) return; seguido = null; centro = {x:estado.chegada[0]+.5, y:estado.chegada[1]+.5}; sujo = true; if (andar) irPara(0, true); };
 const PASSOS = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1], a:[-1,0], d:[1,0], w:[0,-1], s:[0,1]};
 document.onkeydown = e => {

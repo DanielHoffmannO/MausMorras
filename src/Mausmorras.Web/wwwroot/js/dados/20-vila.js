@@ -1,0 +1,26 @@
+// Construções e lugares da vila: uma célula por linha. celula(número do enum TipoDeCelula, símbolo, cor, nome, {fundo, mini, luz}).
+celula(22, "█", "#7d7a72", "Muralha", {fundo: "#2c2a24", mini: "#c9c5b8"});
+celula(23, "♜", "#f2d675", "Torre", {fundo: "#2c2a24", luz: true});
+celula(24, "✚", "#ff6b6b", "Enfermaria", {fundo: "#2e1c1c"});
+celula(25, "¥", "#e8833a", "Ferraria", {fundo: "#2e2016"});
+celula(26, "♨", "#d4af37", "Taverna", {fundo: "#2c2614", luz: true});
+celula(27, "Ω", "#c9e3ff", "Templo", {fundo: "#1c2430", luz: true});
+celula(28, "†", "#a9a9b5", "Túmulo", {fundo: "#132017"});
+celula(29, "τ", "#d77bb0", "Cogumelo");
+celula(30, "◆", "#6fe3ff", "Cristal");
+celula(31, "˄", "#b5473f", "Armadilha");
+celula(32, "π", "#fff3b0", "Altar");
+celula(33, "Å", "#ffb347", "Acampamento", {luz: true});
+celula(34, "¡", "#ff9a3c", "Tocha", {luz: true});
+celula(35, "☠", "#d8d2bf", "Ossos");
+celula(36, "Θ", "#c9974a", "Arena", {fundo: "#2a2016"});
+celula(37, "¤", "#d4af37", "Mercado", {fundo: "#2c2614"});
+celula(38, "·", "#d9c28a", "Areia", {fundo: "#2e2817", mini: "#9a8a5a"});
+celula(39, "·", "#b9a37a", "Estrada", {fundo: "#2f271b", mini: "#b9a37a"});
+celula(40, "=", "#d9a55a", "Ponte", {fundo: "#3d2c17", mini: "#d9a55a"});
+celula(41, "*", "#e58fb8", "Flores", {fundo: "#142318", mini: "#35543a"});
+celula(42, "▤", "#e0d6ff", "Biblioteca", {fundo: "#2c2630"});
+celula(43, "♞", "#f2d675", "Estátua", {fundo: "#1f2a2a"});
+celula(44, "♛", "#ffd23f", "Castelo", {fundo: "#2e2e34", luz: true});
+celula(45, "⌂", "#b9b2a4", "Casa de pedra", {fundo: "#2a2623"});
+celula(46, "∩", "#e0b25a", "Mina", {fundo: "#2b2622", mini: "#e0b25a"});
