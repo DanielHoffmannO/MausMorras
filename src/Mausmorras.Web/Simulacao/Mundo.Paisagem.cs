@@ -41,7 +41,7 @@ public sealed partial class Mundo
     private void AbrirMinas(Andar vila)
     {
         _minas = Contar(vila.Mapa, TipoDeCelula.Mina);
-        if (_minas > 0) return;
+        if (_minas > 0 || _depositosIniciados) { ReconciliarDepositos(vila); return; } // com depósitos salvos, mina esgotada não reabre sozinha
 
         var mapa = vila.Mapa;
         var alcancaveis = CalcularAlcancaveis(mapa, vila.Chegada);
@@ -62,6 +62,7 @@ public sealed partial class Mundo
         }
         _minas = abertas.Count;
         vila.Reconstruir();
+        ReconciliarDepositos(vila); // cada mina ganha a sua quantidade
     }
 
     private int PantanosNaMata => PorArea(4);

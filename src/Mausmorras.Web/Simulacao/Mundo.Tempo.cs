@@ -47,6 +47,7 @@ public sealed partial class Mundo
         if (Ciclo % (CiclosPorDia * 4) == InicioDaNoite) Festejar();
         CuidarDasLetras();
         AvancarMoral();
+        CuidarDosDepositos();
         AvancarEventos();
     }
 

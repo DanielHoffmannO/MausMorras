@@ -37,6 +37,7 @@ public sealed partial class Mundo
 
         h.Carga += (alvo == Alvo.Pier ? GanhoDoBarco : 2) + CargaExtraPorHumor(h); // o barco rende o dobro por pescaria, e com mais sorte
         h.Folga = alvo == Alvo.Pier ? _random.Next(1, DiaDeVentoAtivo ? 5 : 8) : _random.Next(8, 30); // e vai procurar outro ponto
+        if (alvo == Alvo.Minerio && h.Andar == 0) ExtrairDoDeposito(h.Posicao, 2); // a mina é finita
         if (alvo == Alvo.Madeira && _random.Next(4) == 0) Derrubar(h.Posicao);
     }
 

@@ -19,6 +19,8 @@ function descreverCursor(){
   if (!cursor || !estado || !celulas || cursor.x < 0 || cursor.y < 0 || cursor.x >= estado.largura || cursor.y >= estado.altura) return '';
   const v = celulas[cursor.y*estado.largura + cursor.x];
   let t = cursor.x+','+cursor.y+' · '+(v === 255 ? 'inexplorado' : v === 1 && andar === 0 ? 'Ruína' : NOMES_DE_CELULA[v] || '?');
+  const dep = andar === 0 && (estado.depositos || []).find(d => d.x === cursor.x && d.y === cursor.y);
+  if (dep) t += dep.estado === 2 ? ' · jazida achada (' + dep.nome + '): ainda fechada, ' + dep.restam + ' de minério' : ' · ' + dep.nome + ': restam ' + dep.restam + ' de ' + dep.inicial + ' (' + Math.round(100*dep.restam/dep.inicial) + '%)';
   const g = estado.habitantes.find(g => g.andar === andar && g.x === cursor.x && g.y === cursor.y);
   if (g) t += ' · ' + g.nome + ' (' + g.acao + ')';
   const m = estado.monstros.find(m => noCorpo(m, cursor.x, cursor.y));
@@ -205,6 +207,19 @@ function desenhar(){
       // à noite as casas também acendem, uma ou outra janela
       if (LUZES.has(v) || escuro && v === 12 && semente(x, y) % 9 === 0) luzes.push([x, y, v]);
     }
+  // minas finitas: a célula escurece e uma barrinha mostra quanto resta; jazida achada e ainda fechada ganha um losango
+  if (andar === 0 && estado.depositos) estado.depositos.forEach(d => {
+    if (d.x < x0 || d.x >= x1 || d.y < y0 || d.y >= y1) return;
+    const px = ox + d.x*w, py = oy + d.y*h;
+    if (d.estado === 2){ ctx.drawImage(simbolo('◇', '#e0b25a', w, h), px, py); return; }
+    const f = Math.max(0, Math.min(1, d.restam / d.inicial));
+    ctx.fillStyle = 'rgba(12,10,8,' + (0.65*(1 - f)).toFixed(2) + ')'; ctx.fillRect(px, py, w, h);
+    if (w >= 6){
+      const bh = Math.max(2, Math.round(h*.18));
+      ctx.fillStyle = '#1b1712'; ctx.fillRect(px + 1, py + h - bh, w - 2, bh);
+      ctx.fillStyle = f > .5 ? '#e0b25a' : f > .2 ? '#d9822b' : '#c0392b'; ctx.fillRect(px + 1, py + h - bh, Math.max(1, Math.round((w - 2)*f)), bh);
+    }
+  });
   // a noite escurece só o terreno: gente, monstros e luzes continuam legíveis por cima
   if (escuro){ ctx.fillStyle = 'rgba(10,20,70,0.34)'; ctx.fillRect(0, 0, largura, altura); }
   const entidade = (x, y, ch, cor, inverso, fixo) => {
