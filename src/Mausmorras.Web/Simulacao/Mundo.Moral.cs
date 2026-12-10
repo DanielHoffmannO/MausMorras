@@ -216,7 +216,8 @@ public sealed partial class Mundo
         Anotar($"!! Protesto na praça: a vila está com raiva (ânimo {humor}/100).", Praca);
         Propor("Raiva na praça",
             $"O povo grita na praça (ânimo {humor}/100). Ceder custa {CustoDeCeder} de tesouro (ou de comida) e acalma a vila. Ignorar pode fazer gente ir embora.",
-            "Ceder", "Outra saída", ceder =>
+            "Ceder", "Outra saída",
+            new PesoDaDecisao(Custa(CustoDeCeder, 0, "a vila se acalma (+8 de ânimo)", 0), Custa(0, 0, "abre mais uma escolha: negociar ou reprimir", 1, nota: "ignorar pode fazer gente ir embora")), ceder =>
             {
                 if (DecisaoExpirou) { IgnorarARaiva(); return; }
                 if (ceder) CederAARaiva(); else ProporNegociacao();
@@ -227,7 +228,8 @@ public sealed partial class Mundo
     {
         Propor("Sem ceder",
             $"Dá para negociar (gasta {CustoDeNegociar} de tesouro, acalma um pouco e nem todos aceitam) ou reprimir: o humor cai, mas a ordem volta por uns dias.",
-            "Negociar", "Reprimir", negociar =>
+            "Negociar", "Reprimir",
+            new PesoDaDecisao(Custa(CustoDeNegociar, 0, "acalma um pouco; nem todos aceitam", 1), Custa(0, 0, "a ordem volta por uns dias, mas o ânimo cai", 1)), negociar =>
             {
                 if (DecisaoExpirou) { IgnorarARaiva(); return; }
                 if (negociar) NegociarComARaiva(); else ReprimirARaiva();
