@@ -9,6 +9,7 @@ mini.onpointermove = e => { if (e.buttons) irPeloMini(e); };
 $('alternar').onclick = () => { mostrarMini = hud.mini = !mostrarMini; hud.miniEscolhido = true; lembrar(); sujo = true; };
 function arrumar(){
   document.body.classList.toggle('sem-painel', !hud.painel);
+  document.body.classList.toggle('legenda-aberta', !$('legenda').hidden);
   $('detalhes').hidden = !hud.mais;
   $('b-mais').className = hud.mais ? 'ativo' : '';
   $('b-legenda').className = $('legenda').hidden ? '' : 'ativo';

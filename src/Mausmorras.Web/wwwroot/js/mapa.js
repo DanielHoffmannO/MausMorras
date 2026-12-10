@@ -36,6 +36,15 @@ function simbolo(ch, cor, w, h, fundo){
     s = document.createElement('canvas'); s.width = w; s.height = h;
     const c = s.getContext('2d');
     if (fundo){ c.fillStyle = fundo; c.fillRect(0, 0, w, h); }
+    if (ch === '☠'){ // ossos desenhados à mão (a letra vira emoji em alguns aparelhos): dois ossos cruzados e um crânio pequeno
+      const u = Math.min(w, h*.7), cx = w/2, cy = h/2, e = u*.34;
+      c.strokeStyle = cor; c.fillStyle = cor; c.lineCap = 'round'; c.lineWidth = Math.max(1.5, u*.11);
+      c.beginPath(); c.moveTo(cx-e, cy-e*.4); c.lineTo(cx+e, cy+e*1.5); c.moveTo(cx+e, cy-e*.4); c.lineTo(cx-e, cy+e*1.5); c.stroke();
+      [[-e,-.4],[e,-.4],[-e,1.5],[e,1.5]].forEach(([dx,dy]) => { c.beginPath(); c.arc(cx+dx, cy+dy*e, Math.max(1, u*.07), 0, 7); c.fill(); });
+      c.beginPath(); c.arc(cx, cy-e*.7, u*.22, 0, 7); c.fill();
+      c.fillStyle = fundo || FUNDO; c.fillRect(cx-u*.1, cy-e*.75, Math.max(1, u*.07), Math.max(1, u*.07)); c.fillRect(cx+u*.04, cy-e*.75, Math.max(1, u*.07), Math.max(1, u*.07));
+      atlas.set(chave, s); return s;
+    }
     c.fillStyle = cor; c.font = Math.round(Math.min(h*.95, w*1.65)) + 'px ' + FONTE;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, w/2, h/2);
     atlas.set(chave, s);
@@ -114,7 +123,7 @@ const brilho = (() => {
 const brilhoCogumelo = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(90,240,220,.42)'); r.addColorStop(1, 'rgba(90,240,220,0)');
+  r.addColorStop(0, 'rgba(90,240,220,.62)'); r.addColorStop(1, 'rgba(90,240,220,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return c;
 })();
@@ -239,7 +248,7 @@ function desenhar(){
   }
   if (escuro || andar > 0){
     ctx.globalCompositeOperation = 'lighter';
-    luzes.forEach(([x,y,v]) => ctx.drawImage(v === 67 ? brilhoCogumelo : brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w));
+    luzes.forEach(([x,y,v]) => (v === 67 ? ctx.drawImage(brilhoCogumelo, ox+(x-4)*w, oy+(y+.5)*h - 4.5*w, 9*w, 9*w) : ctx.drawImage(brilho, ox+(x-3)*w, oy+(y+.5)*h - 3.5*w, 7*w, 7*w)));
     ctx.globalCompositeOperation = 'source-over';
   }
   // clarões e setas da luta: cada efeito aparece uma vez, por meio segundo
@@ -253,10 +262,13 @@ function desenhar(){
       ctx.globalAlpha = 1 - idade/600;
       ctx.fillStyle = cor;
       if (tipo === 2 || tipo === 3) ctx.fillRect(ox+ex*w, oy+ey*h, w, h);
+      else { ctx.globalAlpha = (1 - idade/600)*.45; ctx.fillRect(ox+ex*w, oy+ey*h, w, h); ctx.globalAlpha = 1 - idade/600; }
       ctx.font = 'bold ' + Math.round(h*0.9) + 'px ' + FONTE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = tipo === 2 || tipo === 3 ? '#fff' : cor;
       const seta = dx > 0 ? '→' : dx < 0 ? '←' : dy > 0 ? '↓' : dy < 0 ? '↑' : ch;
-      ctx.fillText(tipo === 0 || tipo === 1 || tipo === 5 ? seta : ch, ox+(ex+.5)*w, oy+(ey+.5)*h);
+      const txt = tipo === 0 || tipo === 1 || tipo === 5 ? seta : ch;
+      ctx.lineWidth = Math.max(2, h*.14); ctx.strokeStyle = '#000'; ctx.strokeText(txt, ox+(ex+.5)*w, oy+(ey+.5)*h);
+      ctx.fillText(txt, ox+(ex+.5)*w, oy+(ey+.5)*h);
       ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
       sujo = true; // enquanto o efeito dura a tela redesenha
     });
