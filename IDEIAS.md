@@ -25,6 +25,7 @@ O jogo de terminal continua como está.
 | 7 | **Aliadas mandam reforços** em invasão e caravanas de cidades em guerra são suspensas | Diplomacia com consequência | médio |
 | 8 | **Bichos de pesca e pesca em barco no mar/lagos de outras cidades** | Dá vida às outras cidades | médio |
 | 9 | **Acabamento visual 2** (da conferência): ficha do celular não cobrir a legenda aberta nem cortar os botões de ofício; lobo comum não parecer o wyvern (letra/forma diferente); alfa Ł e lobo gelado L mais distintos; ossos e javali menos parecidos com lixo no zoom alto | Leitura melhor do mapa | pequeno |
+| 10 | **Eventos do mundo (inspirados nos eventos do Terraria)**: dias especiais que mudam o jogo e aparecem na crônica e em aviso no mapa. Lua de sangue (noite vermelha, mais monstros, saque maior), exército de goblins (invasão em ondas com cerco), chuva de lodo (gosmas caem do céu), tempestade de areia (no deserto, some a visão), dia de vento (fogo corre mais, barcos mais rápidos), Deus da Tocha (tochas e fogueiras cobram risco), festa (já existe), chuva (já existe). Para depois do castelo (modo difícil): legião de gelo (invasão de bonecos de neve), lua de abóbora e lua gelada (ondas noturnas cada vez mais fortes, com prêmio), eclipse solar (de dia, monstros especiais), loucura marciana e eventos lunares (chefes finais). Cada evento tem aviso, duração, ondas e recompensa, e o mais difícil só liga depois do castelo. Pode usar luta dinâmica e fogo. | Dá ritmo e surpresa aos dias, e um desafio para depois do castelo | grande |
 
 ## Feitas
 
