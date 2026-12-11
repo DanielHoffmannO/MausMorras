@@ -87,7 +87,7 @@ public sealed partial class EstadoDoJogo
     // casa (piso/cama/bau/porta), em cima de outra fogueira, em terreno solido/agua, ou na entrada da masmorra
     private bool TerrenoConstruivelParaFogueira(MapaDaMasmorra mapa, Posicao p) =>
         mapa.DentroDosLimites(p.X, p.Y) && mapa[p.X, p.Y] is not (
-            TipoDeCelula.Parede or TipoDeCelula.ParedeDecorada or TipoDeCelula.Pedra or TipoDeCelula.Casa or
+            TipoDeCelula.Parede or TipoDeCelula.ParedeDecorada or TipoDeCelula.Pedra or TipoDeCelula.Veio or TipoDeCelula.Casa or
             TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Agua or
             TipoDeCelula.PisoDaCasa or TipoDeCelula.Cama or TipoDeCelula.Bau or TipoDeCelula.Porta or
             TipoDeCelula.Fogueira or TipoDeCelula.EntradaMasmorra);

@@ -18,7 +18,7 @@ static partial class Teste
             for (var y = 0; y < mapa.Altura; y++)
             {
                 var c = mapa[x, y];
-                if (c < TipoDeCelula.Duna) continue;
+                if (c < TipoDeCelula.Duna || c == TipoDeCelula.Veio) continue;
                 cont[c] = cont.GetValueOrDefault(c) + 1;
                 double vx = (x - vila.Chegada.X) / 210.0, vy = (y - vila.Chegada.Y) / 150.0;
                 if (vx * vx + vy * vy < 1) perto++;

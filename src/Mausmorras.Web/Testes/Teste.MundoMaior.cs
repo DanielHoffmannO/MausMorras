@@ -29,7 +29,7 @@ static partial class Teste
 
         var antigo = new Mundo(5, Mundo.LarguraAntiga, Mundo.AlturaAntiga);
         if (antigo.Cidades.Count != 4) throw new Exception("mundo maior: o mapa antigo deveria ter 4 cidades");
-        if (antigo.Andares[0].Mapa.Celulas.Any(c => c >= TipoDeCelula.Duna)) throw new Exception("mundo maior: o mapa antigo ganhou bioma");
+        if (antigo.Andares[0].Mapa.Celulas.Any(c => c >= TipoDeCelula.Duna && c != TipoDeCelula.Veio)) throw new Exception("mundo maior: o mapa antigo ganhou bioma");
         var no = System.Text.Json.Nodes.JsonNode.Parse(antigo.Salvar())!.AsObject();
         foreach (var a in no["Andares"]!.AsArray()) { a!.AsObject().Remove("Largura"); a.AsObject().Remove("Altura"); }
         var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 6);

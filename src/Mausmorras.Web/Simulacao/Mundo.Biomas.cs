@@ -294,7 +294,7 @@ public sealed partial class Mundo
                 TipoDeCelula.Pinheiro => TipoDeCelula.Tundra,
                 TipoDeCelula.ArvoreRetorcida or TipoDeCelula.Espinhos => TipoDeCelula.TerraCorrompida,
                 TipoDeCelula.CristalSagrado => TipoDeCelula.ChaoSagrado,
-                TipoDeCelula.Pedra or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.ParedeDecorada => TipoDeCelula.Grama,
+                TipoDeCelula.Pedra or TipoDeCelula.Veio or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.ParedeDecorada => TipoDeCelula.Grama,
                 var outro => outro
             };
         }

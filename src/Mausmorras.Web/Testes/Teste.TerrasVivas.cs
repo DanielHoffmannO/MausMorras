@@ -21,7 +21,7 @@ static partial class Teste
             for (var y = 0; y < mapa.Altura; y++)
             {
                 var c = mapa[x, y];
-                if (c < TipoDeCelula.TerraCorrompida) continue;
+                if (c < TipoDeCelula.TerraCorrompida || c == TipoDeCelula.Veio) continue;
                 cont[c] = cont.GetValueOrDefault(c) + 1;
                 double vx = (x - vila.Chegada.X) / 210.0, vy = (y - vila.Chegada.Y) / 150.0;
                 if (vx * vx + vy * vy < 1 || mundo.Cidades.Any(k => ((x - k.X) / 38.0) * ((x - k.X) / 38.0) + ((y - k.Y) / 27.0) * ((y - k.Y) / 27.0) < 1)) perto++;

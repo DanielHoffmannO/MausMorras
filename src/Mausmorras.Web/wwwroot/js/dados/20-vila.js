@@ -24,3 +24,4 @@ celula(43, "♞", "#f2d675", "Estátua", {fundo: "#1f2a2a"});
 celula(44, "♛", "#ffd23f", "Castelo", {fundo: "#2e2e34", luz: true});
 celula(45, "⌂", "#b9b2a4", "Casa de pedra", {fundo: "#2a2623"});
 celula(46, "∩", "#e0b25a", "Mina", {fundo: "#2b2622", mini: "#e0b25a"});
+celula(80, "▒", "#e0b25a", "Veio de minério", {fundo: "#2b2622", mini: "#8a6a30"});

@@ -90,5 +90,8 @@ public enum TipoDeCelula
     Espinhos = 72,
     ChaoSagrado = 73,
     CristalSagrado = 74,
-    FlorBrilhante = 75
+    FlorBrilhante = 75,
+
+    // jazida visível (veios em volta da mina)
+    Veio = 80
 }

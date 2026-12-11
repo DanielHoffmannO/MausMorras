@@ -31,6 +31,7 @@ public sealed partial class Mundo
         AbrirMinas(vila);
         AbrirPantanos(vila);
         AbrirBiomas(vila);
+        AjustarTodosOsVeios();
         vila.Reconstruir();
     }
 

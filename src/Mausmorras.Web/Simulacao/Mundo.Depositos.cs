@@ -78,6 +78,7 @@ public sealed partial class Mundo
                     Registrar(d);
                 }
         _minas = _depositos.Count(d => d.Estado == EstadoDeDeposito.Aberto);
+        AjustarTodosOsVeios(); // mundo atual e save antigo: a jazida aparece conforme o que resta
         if (_depositosIniciados) return;
         _depositosIniciados = true;
         GerarJazidas(JazidasOcultasNoInicio, DistanciaMinimaDeJazida);
@@ -139,6 +140,7 @@ public sealed partial class Mundo
 
         d.Restante -= quanto;
         if (d.Restante <= 0) { Esgotar(d); return; }
+        AjustarVeios(d);
         if (!d.Avisou && d.Restante * 5 <= d.Inicial)
         {
             d.Avisou = true;
@@ -151,6 +153,7 @@ public sealed partial class Mundo
         var vila = Andares[0];
         Remover(d);
         vila.Mapa[d.X, d.Y] = TipoDeCelula.Terra;
+        DesfazerVeios(d);
         _minas = _depositos.Count(x => x.Estado == EstadoDeDeposito.Aberto);
         vila.Reconstruir(); // os mineradores refazem o caminho até a mina mais próxima
         Anotar($"** A mina {NomeDoDeposito(d)} se esgotou. Restam {_minas} minas abertas. **", Em(0, d.Posicao));
@@ -229,6 +232,7 @@ public sealed partial class Mundo
         if (d is null || vila.Mapa[d.X, d.Y] != TipoDeCelula.Pedra) { if (d is not null) Remover(d); return; } // a pedra mudou de lugar: a próxima avaliação escolhe outra
         vila.Mapa[d.X, d.Y] = TipoDeCelula.Mina;
         d.Estado = EstadoDeDeposito.Aberto;
+        AjustarVeios(d);
         _minas = _depositos.Count(x => x.Estado == EstadoDeDeposito.Aberto);
         vila.Reconstruir();
         Anotar($"** Nova mina aberta: {NomeDoDeposito(d)}, com {d.Restante} de minério. **", Em(0, d.Posicao));
