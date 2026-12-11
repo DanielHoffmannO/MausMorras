@@ -35,9 +35,10 @@ public sealed partial class Mundo
         var sorte = alvo == Alvo.Pier ? SorteioDoBarco : alvo == Alvo.Peixe ? 4 : alvo == Alvo.Minerio ? 3 : alvo == Alvo.Madeira ? 3 : SorteioDaColheita;
         if (_random.Next(sorte) != 0 || PerdeuOTrabalhoPorHumor(h)) return;
 
-        h.Carga += (alvo == Alvo.Pier ? GanhoDoBarco : 2) + CargaExtraPorHumor(h); // o barco rende o dobro por pescaria, e com mais sorte
+        var (cargaDaMina, desgasteDaMina) = alvo == Alvo.Minerio ? ColheitaDeMinerio() : (2, 2);
+        h.Carga += (alvo == Alvo.Pier ? GanhoDoBarco : cargaDaMina) + CargaExtraPorHumor(h); // o barco rende o dobro por pescaria, e com mais sorte
         h.Folga = alvo == Alvo.Pier ? _random.Next(1, DiaDeVentoAtivo ? 5 : 8) : _random.Next(8, 30); // e vai procurar outro ponto
-        if (alvo == Alvo.Minerio && h.Andar == 0) ExtrairDoDeposito(h.Posicao, 2); // a mina é finita
+        if (alvo == Alvo.Minerio && h.Andar == 0) ExtrairDoDeposito(h.Posicao, desgasteDaMina); // a mina é finita
         if (alvo == Alvo.Madeira && _random.Next(4) == 0) Derrubar(h.Posicao);
     }
 

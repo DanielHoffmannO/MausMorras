@@ -17,7 +17,7 @@ public sealed partial class Mundo
     // ---- pesquisas ----
     public sealed record Pesquisa(string Nome, string Efeito, int Madeira, int Tesouro, int Dias);
 
-    public static readonly Pesquisa[] Pesquisas =
+    private static readonly Pesquisa[] PesquisasBase =
     {
         new("Arados de ferro", "As colheitas rendem mais vezes.", 100, 200, 2),
         new("Medicina", "Peste e frio ferem bem menos, e quem está ferido sara mais depressa.", 0, 300, 3),
@@ -29,7 +29,7 @@ public sealed partial class Mundo
     public int PesquisaAtual { get; private set; } = -1;
     public long PesquisaPronta { get; private set; }
 
-    public bool Pesquisado(int n) => (PesquisasProntas & (1 << n)) != 0;
+    public bool Pesquisado(int n) => n >= 0 && n < 3 ? (PesquisasProntas & (1 << n)) != 0 : PesquisaNovaPronta(n);
 
     private bool BonusDeFesta(Estacao e) => EmFesta && FestaTipo == (int)e;
     private double FatorDePesquisaNaFome => (Pesquisado(2) ? 0.85 : 1) * (BonusDeFesta(Estacao.Inverno) ? 0.8 : 1);
@@ -39,8 +39,7 @@ public sealed partial class Mundo
     {
         if (PesquisaAtual >= 0 && Ciclo >= PesquisaPronta)
         {
-            PesquisasProntas |= 1 << PesquisaAtual;
-            Anotar($"** Pesquisa pronta: {Pesquisas[PesquisaAtual].Nome}. **", Praca);
+            ConcluirPesquisa(PesquisaAtual);
             PesquisaAtual = -1;
         }
         if (Dia % DiasPorEstacao == DiaDaFesta && DecisaoPendente is null) ProporFesta();
@@ -106,6 +105,7 @@ public sealed partial class Mundo
     public void Pesquisar(int n)
     {
         if (n < 0 || n >= Pesquisas.Length || Pesquisado(n) || PesquisaAtual >= 0) return;
+        if (FaltaParaPesquisar(n) is { } falta) { Anotar($"(você) {falta}"); return; }
         var p = Pesquisas[n];
         if (Tesouro < p.Tesouro || Madeira < p.Madeira) { Anotar($"(você) Falta material para pesquisar {p.Nome.ToLower()}."); return; }
         Tesouro -= p.Tesouro;

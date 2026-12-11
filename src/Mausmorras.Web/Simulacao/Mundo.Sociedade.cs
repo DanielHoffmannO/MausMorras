@@ -263,7 +263,7 @@ public sealed partial class Mundo
     {
         foreach (var torre in PosicoesDasTorres)
         {
-            var alvo = Monstros[0].FirstOrDefault(m => m.Especie != Especie.Unicornio && Distancia(m.Posicao, torre) <= 16);
+            var alvo = Monstros[0].FirstOrDefault(m => m.Especie != Especie.Unicornio && Distancia(m.Posicao, torre) <= AlcanceDasTorres);
             if (alvo is null) continue;
             alvo.Vida -= Reforcadas.Contains(torre) ? 10 : 5;
             if (alvo.Vida <= 0)

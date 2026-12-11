@@ -138,7 +138,7 @@ public sealed partial class Mundo
                     var q = p + l;
                     var alvo = mapa[q.X, q.Y];
                     if (!Inflamavel(alvo) || _fogo.Count >= MaximoDeFogo) continue;
-                    var chance = ChanceDeAlastrar(alvo) * FatorDeEstacaoNoFogo * (Ventania && l == vento ? 2 : 1) * (DiaDeVentoAtivo ? 1.5 : 1);
+                    var chance = ChanceDeAlastrar(alvo) * FatorDeCasaNoFogo(alvo) * FatorDeEstacaoNoFogo * (Ventania && l == vento ? 2 : 1) * (DiaDeVentoAtivo ? 1.5 : 1);
                     if (_random.NextDouble() < chance) { Atear(mapa, q); mudouPassagem = true; }
                 }
             if (--brasa.Resta > 0) continue;

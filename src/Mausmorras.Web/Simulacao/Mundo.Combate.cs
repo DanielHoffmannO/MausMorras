@@ -26,7 +26,7 @@ public sealed partial class Mundo
 
     internal int CalcularGolpe(Habitante h)
     {
-        var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0);
+        var golpe = _random.Next(2, 6) + h.Nivel + h.Arma * 2 + (h.Oficio == Oficio.Guerreira ? 5 : 0) + BonusDoAcoNoGolpe(h);
         if (Decreto == 1) golpe = golpe * 85 / 100;
         if (h.Expedicao && CapitaLidera) golpe = golpe * 115 / 100 + (h.Id == CapitaId ? 3 : 0);
         golpe = GolpeComHumor(h, golpe);
@@ -136,7 +136,8 @@ public sealed partial class Mundo
 
     private int DanoNoHabitante(Monstro m, Habitante h)
     {
-        var dano = Math.Max(1, _random.Next(m.Forca / 2, m.Forca + 1) - (h.Oficio == Oficio.Guerreira ? 3 : 0) - h.Armadura);
+        var dano = Math.Max(1, _random.Next(m.Forca / 2, m.Forca + 1) - (h.Oficio == Oficio.Guerreira ? 3 : 0) - h.Armadura - BonusDoAcoNaDefesa(h));
+        dano = DanoDeInvasorNaVila(m, h, dano);
         return h.FuriaAte > Ciclo ? Math.Max(1, dano * 2 / 3) : dano;
     }
 

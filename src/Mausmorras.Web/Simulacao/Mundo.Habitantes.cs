@@ -29,7 +29,7 @@ public sealed partial class Mundo
         if (h.Voltando) { Voltar(h, andar); return; }
 
         if (Noite && h.Andar == 0 && h.Oficio is Oficio.Lenhador or Oficio.Coletor or Oficio.Pescador or Oficio.Minerador or Oficio.Bardo or Oficio.Escritor) { Dormir(h, andar); return; }
-        if (LutaDinamica && h.Oficio == Oficio.Guerreira && h.Treino == 0 && AvancarNaLuta(h, andar)) return;
+        if (LutaDinamica && h.Oficio == Oficio.Guerreira && h.Treino == 0 && (AtirarComArco(h) || AvancarNaLuta(h, andar))) return;
         if (h.Treino > 0) { Treinar(h, andar); return; }
         if (h.Oficio == Oficio.Guerreira) { Guerrear(h, andar); return; }
 
@@ -181,8 +181,10 @@ public sealed partial class Mundo
         // e, depois, a reserva da próxima obra grande
         if (!TemFerraria || Tesouro < 60 + (TemArena && TemMercado ? 0 : 100) + ReservaAutomatica) return;
         var guerreira = h.Oficio == Oficio.Guerreira;
-        // cada melhoria custa mais que a anterior
-        if (h.Arma < (guerreira ? 14 : 6) && PodeGastarAuto(PrecoDaForja(h.Arma), Fonte.Forja)) { Gastar(Fonte.Forja, PrecoDaForja(h.Arma)); h.Arma++; }
-        else if (h.Armadura < (guerreira ? 12 : 6) && PodeGastarAuto(PrecoDaForja(h.Armadura), Fonte.Forja)) { Gastar(Fonte.Forja, PrecoDaForja(h.Armadura)); h.Armadura++; }
+        // cada melhoria custa mais que a anterior (e com aço há níveis além do limite de antes, mais caros)
+        var precoArma = PrecoDoNivel(h.Arma, LimiteAntigoDaArma(guerreira));
+        var precoArmadura = PrecoDoNivel(h.Armadura, LimiteAntigoDaArmadura(guerreira));
+        if (h.Arma < LimiteDaArma(guerreira) && PodeGastarAuto(precoArma, Fonte.Forja)) { Gastar(Fonte.Forja, precoArma); h.Arma++; }
+        else if (h.Armadura < LimiteDaArmadura(guerreira) && PodeGastarAuto(precoArmadura, Fonte.Forja)) { Gastar(Fonte.Forja, precoArmadura); h.Armadura++; }
     }
 }

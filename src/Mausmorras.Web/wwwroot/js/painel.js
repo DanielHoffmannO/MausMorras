@@ -292,10 +292,11 @@ function abrirLugar(alvo){
 // ---- festas e pesquisa ----
 function painelPesquisa(){
   if (!estado || !estado.pesquisas) return;
+  const falta = i => (estado.pesquisasfalta && estado.pesquisasfalta[i]) || '';
   $('festa').textContent = (estado.festa ? 'Em festa: ' + estado.festa : 'Festa no dia 4 de cada estação.') + (estado.evento ? ' · Evento: ' + estado.evento.nome + ', ' + restaDoEvento(estado.evento) : ' · Eventos raros: lua de sangue, exército de goblins, chuva de lodo e dia de vento.');
   botoes($('pesquisas'), estado.pesquisas.map((p, i) => ({
-    texto: p.nome + (p.pronta ? ' ✔' : estado.pesquisaAtual === i ? ' (' + estado.pesquisaRestam + ' dias)' : ' · ' + [p.tesouro && p.tesouro + ' tesouro', p.madeira && p.madeira + ' madeira', p.dias + ' dias'].filter(Boolean).join(', ')),
-    ativo: estado.pesquisaAtual === i, clique: () => { if (!p.pronta && estado.pesquisaAtual < 0) enviar({cmd:'pesquisar', opcao:i}); } })));
+    texto: p.nome + (p.pronta ? ' ✔' : estado.pesquisaAtual === i ? ' (' + estado.pesquisaRestam + ' dias)' : ' · ' + [p.tesouro && p.tesouro + ' tesouro', p.madeira && p.madeira + ' madeira', p.dias + ' dias'].filter(Boolean).join(', ') + (falta(i) ? ' · ' + falta(i) : '')),
+    ativo: estado.pesquisaAtual === i, clique: () => { if (!p.pronta && !falta(i) && estado.pesquisaAtual < 0) enviar({cmd:'pesquisar', opcao:i}); } })));
   $('pesquisas').title = estado.pesquisas.map(p => p.nome + ': ' + p.efeito).join('\n');
 }
 // ---- guerras entre vizinhas e missões do mapa ----
