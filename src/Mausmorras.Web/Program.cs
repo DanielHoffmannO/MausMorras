@@ -54,28 +54,22 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
         var quadro = 0;
         while (socket.State == WebSocketState.Open && !leitura.IsCompleted)
         {
-            // o mapa é pesado: vai ao trocar de andar e depois só quando algo nele mudou (conferido a cada ~2s);
-            // os detalhes de cada pessoa vão uma vez por segundo, e nos outros quadros só as posições
-            var forcar = visao.PedirMapa();
+            // o mapa é pesado: vai inteiro só na primeira vez que o navegador vê o andar; depois só as células que mudaram,
+            // conferidas a cada ~2 s (e de graça quando o mapa nem mudou: ver Visao.Decidir). Os detalhes de cada pessoa vão
+            // uma vez por segundo, e nos outros quadros só as posições
+            var andar = visao.Andar; // lido uma vez: a mensagem e o quadro são do mesmo andar
+            var pediu = visao.PedirMapa();
+            var envio = visao.Decidir(andar, pediu || quadro % 10 == 0, () => relogio.VersaoDoMapa(andar), () => relogio.Mapa(andar));
             byte[]? celulas = null;
-            int[]? mudancas = null;
-            if (forcar || quadro % 10 == 0)
+            int[]? versao = envio.Mapa is { } m ? [m.Epoca, m.Versao] : null;
+            if (envio.Tipo == TipoDeEnvio.Completo)
             {
-                var atual = relogio.Celulas(visao.Andar);
-                var antes = visao.UltimoMapa;
-                if (forcar || antes is null || antes.Length != atual.Length) { celulas = atual; visao.UltimoMapa = atual; }
-                else if (!atual.AsSpan().SequenceEqual(antes))
-                {
-                    // poucas células mudam por vez (portas, lavouras): manda só elas
-                    var lista = new List<int>();
-                    for (var i = 0; i < atual.Length && lista.Count <= 8000; i++)
-                        if (atual[i] != antes[i]) { lista.Add(i); lista.Add(atual[i]); }
-                    if (lista.Count <= 8000) mudancas = lista.ToArray(); else celulas = atual;
-                    visao.UltimoMapa = atual;
-                }
+                if (visao.Binario) // comprimido uma vez e guardado; já vem comprimido, então o WebSocket não comprime de novo
+                    await socket.SendAsync(envio.Mapa!.Mensagem(andar), WebSocketMessageType.Binary, WebSocketMessageFlags.EndOfMessage | WebSocketMessageFlags.DisableCompression, contexto.RequestAborted);
+                else celulas = envio.Mapa!.Celulas;
             }
-            var completo = forcar || celulas is not null || quadro % 5 == 0;
-            var bytes = JsonSerializer.SerializeToUtf8Bytes(relogio.Fotografar(visao.Andar, celulas, completo, mudancas), JsonSerializerOptions.Web);
+            var completo = pediu || envio.Tipo == TipoDeEnvio.Completo || quadro % 5 == 0;
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(relogio.Fotografar(andar, celulas, completo, envio.Mudancas, envio.Tipo == TipoDeEnvio.Nada ? null : versao), JsonSerializerOptions.Web);
             await socket.SendAsync(bytes, WebSocketMessageType.Text, true, contexto.RequestAborted);
             quadro++;
             await Task.Delay(200, contexto.RequestAborted);

@@ -27,6 +27,9 @@ public sealed partial class Mundo
     public int Abates { get; private set; }
     public int Nascimentos { get; private set; }
 
+    /// <summary>Identifica este mundo (muda num mundo novo ou ao carregar): o navegador só reaproveita o mapa que guardou se a época for a mesma.</summary>
+    public int Epoca { get; } = Random.Shared.Next(1, int.MaxValue);
+
     public Mundo(int semente) : this(semente, LarguraPadrao, AlturaPadrao) { }
 
     /// <summary>Só os testes pedem outro tamanho (o mapa antigo, pra provar que o save velho carrega).</summary>

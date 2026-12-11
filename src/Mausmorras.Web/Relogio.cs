@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
 using Mausmorras.Nucleo.Mapa;
@@ -34,8 +35,8 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                 lock (_trava) _mundo.Avancar();
             if (ciclos > 0) _mudou = true;
 
-            if (!_mudou || DateTime.UtcNow - ultimoSave < IntervaloDoSave) continue;
-            Salvar();
+            if (!_mudou || DateTime.UtcNow - ultimoSave < IntervaloDoSave || !_gravando.IsCompleted) continue;
+            IniciarSave();
             ultimoSave = DateTime.UtcNow;
         }
     }
@@ -43,15 +44,28 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
     public override async Task StopAsync(CancellationToken cancelar)
     {
         await base.StopAsync(cancelar);
-        Salvar();
+        await _gravando; // não corre dois saves ao mesmo tempo
+        IniciarSave();
+        await _gravando;
     }
 
-    private void Salvar()
+    private Task _gravando = Task.CompletedTask;
+
+    /// <summary>
+    /// Só tirar a cópia do estado trava o mundo (alguns ms); montar, comprimir e gravar o arquivo é feito fora da trava, em outra tarefa.
+    /// Só um save por vez: o chamador confere <c>_gravando</c>.
+    /// </summary>
+    private void IniciarSave()
     {
-        byte[] dados;
+        Mundo.Instantaneo instantaneo;
         _mudou = false;
-        lock (_trava) dados = _mundo.Salvar();
-        arquivo.Gravar(dados);
+        var inicio = Stopwatch.GetTimestamp();
+        lock (_trava) instantaneo = _mundo.TirarInstantaneo();
+        var pausa = Stopwatch.GetElapsedTime(inicio);
+        _gravando = Task.Run(() =>
+        {
+            if (!arquivo.Gravar(instantaneo, pausa)) _mudou = true; // não gravou: tenta de novo no próximo intervalo
+        });
     }
 
     /// <summary>Executa um comando do jogador, vindo do navegador.</summary>
@@ -96,14 +110,23 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
             }
     }
 
-    public byte[] Celulas(int andar)
+    private readonly CacheDoMapa _mapas = new();
+
+    /// <summary>Época e versão do mapa deste andar (barato: não monta nada).</summary>
+    public (int Epoca, int Versao) VersaoDoMapa(int andar)
     {
-        lock (_trava) return Quadro.Celulas(_mundo, andar);
+        lock (_trava) return CacheDoMapa.VersaoDe(_mundo, andar);
     }
 
-    public object Fotografar(int andar, byte[]? celulas, bool completo, int[]? mudancas = null)
+    /// <summary>O mapa do andar na versão de agora; igual (e já comprimido) enquanto nada nele mudar.</summary>
+    public MapaPronto Mapa(int andar)
     {
-        lock (_trava) return Quadro.De(_mundo, andar, celulas, Velocidade, completo, mudancas);
+        lock (_trava) return _mapas.Obter(_mundo, andar);
+    }
+
+    public object Fotografar(int andar, byte[]? celulas, bool completo, int[]? mudancas = null, int[]? versaoDoMapa = null)
+    {
+        lock (_trava) return Quadro.De(_mundo, andar, celulas, Velocidade, completo, mudancas, versaoDoMapa);
     }
 }
 
@@ -133,20 +156,44 @@ sealed class Arquivo(ILogger<Arquivo> log)
         }
     }
 
-    public void Gravar(byte[] dados)
+    /// <summary>Monta, comprime e grava um instantâneo (fora da trava do mundo). <paramref name="pausa"/> é quanto o mundo ficou parado pra tirá-lo.</summary>
+    public bool Gravar(Mundo.Instantaneo instantaneo, TimeSpan pausa)
+    {
+        try
+        {
+            var relogio = Stopwatch.StartNew();
+            var dados = instantaneo.Serializar();
+            var montar = relogio.Elapsed;
+            var ok = Gravar(dados);
+            if (ok) log.LogInformation("Save: mundo parado {Pausa:0} ms, montar {Montar:0} ms, comprimir e gravar {Gravar:0} ms, {Kb} KB", pausa.TotalMilliseconds, montar.TotalMilliseconds, (relogio.Elapsed - montar).TotalMilliseconds, dados.Length / 1024);
+            return ok;
+        }
+        catch (Exception ex)
+        {
+            log.LogError(ex, "Não consegui montar o save do mundo.");
+            return false;
+        }
+    }
+
+    public bool Gravar(byte[] dados)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_caminho)!);
-            // grava ao lado e troca de uma vez: uma queda no meio não estraga o save anterior
+            // grava ao lado, força pro disco e troca de uma vez: uma queda no meio não estraga o save anterior
             var temporario = _caminho + ".tmp";
-            using (var compactado = new GZipStream(File.Create(temporario), CompressionLevel.Fastest))
-                compactado.Write(dados);
+            using (var arquivo = new FileStream(temporario, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                using (var compactado = new GZipStream(arquivo, CompressionLevel.Fastest, leaveOpen: true)) compactado.Write(dados);
+                arquivo.Flush(flushToDisk: true);
+            }
             File.Move(temporario, _caminho, overwrite: true);
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             log.LogError(ex, "Não consegui salvar o mundo.");
+            return false;
         }
     }
 }

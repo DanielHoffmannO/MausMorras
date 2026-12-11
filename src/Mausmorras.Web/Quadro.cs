@@ -8,7 +8,7 @@ static partial class Quadro
     /// <summary>O lobo alfa não é uma espécie: vai pela rede como variante. Ids de variante começam em 100 (a espécie é o número do enum Especie).</summary>
     public const int VarianteAlfa = 100;
 
-    public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true, int[]? mudancas = null)
+    public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true, int[]? mudancas = null, int[]? versaoDoMapa = null)
     {
         var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
         return new
@@ -20,6 +20,7 @@ static partial class Quadro
             mapa = celulas is null ? null : Convert.ToBase64String(celulas),
             completo,
             mudancas, // pares índice/valor das células que mudaram, no lugar do mapa inteiro
+            versaoMapa = versaoDoMapa, // época e versão do mapa depois desta mensagem (o navegador guarda um mapa por andar)
             // as bocas das masmorras, pra tela escrever o nome de cada uma
             lugares = mundo.Andares[0].Descidas
                 .Select(d => new { x = d.Key.X, y = d.Key.Y, nome = "Masmorra " + mundo.Andares[d.Value].Nome[..1] }).ToArray(),
@@ -126,13 +127,10 @@ static partial class Quadro
         return Celulas(a);
     }
 
-    private static byte[] Celulas(Andar andar)
+    internal static byte[] Celulas(Andar andar)
     {
-        int largura = andar.Mapa.Largura, altura = andar.Mapa.Altura;
-        var celulas = new byte[largura * altura];
-        for (var y = 0; y < altura; y++)
-            for (var x = 0; x < largura; x++)
-                celulas[y * largura + x] = andar.Mapa.FoiExplorada(x, y) ? (byte)andar.Mapa[x, y] : (byte)255;
+        var celulas = new byte[andar.Mapa.Largura * andar.Mapa.Altura];
+        andar.Mapa.CopiarParaRede(celulas);
         return celulas;
     }
 

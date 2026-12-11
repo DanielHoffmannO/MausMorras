@@ -39,20 +39,23 @@ public sealed partial class Mundo
         // a partir daqui NÃO se acrescenta campo: módulo novo guarda o estado em Extras (ver Mundo.Extras.cs e ARQUITETURA.md)
         Dictionary<string, JsonElement>? Extras = null);
 
-    public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(new Salvo(
+    /// <summary>O save inteiro, tudo de uma vez (testes e ferramentas). O jogo ao vivo usa <see cref="TirarInstantaneo"/> (Mundo.SalvarSemTravar.cs).</summary>
+    public byte[] Salvar() => JsonSerializer.SerializeToUtf8Bytes(Montar(Andares.Select(Gravar).ToList(), _pisadas));
+
+    private Salvo Montar(List<AndarSalvo> andares, int[] pisadas) => new Salvo(
         VersaoDoSave, Ciclo, _proximoId, Comida, Madeira, Tesouro, Mortes, Abates,
         Nascimentos, Invasoes, ChefesAbatidos, _andarDoDragao,
         Casas, Lavouras, Torres, TemEnfermaria, TemFerraria, TemTaverna, TemTemplo,
         TemMuralha, TemArena, TemMercado,
-        PosicoesDasTorres, _obraDaMuralha.ToList(), _temAcampamento, _pisadas,
-        Andares.Select(Gravar).ToList(), Habitantes, Monstros, Cronica.ToList(), _ondeFoi, Memoria, Cidades, Foco, Decreto, CapitaId, Reforcadas.ToList(), Presas, Brejeiros,
+        PosicoesDasTorres, _obraDaMuralha.ToList(), _temAcampamento, pisadas,
+        andares, Habitantes, Monstros, Cronica.ToList(), _ondeFoi, Memoria, Cidades, Foco, Decreto, CapitaId, Reforcadas.ToList(), Presas, Brejeiros,
         FestaTipo, FestaAte, FestasFeitas, PesquisasProntas, PesquisaAtual, PesquisaPronta,
         GuerraAtual, MissaoAtual, GuerrasVividas, MissoesCumpridas,
         Historia,
         GravarFeitos(), Livros, _livrosDe.OrderBy(i => i).ToList(),
         null, null, GravarFluxo(), _tesourosDeBioma.ToList(), null,
         null, null, null, null, null, null, null, null,
-        GravarExtras()));
+        GravarExtras());
 
     /// <exception cref="InvalidDataException">O arquivo não é um save desta versão.</exception>
     public static Mundo Carregar(byte[] dados, int semente)
@@ -121,12 +124,7 @@ public sealed partial class Mundo
         int largura = a.Mapa.Largura, altura = a.Mapa.Altura;
         var celulas = new byte[largura * altura];
         var explorado = new byte[largura * altura];
-        for (var x = 0; x < largura; x++)
-            for (var y = 0; y < altura; y++)
-            {
-                celulas[y * largura + x] = (byte)a.Mapa[x, y];
-                explorado[y * largura + x] = a.Mapa.FoiExplorada(x, y) ? (byte)1 : (byte)0;
-            }
+        a.Mapa.CopiarParaSalvar(celulas, explorado);
 
         return new AndarSalvo(a.Nome, a.Profundidade, a.Masmorra, a.Chegada, a.Pai, a.NoPai,
             a.Descidas.Select(d => new Escada(d.Key, d.Value)).ToList(), a.Covil.ToList(), a.NoCaminhoDoCovil, celulas, explorado, largura, altura);

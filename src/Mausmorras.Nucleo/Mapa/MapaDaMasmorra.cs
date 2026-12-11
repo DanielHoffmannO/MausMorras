@@ -30,6 +30,11 @@ public sealed class MapaDaMasmorra
         _ => true
     };
 
+    private int _versao;
+
+    /// <summary>Sobe a cada mudança de célula ou de exploração. Quem manda o mapa pela rede compara com a última versão que mandou e só confere célula a célula quando mudou.</summary>
+    public int Versao => Volatile.Read(ref _versao);
+
     public int Largura { get; }
     public int Altura { get; }
 
@@ -49,8 +54,11 @@ public sealed class MapaDaMasmorra
         set
         {
             if (!DentroDosLimites(x, y)) return;
-            _celulas[y * Largura + x] = value;
-            _passavel[y * Largura + x] = TabelaDeLivres[(int)value] ? (byte)1 : (byte)0;
+            var i = y * Largura + x;
+            if (_celulas[i] == value) return; // nada mudou: a versão não sobe
+            _celulas[i] = value;
+            _passavel[i] = TabelaDeLivres[(int)value] ? (byte)1 : (byte)0;
+            _versao++;
         }
     }
 
@@ -66,7 +74,27 @@ public sealed class MapaDaMasmorra
 
     public void MarcarExplorada(int x, int y)
     {
-        if (DentroDosLimites(x, y))
-            _explorada[y * Largura + x] = true;
+        if (!DentroDosLimites(x, y)) return;
+        var i = y * Largura + x;
+        if (_explorada[i]) return;
+        _explorada[i] = true;
+        _versao++;
+    }
+
+    /// <summary>Copia o mapa pro save: um byte por célula e um byte (0 ou 1) de explorada, cada um com o tamanho Largura * Altura.</summary>
+    public void CopiarParaSalvar(byte[] celulas, byte[] explorado)
+    {
+        for (var i = 0; i < _celulas.Length; i++)
+        {
+            celulas[i] = (byte)_celulas[i];
+            explorado[i] = _explorada[i] ? (byte)1 : (byte)0;
+        }
+    }
+
+    /// <summary>Copia o mapa como a rede o vê: o tipo da célula, ou 255 se ainda não foi explorada.</summary>
+    public void CopiarParaRede(byte[] destino)
+    {
+        for (var i = 0; i < _celulas.Length; i++)
+            destino[i] = _explorada[i] ? (byte)_celulas[i] : (byte)255;
     }
 }
