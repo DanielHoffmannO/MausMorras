@@ -173,11 +173,15 @@ aside fieldset{scroll-margin-top:44px}
 #legenda{z-index:4}
 /* menu do botão direito (js/menu.js) */
 #menu-ctx{position:fixed;z-index:20;min-width:190px;max-width:min(300px,calc(100vw - 8px));max-height:calc(100vh - 8px);overflow:auto;display:flex;flex-direction:column;gap:2px;padding:4px;background:rgba(13,14,18,.97);border:1px solid var(--destaque);box-shadow:0 4px 14px rgba(0,0,0,.6)}
-#menu-ctx button{text-align:left;padding:5px 8px;background:transparent;border:1px solid transparent;color:var(--texto);font:inherit;cursor:pointer}
+#menu-ctx button{display:flex;justify-content:space-between;align-items:baseline;gap:14px;text-align:left;padding:5px 8px;background:transparent;border:1px solid transparent;color:var(--texto);font:inherit;cursor:pointer}
 #menu-ctx button:hover:not(:disabled),#menu-ctx button:focus-visible{border-color:var(--destaque);color:var(--destaque)}
 #menu-ctx button:disabled{color:var(--apoio);cursor:default;opacity:.7}
 #menu-ctx .linha{padding:3px 8px;color:var(--apoio);font-size:12px}
 #menu-ctx .linha:first-child{color:var(--destaque)}
+#menu-ctx .sep{margin-top:3px;padding:4px 8px 0;border-top:1px solid var(--borda);color:var(--apoio);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+#menu-ctx kbd{font:inherit;font-size:11px;color:var(--apoio);border:1px solid var(--borda);padding:0 4px;min-width:1.2em;text-align:center}
+#menu-ctx button:hover:not(:disabled) kbd{color:var(--destaque);border-color:var(--destaque)}
+@media (pointer:coarse){#menu-ctx kbd{display:none}}
 @media (pointer:coarse){#menu-ctx button{padding:10px 12px}}
 
 /* mini-mapa do desktop: caixa com alça, cantos e tamanho (lembrados) */

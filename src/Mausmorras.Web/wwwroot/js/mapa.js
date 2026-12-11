@@ -240,6 +240,7 @@ function desenharMini(vista){
     estado.caravanas.forEach(([x,y]) => ponto(x, y, '#ffd23f', 7));
     if (estado.missao) ponto(estado.missao.x, estado.missao.y, '#ff7ad9', 10);
   }
+  pinos.forEach(p => { if (p.andar === andar){ ctxMini.strokeStyle = '#5ae0d0'; ctxMini.lineWidth = 2; ctxMini.strokeRect(p.x - 4, p.y*PROPORCAO - 4, 8, 8); ponto(p.x, p.y, '#5ae0d0', 3); } });
   ctxMini.strokeStyle = '#f2d675'; ctxMini.lineWidth = 2;
   ctxMini.strokeRect(centro.x - vista.largura/2, (centro.y - vista.altura/2)*PROPORCAO, vista.largura, vista.altura*PROPORCAO);
 }
@@ -365,6 +366,15 @@ function desenhar(){
     ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 3*dpr;
     ctx.strokeRect(ox+(marca.x-2)*w, oy+(marca.y-1)*h, 5*w, 3*h);
   }
+  // marcas do mini-mapa (losango ciano) e pontos de guarda (bandeirinha com o número de guardas)
+  pinos.forEach(p => { if (p.andar === andar){ ctx.strokeStyle = '#5ae0d0'; ctx.lineWidth = 2*dpr; ctx.strokeRect(ox+p.x*w + w*.1, oy+p.y*h + h*.1, w*.8, h*.8); } });
+  (estado.postos || []).forEach(([px, py, n]) => {
+    if (px < x0 || px >= x1 || py < y0 || py >= y1) return;
+    ctx.strokeStyle = '#5ae0d0'; ctx.lineWidth = dpr; ctx.setLineDash([3*dpr, 3*dpr]);
+    ctx.strokeRect(ox+px*w - w, oy+py*h - h, 3*w, 3*h); ctx.setLineDash([]);
+    ctx.fillStyle = '#5ae0d0'; ctx.font = Math.max(8, 10*dpr) + 'px ' + FONTE; ctx.textAlign = 'center';
+    ctx.fillText('⚑' + n, ox+(px+.5)*w, oy+py*h - h*1.2);
+  });
   if (andar === 0){
     ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
     [...estado.lugares, ...estado.cidades].forEach(l => {

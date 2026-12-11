@@ -105,6 +105,11 @@ sealed class Relogio(Arquivo arquivo) : BackgroundService
                 case "guerra":
                     switch (Texto("acao")) { case "apaziguar": _mundo.Apaziguar(); break; case "apoiar": _mundo.ApoiarNaGuerra(Texto("cidade")); break; }
                     break;
+                case "praca": _mundo.ChamarParaPraca(Inteiro("id")); break;
+                case "descansar": _mundo.MandarDescansar(Inteiro("id")); break;
+                case "guardar": _mundo.GuardarAqui(Inteiro("id"), new Posicao(Inteiro("x"), Inteiro("y"))); break;
+                case "posto": _mundo.PostoDeGuarda(new Posicao(Inteiro("x"), Inteiro("y"))); break;
+                case "demolir": _mundo.Demolir(new Posicao(Inteiro("x"), Inteiro("y"))); break;
                 case "missao": _mundo.EnviarMissao(); break;
                 case "novo": _mundo = new Mundo(Environment.TickCount); break;
             }

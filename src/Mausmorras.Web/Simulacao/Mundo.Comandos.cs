@@ -25,6 +25,7 @@ public sealed partial class Mundo
 
         var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
         Interromper(h);
+        _chamados.Remove(id);
         foreach (var p in caminho) h.Ordem.Enqueue(p);
         if (caminho.Count == 0) Anotar($"(você) {h.Nome} não consegue chegar lá.", Em(h));
     }
@@ -40,6 +41,7 @@ public sealed partial class Mundo
             var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
             if (caminho.Count == 0) continue;
             Interromper(h);
+            _chamados.Remove(id);
             foreach (var p in caminho) h.Ordem.Enqueue(p);
             enviados++;
         }

@@ -4,6 +4,7 @@ const tela = $('tela'), ctx = tela.getContext('2d');
 const minicx = $('minicx'), mini = $('mini'), ctxMini = mini.getContext('2d');
 const terreno = document.createElement('canvas');
 let mostrarMini = true, mapaNovo = true;
+let pinos = []; // marcas do jogador no mini-mapa (menu do botão direito): {andar, x, y}
 // o que a pessoa deixou aberto, lembrado por este navegador
 let hud = {mais:false, painel:innerWidth > 760, mini:true, miniCanto:'td', miniTam:1, ferramentas:false, cronica:true, herois:false, cidades:true, chefes:true, gente:false};
 try { Object.assign(hud, JSON.parse(localStorage.getItem('mausmorras-hud'))); } catch {}

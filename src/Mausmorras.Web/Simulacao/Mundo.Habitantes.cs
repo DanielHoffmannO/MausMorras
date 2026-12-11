@@ -23,6 +23,7 @@ public sealed partial class Mundo
 
         if (h.Ordem.Count > 0 && h.Vida >= h.VidaMaxima * 0.3) { Obedecer(h, andar); return; }
         h.Ordem.Clear();
+        if (CumprirChamado(h, andar)) return;
 
         var limiar = h.Oficio == Oficio.Guerreira ? 0.35 : 0.5;
         if (h.Vida < h.VidaMaxima * limiar || h.Fome > 65 || h.Carga >= 12) h.Voltando = true;
