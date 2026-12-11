@@ -39,7 +39,7 @@
 #faixa[hidden]{display:none}
 
 /* dica de primeiro uso, no mapa */
-#dica-uso{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:3;max-width:min(520px,90%);padding:5px 10px;border:1px solid var(--destaque);background:rgba(13,14,18,.95);color:var(--texto);font-size:12px}
+#dica-uso{white-space:nowrap;position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:3;max-width:min(520px,90%);padding:5px 10px;border:1px solid var(--destaque);background:rgba(13,14,18,.95);color:var(--texto);font-size:12px}
 #dica-uso b{font-weight:normal;color:var(--destaque)}
 #dica-uso button{color:var(--destaque);padding:0 3px}
 #dica-uso button::before,#dica-uso button::after{content:none}
@@ -84,4 +84,10 @@
   #dica-uso{bottom:96px;font-size:11px}
   #legenda{width:calc(100% - 12px)}
   #d-min{padding:2px 8px}
+}
+
+/* computador: linha 1 = abas e botões; linha 2 = números, pesquisa, minas */
+@media (min-width:761px){
+  .barra .direita{order:2}
+  #hud-numeros{order:3;flex:1 1 100%}
 }

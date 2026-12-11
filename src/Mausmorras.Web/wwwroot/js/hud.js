@@ -21,7 +21,7 @@
   faixa.append(selos, objetivo);
   $('detalhes').before(faixa);
   const dicaUso = el('div', ''); dicaUso.id = 'dica-uso';
-  dicaUso.innerHTML = '<b>Dica</b> clique com o <b>botão direito</b> no mapa para dar ordens (no celular, toque longo). <button id="x-dica" title="entendi">✕</button>';
+  dicaUso.innerHTML = '<b>Dica</b> o <b>botão direito</b> no mapa dá ordens (no celular, toque longo). <button id="x-dica" title="entendi">✕</button>';
   $('palco').append(dicaUso);
   const sumirDica = () => { if (!hud.dicaOrdem){ hud.dicaOrdem = true; lembrar(); } dicaUso.hidden = true; };
   dicaUso.hidden = !!hud.dicaOrdem;
@@ -121,7 +121,7 @@
     if (f) l.push({acao:'fome', cls: f >= 10 ? 'urg' : 'medio', texto:`${f} com muita fome`, dica:'abrir a lista de habitantes na primeira pessoa faminta'});
     if (d.decisao) l.push({acao:'decisao', cls:'destaque pisca', texto:'? ' + d.decisao.titulo + ' · ' + Math.round(d.decisao.resta) + '%', dica:'abrir o cartão da decisão'});
     const u = noticiaUrgente(d);
-    if (u) l.push({acao:'noticia', cls:'urg', texto: u.texto.length > 54 ? u.texto.slice(0, 52) + '…' : u.texto, dica:'notícia urgente: ir até lá', noticia:u});
+    if (u) l.push({acao:'noticia', cls:'urg', texto: (t => t.length > 54 ? t.slice(0, 52) + '…' : t)(u.texto.replace(/^\[dia \d+\] (!! )?/, '!! ')), dica:'notícia urgente: ir até lá', noticia:u});
     const chave = JSON.stringify(l.map(s => [s.acao, s.cls, s.texto]));
     if (chave === chaveSelos) return;
     chaveSelos = chave;
@@ -129,7 +129,7 @@
   }
   // a notícia mais recente com "!!" (invasão, chefe, perigo) ainda não vista e do dia de hoje
   function noticiaUrgente(d){
-    return (d.cronica || []).find(c => /^\[dia (\d+)\] !!/.test(c.texto) && +/^\[dia (\d+)\]/.exec(c.texto)[1] >= d.dia - 1 && !vistoCronica.has(c.texto)) || null;
+    return (d.cronica || []).find(c => /^\[dia (\d+)\] !!.*(invas|chefe|drag|wyvern|gigante|colosso|tit[ãa]|ataque|lua de sangue|cerco|goblins)/i.test(c.texto) && +/^\[dia (\d+)\]/.exec(c.texto)[1] >= d.dia - 1 && !vistoCronica.has(c.texto)) || null;
   }
   function badgeCronica(d){
     const caixa = $('cx-cronica');
