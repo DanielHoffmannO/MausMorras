@@ -28,6 +28,7 @@ static IResult Juntar(IWebHostEnvironment env, string pasta, string padrao, stri
         using var leitor = new StreamReader(f.CreateReadStream());
         var conteudo = leitor.ReadToEnd();
         if (isolar) texto.Append("try {\n").Append(conteudo).Append($"\n}} catch (e) {{ console.error({System.Text.Json.JsonSerializer.Serialize(f.Name)}, e); }}\n");
+        else if (padrao == ".html") texto.Append("<div class=\"leg\" data-arq=\"").Append(f.Name[..^padrao.Length]).Append("\">").Append(conteudo).Append("</div>\n"); // a página separa a legenda em abas por este nome
         else texto.Append(conteudo).Append('\n');
     }
     return Results.Text(texto.ToString(), tipo + "; charset=utf-8");
