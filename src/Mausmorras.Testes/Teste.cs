@@ -33,7 +33,7 @@ static partial class Teste
     {
         if (FerramentasDeSave(ciclos) || MedirMundoGrande()) return;
         MedirTamanho();
-        if (ciclos <= 0) return; // "--teste 0": só as medidas
+        if (ciclos <= 0) return; // "dotnet Mausmorras.Testes.dll 0": só as medidas
         var mundo = new Mundo(1);
         RodarProvas(mundo);
         var relogio = Stopwatch.StartNew();

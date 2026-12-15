@@ -35,7 +35,7 @@ Fora da simulação:
 
 ## Como rodar o teste
 `docker build -f Dockerfile.web --target teste --build-arg CICLOS=N .` (confira `/proc/loadavg` e use `flock /tmp/mm-teste.lock`). Roda as provas e a simulação (`Mausmorras.Testes.dll N`) e depois as provas do terminal (`Mausmorras.Aplicativo.dll --teste`).
-Ferramentas, por variável de ambiente, com o programa de testes publicado (`docker build -f Dockerfile.web --target teste -t x .`; em `/app-teste`):
+Ferramentas, por variável de ambiente, com o programa de testes publicado (`docker build -f Dockerfile.web --target provas -t x .`; fica em `/app-teste`):
 - `MM_CARREGAR_SAVE=/pasta/mundo.json.gz dotnet /app-teste/Mausmorras.Testes.dll N`: carrega um save real (copie do volume, nunca monte o volume para escrita), roda N ciclos e confere que o save volta igual.
 - `MM_GERAR_REFERENCIA=/pasta dotnet /app-teste/Mausmorras.Testes.dll 1`: grava um save de referência novo (só se o formato mudar de propósito).
 - `MM_MEDIR_MUNDO=LARGURAxALTURA[,aquecimento] dotnet /app-teste/Mausmorras.Testes.dll 1`: mede um tamanho de mundo (ver `PLANO_MUNDO_GRANDE.md`).

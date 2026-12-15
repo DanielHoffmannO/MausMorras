@@ -3,11 +3,14 @@ WORKDIR /src
 COPY src ./src
 RUN dotnet publish src/Mausmorras.Web/Mausmorras.Web.csproj -c Release -o /app
 
-# "docker build --target teste" roda as provas e a simulação sem tela e imprime os números (as provas ficam fora da imagem final)
-FROM build AS teste
+# "docker build --target provas" só publica o programa de provas (em /app-teste), pras ferramentas de save e de medição (as provas ficam fora da imagem final)
+FROM build AS provas
+RUN dotnet publish src/Mausmorras.Testes/Mausmorras.Testes.csproj -c Release -o /app-teste
+
+# "docker build --target teste" roda as provas e a simulação sem tela e imprime os números
+FROM provas AS teste
 ARG CICLOS=12000
-RUN dotnet publish src/Mausmorras.Testes/Mausmorras.Testes.csproj -c Release -o /app-teste \
-    && dotnet /app-teste/Mausmorras.Testes.dll $CICLOS
+RUN dotnet /app-teste/Mausmorras.Testes.dll $CICLOS
 # o cliente de terminal (mesmo núcleo): monta o quadro e a tela de texto em memória e confere
 RUN dotnet publish src/Mausmorras.Aplicativo/Mausmorras.Aplicativo.csproj -c Release -o /app-terminal \
     && dotnet /app-terminal/Mausmorras.Aplicativo.dll --teste

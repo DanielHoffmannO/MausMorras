@@ -93,7 +93,7 @@ O mundo é uma grade de **pedaços de 64x64 células** (4096 células; o mapa de
 
 ### 5. Coordenadas e compatibilidade (sem resetar)
 - O mapa atual (1000x700) vira os pedaços de (0,0) a (15,10), **sem mudar nenhuma coordenada** de quem já existe (casas, habitantes, bocas de masmorra, `Chegada`). Para o mundo crescer para "cima e para a esquerda" as coordenadas passam a aceitar valores negativos (o índice do pedaço usa divisão que arredonda para baixo). A praça fica onde está.
-- Save antigo (sem módulo `pedacos`) carrega como hoje e vira pedaços na carga. Save novo guarda o tamanho do mapa central e a lista de pedaços. Teste obrigatório: carregar o save de referência (`Testes/referencia/`) e um save real copiado do volume, rodar N ciclos e conferir que volta igual.
+- Save antigo (sem módulo `pedacos`) carrega como hoje e vira pedaços na carga. Save novo guarda o tamanho do mapa central e a lista de pedaços. Teste obrigatório: carregar o save de referência (`src/Mausmorras.Testes/Persistencia/referencia/`) e um save real copiado do volume, rodar N ciclos e conferir que volta igual.
 - Mundo com **teto lógico**, por exemplo 8192x8192 células (128x128 pedaços): nunca ilimitado.
 
 ### 6. Limites de segurança do próprio desenho
@@ -132,7 +132,7 @@ O passo 1 (salvar fora da trava + mudanças por pedaço na rede) é pequeno e se
 
 ## Como repetir as medidas
 ```
-docker build -f Dockerfile.web --target build -t mm-medir:plano .
-docker run --rm --memory=1400m --memory-swap=1400m --cpus=2 -e MM_MEDIR_MUNDO=2000x1400 mm-medir:plano dotnet /app/Mausmorras.Web.dll --teste 1
+docker build -f Dockerfile.web --target provas -t mm-medir:plano .
+docker run --rm --memory=1400m --memory-swap=1400m --cpus=2 -e MM_MEDIR_MUNDO=2000x1400 mm-medir:plano dotnet /app-teste/Mausmorras.Testes.dll 1
 ```
 (Um tamanho por vez, com `flock /tmp/mm-teste.lock`, e conferindo `/proc/loadavg` e `free -m` antes. Passe `LARGURAxALTURA,AQUECIMENTO` para mudar os ciclos de aquecimento.)
