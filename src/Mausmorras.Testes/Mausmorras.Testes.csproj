@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- As provas do jogo: um programa de console que descobre, por reflexão, os métodos marcados com [Prova] e roda a simulação sem tela. Não vai para a imagem do jogo. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Mausmorras.Nucleo\Mausmorras.Nucleo.csproj" />
+  </ItemGroup>
+
+  <!-- o save pequeno de antes dos módulos de save: todo save futuro tem de continuar carregando ele -->
+  <ItemGroup>
+    <EmbeddedResource Include="Persistencia\referencia\*.gz" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- a prova "enums" confere os números contra os dados do cliente: copia js/dados do Web para ao lado do programa (wwwroot/js/dados) -->
+  <ItemGroup>
+    <None Include="..\Mausmorras.Web\wwwroot\js\dados\*.js" Link="wwwroot\js\dados\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

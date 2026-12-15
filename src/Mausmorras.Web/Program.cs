@@ -1,15 +1,6 @@
 using System.Net.WebSockets;
 using System.Text.Json;
 using Mausmorras.Nucleo.Rede;
-using Mausmorras.Nucleo.Testes;
-
-// "dotnet Mausmorras.Web.dll --teste [ciclos]" roda a simulação sem tela e imprime um resumo
-if (args.Contains("--teste"))
-{
-    var posicao = Array.IndexOf(args, "--teste") + 1;
-    Teste.Rodar(posicao < args.Length && int.TryParse(args[posicao], out var ciclos) ? ciclos : 12000);
-    return;
-}
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(s =>
