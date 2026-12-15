@@ -7,6 +7,9 @@ RUN dotnet publish src/Mausmorras.Web/Mausmorras.Web.csproj -c Release -o /app
 FROM build AS teste
 ARG CICLOS=12000
 RUN dotnet /app/Mausmorras.Web.dll --teste $CICLOS
+# o cliente de terminal (mesmo núcleo): monta o quadro e a tela de texto em memória e confere
+RUN dotnet publish src/Mausmorras.Aplicativo/Mausmorras.Aplicativo.csproj -c Release -o /app-terminal \
+    && dotnet /app-terminal/Mausmorras.Aplicativo.dll --teste
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app

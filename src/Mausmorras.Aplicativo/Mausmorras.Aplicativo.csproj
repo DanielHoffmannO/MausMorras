@@ -1,11 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- O terminal é um cliente do MESMO jogo do navegador: lê o quadro de Mausmorras.Jogo (em processo) ou do servidor web (WebSocket). Sem Terminal.Gui: desenha em texto ANSI. -->
   <ItemGroup>
-    <ProjectReference Include="..\Mausmorras.Nucleo\Mausmorras.Nucleo.csproj" />
+    <ProjectReference Include="..\Mausmorras.Jogo\Mausmorras.Jogo.csproj" />
   </ItemGroup>
 
+  <!-- símbolos, cores e nomes das células e monstros vêm dos mesmos arquivos de dados do navegador: célula nova no navegador aparece aqui sozinha -->
   <ItemGroup>
-    <PackageReference Include="Terminal.Gui" Version="2.4.17" />
+    <EmbeddedResource Include="..\Mausmorras.Web\wwwroot\js\dados\*.js" LogicalName="dados/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Mausmorras.Web\wwwroot\js\dados.js" LogicalName="dados.js" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -13,7 +16,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <NoWarn>CS0618;CS8765</NoWarn>
   </PropertyGroup>
 
 </Project>
