@@ -4,7 +4,7 @@ namespace Mausmorras.Aplicativo;
 
 /// <summary>
 /// A tela do terminal e suas teclas. Só LÊ o quadro (o mesmo do navegador) e MANDA comandos (o mesmo json do navegador): nenhuma regra de jogo mora aqui.
-/// Os preços e textos das ordens espelham os de wwwroot/js/menu.js; o servidor confere de novo e responde pela crônica.
+/// Os preços e textos das ordens espelham os de wwwroot/js/menu/menu.js; o servidor confere de novo e responde pela crônica.
 /// </summary>
 sealed partial class Interface
 {

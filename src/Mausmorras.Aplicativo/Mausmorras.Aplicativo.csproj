@@ -8,7 +8,7 @@
   <!-- símbolos, cores e nomes das células e monstros vêm dos mesmos arquivos de dados do navegador: célula nova no navegador aparece aqui sozinha -->
   <ItemGroup>
     <EmbeddedResource Include="..\Mausmorras.Web\wwwroot\js\dados\*.js" LogicalName="dados/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\Mausmorras.Web\wwwroot\js\dados.js" LogicalName="dados.js" />
+    <EmbeddedResource Include="..\Mausmorras.Web\wwwroot\js\nucleo\dados.js" LogicalName="dados.js" />
   </ItemGroup>
 
   <PropertyGroup>

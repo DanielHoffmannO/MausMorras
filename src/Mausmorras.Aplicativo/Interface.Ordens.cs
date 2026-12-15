@@ -2,10 +2,10 @@ using System.Text.Json;
 
 namespace Mausmorras.Aplicativo;
 
-/// <summary>As ordens do menu do botão direito do navegador (js/menu.js), como itens de teclado sobre o ponto do cursor.</summary>
+/// <summary>As ordens do menu do botão direito do navegador (js/menu/menu.js), como itens de teclado sobre o ponto do cursor.</summary>
 sealed partial class Interface
 {
-    // preços só para mostrar (o servidor cobra e confere): os mesmos de js/menu.js
+    // preços só para mostrar (o servidor cobra e confere): os mesmos de js/menu/menu.js
     private const int PrecoFuria = 300, PrecoBencao = 120;
     private static readonly Dictionary<int, string> Construcoes = new()
     {
