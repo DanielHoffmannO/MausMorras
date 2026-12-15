@@ -1,4 +1,4 @@
-# build -- o terminal é um cliente do MESMO jogo do navegador (src/Mausmorras.Jogo); precisa também dos dados de símbolo/cor do wwwroot (embutidos)
+# build -- o terminal é um cliente do MESMO jogo do navegador (src/Mausmorras.Nucleo); precisa também dos dados de símbolo/cor do wwwroot (embutidos)
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY src ./src

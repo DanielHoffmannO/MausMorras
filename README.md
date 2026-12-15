@@ -2,7 +2,7 @@
 
 Uma simulação de colônia em português: uma vila de fundadores que precisam sobreviver (caçar, plantar, construir, ter filhos, fugir do frio, enfrentar chefes nas masmorras) e que você guia com ordens, decisões e construções. **Um jogo só, dois clientes**: o navegador e o terminal mostram o MESMO mundo, com a mesma simulação.
 
-Veja `ARQUITETURA.md` para o mapa do código.
+Documentação em `docs/`: `ARQUITETURA.md` (como o código está organizado e as regras), `ESTRUTURA.md` (a árvore comentada), `ADICIONAR_UM_MODULO.md` (passo a passo para um assunto novo), `PLANO_MUNDO_GRANDE.md` e `IDEIAS.md`. Ferramentas em `tools/`.
 
 ## Como rodar
 
@@ -49,8 +49,19 @@ O cursor (fundo amarelo) anda pelo mapa e a vista o acompanha. Não há mouse.
 
 Dentro de um menu: o número ou a letra do item, ou setas e `Enter`; `Esc` volta.
 
+Os dois Dockerfiles ficam na raiz: `Dockerfile.web` (o jogo no navegador, alvo `teste` incluso) e `Dockerfile` (o terminal via ttyd).
+
 ## Testes
 ```bash
 docker build -f Dockerfile.web --target teste --build-arg CICLOS=300 .
 ```
-Roda a simulação sem tela (`dotnet Mausmorras.Web.dll --teste N`) e as provas do cliente de terminal (`dotnet Mausmorras.Aplicativo.dll --teste`, que monta a tela em memória e confere o texto).
+Roda as provas e a simulação sem tela (`dotnet Mausmorras.Testes.dll N`, projeto `src/Mausmorras.Testes`) e as provas do cliente de terminal (`dotnet Mausmorras.Aplicativo.dll --teste`, que monta a tela em memória e confere o texto). Antes de um build pesado, confira `/proc/loadavg` e use `flock /tmp/mm-teste.lock`. As provas ficam fora da imagem final do jogo.
+
+## Estrutura (resumo)
+```
+src/Mausmorras.Nucleo      o jogo (mapa, simulação, quadro e relógio), sem ASP.NET e sem terminal
+src/Mausmorras.Web         cliente 1: host ASP.NET + wwwroot (navegador)
+src/Mausmorras.Aplicativo  cliente 2: terminal
+src/Mausmorras.Testes      provas e medições
+docs/  tools/  Dockerfile.web  Dockerfile
+```
