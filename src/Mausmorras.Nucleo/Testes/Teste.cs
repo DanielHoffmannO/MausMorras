@@ -4,13 +4,12 @@ using System.Runtime.ExceptionServices;
 using Mausmorras.Nucleo.Mapa;
 using Mausmorras.Nucleo.Simulacao;
 
-using Mausmorras.Nucleo.Rede;
 namespace Mausmorras.Nucleo.Testes;
 
 /// <summary>
 /// Marca uma prova: método estático de <see cref="Teste"/> sem parâmetros ou com um <see cref="Mundo"/> (o mundo compartilhado).
-/// As provas rodam em ordem crescente de <paramref name="Ordem"/> (empate: pelo nome). Acrescentar uma prova = um arquivo novo
-/// Testes/Teste.Assunto.cs; nenhum arquivo compartilhado muda. Faixas de ordem: ver ARQUITETURA.md.
+/// As provas rodam em ordem crescente de <paramref name="ordem"/> (empate: pelo nome). Acrescentar uma prova = um arquivo novo
+/// Testes/Teste.Assunto.cs; nenhum arquivo compartilhado muda. Faixas de ordem: ver docs/ARQUITETURA.md.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
 sealed class ProvaAttribute(int ordem, string nome) : Attribute

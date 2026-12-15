@@ -2,7 +2,7 @@ namespace Mausmorras.Nucleo.Mapa;
 
 /// <summary>
 /// O tipo de uma célula do mapa. O NÚMERO vai no save (um byte por célula) e na rede, e é a chave em wwwroot/js/dados/*.js: nunca renumere.
-/// Faixas: 0-79 são as células antigas (fechada); cada módulo novo recebe um bloco de 8 a partir de 80 (ver ARQUITETURA.md)
+/// Faixas: 0-79 são as células antigas (fechada); cada módulo novo recebe um bloco de 8 a partir de 80 (ver docs/ARQUITETURA.md)
 /// e declara as suas aqui no fim, com o número explícito dentro do bloco. 255 = não explorada (nunca use). Duplicado é pego pela prova "enums".
 /// </summary>
 public enum TipoDeCelula

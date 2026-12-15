@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Mausmorras.Nucleo.Mapa;
 using Mausmorras.Nucleo.Simulacao;
 
 using Mausmorras.Nucleo.Rede;

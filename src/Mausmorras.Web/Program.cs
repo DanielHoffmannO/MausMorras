@@ -2,7 +2,6 @@ using System.Net.WebSockets;
 using System.Text.Json;
 using Mausmorras.Nucleo.Rede;
 using Mausmorras.Nucleo.Testes;
-using Mausmorras.Nucleo.Simulacao;
 
 // "dotnet Mausmorras.Web.dll --teste [ciclos]" roda a simulação sem tela e imprime um resumo
 if (args.Contains("--teste"))

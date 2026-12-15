@@ -36,7 +36,7 @@ public sealed partial class Mundo
         List<Posicao>? TesourosDeBioma = null, int? CorrupcaoEspalhada = null,
         int? EventoTipo = null, long? EventoInicio = null, long? EventoAte = null, int? EventoOnda = null, int? EventoAbates = null,
         long? EventoUltimoFim = null, int? EventoUltimoTipo = null, int? EventosFeitos = null,
-        // a partir daqui NÃO se acrescenta campo: módulo novo guarda o estado em Extras (ver Mundo.Extras.cs e ARQUITETURA.md)
+        // a partir daqui NÃO se acrescenta campo: módulo novo guarda o estado em Extras (ver Mundo.Extras.cs e docs/ARQUITETURA.md)
         Dictionary<string, JsonElement>? Extras = null);
 
     /// <summary>O save inteiro, tudo de uma vez (testes e ferramentas). O jogo ao vivo usa <see cref="TirarInstantaneo"/> (Mundo.SalvarSemTravar.cs).</summary>

@@ -1,6 +1,6 @@
 // Menu do botão direito (no celular, toque longo). Itens em grupos (Ordens, Informação, Construir, Câmera), com atalho à direita.
 // Ordens que mudam o mundo vão ao servidor: ordem, grupoordem, expedicao, furia, construir, foco, oficio, conversar, lugar
-// e as do módulo Simulacao/Mundo.AcoesMenu.cs (praca, descansar, guardar, posto, demolir). O resto é só do navegador.
+// e as do módulo Simulacao/Comandos/Mundo.AcoesMenu.cs (praca, descansar, guardar, posto, demolir). O resto é só do navegador.
 const CONSTRUCOES = {
   12:'Abriga moradores.', 21:'Dá comida à vila.', 22:'Defende a vila contra invasores.', 23:'Atira nos invasores que chegam perto.',
   24:'Cuida de quem está ferido.', 25:'Oficina de armas e armaduras.', 26:'Lugar de descanso e conversa.', 27:'Cura a vila com uma bênção (uma vez por dia).',

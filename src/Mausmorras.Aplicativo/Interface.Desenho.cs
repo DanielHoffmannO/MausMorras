@@ -1,4 +1,3 @@
-using System.Text.Json;
 
 namespace Mausmorras.Aplicativo;
 
@@ -70,7 +69,7 @@ sealed partial class Interface
         var rodape = 9;
         var altura = Math.Max(3, t.Altura - topo - rodape);
         var largura = t.Largura;
-        _mapaL = largura; _mapaA = altura;
+        _mapaA = altura;
         // a vista segue o cursor com uma folga de 4 casas
         var folga = 4;
         _camX = Math.Clamp(_camX, _cx - largura + 1 + folga, _cx - folga);

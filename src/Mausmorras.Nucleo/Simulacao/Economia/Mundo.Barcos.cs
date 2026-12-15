@@ -42,7 +42,6 @@ public sealed partial class Mundo
 
     private bool ConstruirPier(Posicao p, bool jogador)
     {
-        var quem = jogador ? "(você) " : "++ ";
         if (Pieres >= MaximoDePieres) { if (jogador) Anotar($"(você) A vila já tem {MaximoDePieres} píeres."); return false; }
         if (Madeira < PrecoDoPier) { if (jogador) Anotar($"(você) Falta madeira: o píer com barco custa {PrecoDoPier}."); return false; }
         if (AcharPier(p) is not var (agua, d)) { if (jogador) Anotar("(você) Não dá pra construir um píer ali: precisa de uma margem com água livre à frente."); return false; }

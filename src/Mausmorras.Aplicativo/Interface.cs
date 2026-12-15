@@ -18,7 +18,7 @@ sealed partial class Interface
     private readonly HashSet<int> _grupo = new();
     private Janela? _janela;
     private int _andarDoCursor = -1;
-    private int _mapaL = 80, _mapaA = 20;   // tamanho da vista, atualizado a cada desenho
+    private int _mapaA = 20;   // tamanho da vista, atualizado a cada desenho
 
     public bool Sair { get; private set; }
     public Interface(Fonte fonte, Dados dados) { _fonte = fonte; _dados = dados; }

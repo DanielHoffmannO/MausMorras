@@ -20,5 +20,5 @@ public enum Alvo
     Gelo = 14,
     Lava = 15,
     Tesouro = 16,
-    // módulos novos: números a partir de 32, em bloco combinado (ver ARQUITETURA.md)
+    // módulos novos: números a partir de 32, em bloco combinado (ver docs/ARQUITETURA.md)
 }

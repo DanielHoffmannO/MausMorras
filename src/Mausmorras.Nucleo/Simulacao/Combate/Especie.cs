@@ -2,7 +2,7 @@ namespace Mausmorras.Nucleo.Simulacao;
 
 /// <summary>
 /// A espécie de um monstro. O NÚMERO é o que vai no save e na rede (e é a chave em wwwroot/js/dados/*.js): nunca renumere.
-/// Faixas: 0-31 são as espécies antigas (fechada); cada módulo novo recebe um bloco de 8 a partir de 32 (ver ARQUITETURA.md)
+/// Faixas: 0-31 são as espécies antigas (fechada); cada módulo novo recebe um bloco de 8 a partir de 32 (ver docs/ARQUITETURA.md)
 /// e declara o seu aqui mesmo, no fim do enum, com o número explícito dentro do bloco. Duplicado é pego pela prova "enums".
 /// </summary>
 public enum Especie
