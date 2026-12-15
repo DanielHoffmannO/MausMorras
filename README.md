@@ -1,79 +1,56 @@
 # Mausmorras
 
-Um jogo de terminal em português: metade roguelike de masmorra, metade sim de colônia. Você controla uma vila de fundadores que precisam sobreviver — caçar, plantar, construir casas, ter filhos, fugir do frio — e pode descer pra uma masmorra pra buscar ouro e itens.
+Uma simulação de colônia em português: uma vila de fundadores que precisam sobreviver (caçar, plantar, construir, ter filhos, fugir do frio, enfrentar chefes nas masmorras) e que você guia com ordens, decisões e construções. **Um jogo só, dois clientes**: o navegador e o terminal mostram o MESMO mundo, com a mesma simulação.
 
-## Instalação (passo a passo, sem economizar detalhe)
+Veja `ARQUITETURA.md` para o mapa do código.
 
-### 1. Instale o .NET 10
+## Como rodar
 
-O jogo precisa do **SDK do .NET 10** (não é só o "runtime", tem que ser o SDK).
-
-**Windows:**
-1. Acesse https://dotnet.microsoft.com/download/dotnet/10.0
-2. Baixe o instalador "SDK" pra Windows (x64) e execute
-3. Abra o Prompt de Comando (cmd) ou PowerShell
-
-**Linux (Ubuntu/Debian):**
+### No navegador (o jogo no ar)
+Precisa do **SDK do .NET 10** (https://dotnet.microsoft.com/download/dotnet/10.0) ou de Docker.
 ```bash
-wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
-chmod +x dotnet-install.sh
-./dotnet-install.sh --channel 10.0
+dotnet run --project src/Mausmorras.Web                 # http://localhost:5000
+# ou, com Docker:
+docker build -f Dockerfile.web -t mausmorras-web . && docker run -p 7690:8080 -v mm-dados:/dados mausmorras-web
 ```
-Depois adicione ao PATH (cole isso no terminal, e também no final do arquivo `~/.bashrc` pra não precisar repetir):
-```bash
-export DOTNET_ROOT=$HOME/.dotnet
-export PATH=$HOME/.dotnet:$PATH
-```
+O servidor guarda o mundo em `MAUSMORRAS_DADOS` (um volume, no Docker) e só avança o tempo enquanto alguém está olhando.
 
-**macOS:**
-1. Acesse https://dotnet.microsoft.com/download/dotnet/10.0
-2. Baixe o instalador "SDK" pra macOS e execute
-
-Pra confirmar que instalou certo, feche e abra o terminal de novo e rode:
-```bash
-dotnet --version
-```
-Se aparecer um número tipo `10.0.x`, deu certo.
-
-### 2. Baixe o projeto
-
-Se você recebeu uma pasta com o jogo, só entre nela pelo terminal:
-```bash
-cd caminho/para/MausMorras
-```
-
-### 3. Rode o jogo
-
-Dentro da pasta do projeto:
+### No terminal
 ```bash
 dotnet run --project src/Mausmorras.Aplicativo
 ```
+Pede um terminal de verdade, de preferência com 120x40 ou mais, com cores (`TERM=xterm-256color`). O mundo roda dentro do próprio programa e fica salvo em `~/.mausmorras` (ou em `MAUSMORRAS_DADOS`).
 
-Na primeira vez vai demorar um pouco (baixando dependências). Da segunda em diante é rápido.
+Para jogar no mundo do servidor web (o mesmo que o navegador está vendo), aponte para o WebSocket dele:
+```bash
+dotnet run --project src/Mausmorras.Aplicativo -- --servidor ws://HOST:7690/ws
+# ou: MAUSMORRAS_SERVIDOR=ws://HOST:7690/ws
+```
+Com Docker, `docker build -t mausmorras-terminal . && docker run -p 7681:7681 -v mm-terminal:/dados mausmorras-terminal` serve o terminal no navegador em http://localhost:7681 (via ttyd).
 
-Pronto — o jogo abre direto no terminal.
-
-> **Dica pra quem não curte digitar comando toda vez:** crie um atalho.
-> - Linux/macOS: dentro da pasta do projeto, rode `echo 'dotnet run --project src/Mausmorras.Aplicativo' > jogar.sh && chmod +x jogar.sh`. Depois é só abrir o terminal na pasta e rodar `./jogar.sh`.
-> - Windows: crie um arquivo `jogar.bat` com o conteúdo `dotnet run --project src\Mausmorras.Aplicativo` e dê duplo clique nele.
-
-## Como jogar
+### Teclas do terminal
+O cursor (fundo amarelo) anda pelo mapa e a vista o acompanha. Não há mouse.
 
 | Tecla | Ação |
 |---|---|
-| Setas (↑ ↓ ← →) | Mover o personagem |
-| `Tab` | Trocar de personagem controlado (quando há mais de um fundador vivo) |
-| `Espaço` | Alternar entre modo Jogando e modo Observador (a vila continua vivendo sozinha) |
-| `I` | Abrir/fechar o inventário |
-| `M` | Mostrar/esconder o minimapa |
-| `F5` | Salvar jogo |
-| `F9` | Carregar jogo |
-| `Esc` | Fechar janela aberta (inventário) ou sair do jogo |
+| Setas (Shift: 8 casas), PgUp/PgDn | Mover o cursor |
+| `Enter` ou `O` | Ordens e informações do ponto sob o cursor (o menu do botão direito do navegador): seguir, juntar ao grupo, mudar ofício, mandar para lá, guardar, posto, demolir, reforçar, abençoar, expedição, fúria, ficha... |
+| `C` | Construir no cursor (menu numérico) |
+| `P` | Pesquisas e festas |
+| `D` | Decisão pendente (`1` aceita, `2` recusa) |
+| `M` | Mini-mapa |
+| `Espaço` | Pausa |
+| `1` `2` `3` | Velocidade 1x, 3x, 10x |
+| `Tab` | Trocar de andar (vila e cavernas) |
+| `F` / `V` | Ir à pessoa selecionada / ao invasor |
+| `X` | Soltar a seleção |
+| `H` | Ajuda |
+| `Esc` | Fecha o menu; depois solta a seleção; depois sai |
 
-Dentro do inventário: setas para navegar, `Tab` troca de coluna, `Enter` usa/equipa o item selecionado, `Delete` descarta, `I` ou `Esc` fecha.
+Dentro de um menu: o número ou a letra do item, ou setas e `Enter`; `Esc` volta.
 
-## Se der algum erro
-
-- **"comando 'dotnet' não encontrado"**: o passo 1 não terminou certo, ou o terminal precisa ser reaberto depois de instalar. Feche e abra o terminal de novo.
-- **Erro de compilação estranho**: confirme com `dotnet --version` que é a versão 10.x — versões mais antigas do .NET não rodam esse projeto.
-- Qualquer outro problema, rode `dotnet build Mausmorras.slnx` na pasta raiz do projeto e leia a mensagem de erro — ela costuma dizer exatamente o que falta.
+## Testes
+```bash
+docker build -f Dockerfile.web --target teste --build-arg CICLOS=300 .
+```
+Roda a simulação sem tela (`dotnet Mausmorras.Web.dll --teste N`) e as provas do cliente de terminal (`dotnet Mausmorras.Aplicativo.dll --teste`, que monta a tela em memória e confere o texto).

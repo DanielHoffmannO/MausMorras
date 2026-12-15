@@ -1,10 +1,16 @@
 # Como o MausMorras está organizado
 
-Três projetos em `src/`: `Mausmorras.Nucleo` (mapa e tipos de célula, usado pelos dois jogos), `Mausmorras.Aplicativo` (jogo do terminal, não mexer) e `Mausmorras.Web` (o jogo no navegador).
+**Um jogo, dois clientes.** Quatro projetos em `src/`:
+- `Mausmorras.Nucleo`: o mapa (`Mapa/`: `MapaDaMasmorra`, `TipoDeCelula`, `Posicao`) e os geradores de terreno (`Geracao/`). Os geradores ainda criam `Itens/` (catálogo de equipamentos) porque sortear itens consome o mesmo gerador de números aleatórios: tirar isso mudaria os mundos novos gerados com a mesma semente.
+- `Mausmorras.Jogo`: **o jogo**. A simulação (`Simulacao/`), o quadro (`Quadro.cs`, `Quadro/`), o relógio com os comandos do jogador (`Relogio.cs`), o que cada cliente de rede vê (`Visao.cs`, `Mapas.cs`) e as provas (`Testes/`). Sem ASP.NET e sem terminal: `Relogio` é uma classe comum (`Rodar` dá corda, `Executar` obedece, `Fotografar` tira o quadro).
+- `Mausmorras.Web`: cliente 1, fino: `Program.cs` (WebSocket, arquivos estáticos) e `wwwroot/`. Só liga o `Relogio` ao servidor.
+- `Mausmorras.Aplicativo`: cliente 2, o terminal. Usa o mesmo `Relogio` (em processo) ou o WebSocket do servidor web (`--servidor`), lê o mesmo quadro em JSON e manda os mesmos comandos em JSON. Não tem regra de jogo. Os símbolos e cores das células vêm dos mesmos `wwwroot/js/dados/*.js` (embutidos no programa na compilação).
+
+Toda novidade de simulação (um `Mundo.Assunto.cs`, um campo do quadro, um comando) chega aos dois clientes; o que muda por cliente é só a apresentação (HUD no navegador, `Interface*.cs` no terminal).
 
 A regra de ouro: **assunto novo = arquivos novos**. Quase nada se acrescenta mais numa lista central; o que ainda é lista central está na última seção.
 
-## Mapa dos módulos (arquivo → assunto), em `src/Mausmorras.Web`
+## Mapa dos módulos (arquivo → assunto), em `src/Mausmorras.Jogo`
 - `Simulacao/Mundo.*.cs`: uma classe `Mundo` dividida por assunto. `Mundo.cs` tem o ciclo (`Avancar`); o resto é um assunto por arquivo.
   - mapa e bioma: `Geracao`, `Paisagem`, `Biomas`, `Corrupcao`, `Andar.cs` (campos de distância das buscas)
   - gente: `Habitantes`, `Movimento`, `Oficios`, `Familia`, `Familias`, `Idade`, `Trabalho`, `Letras`
@@ -13,15 +19,16 @@ A regra de ouro: **assunto novo = arquivos novos**. Quase nada se acrescenta mai
   - masmorras especiais: `Gelo`, `Lava`; fogo e clima: `Fogo`, `Clima`, `Desastres`, `Faxina`, `Tempo`, `Eventos`
   - `Cronica`, `Historia`, `Persistencia` (o save, ver abaixo), `Extras` (como um módulo guarda estado no save)
   - `Tipos.cs`: os enums `Especie` e `Alvo`.
-- Rede: `Program.cs` (WebSocket e os dois endpoints de montagem), `Relogio.cs` (dá corda no mundo e executa os comandos do jogador), `Visao.cs` (o que cada navegador vê), `Quadro.cs` (o que vai pela rede) e `Quadro/Quadro.*.cs` (campos de módulos).
-- Página: `wwwroot/index.html` (só a marcação), `estilo.css`, `js/*.js` (scripts clássicos em ordem: dados, estado, rede, painel, mapa, controles, clima, principal).
+- Relógio e rede: `Relogio.cs` (dá corda no mundo, grava o save e executa os comandos do jogador), `Visao.cs` (o que cada navegador vê), `Quadro.cs` (o que vai pela rede) e `Quadro/Quadro.*.cs` (campos de módulos). Em `Mausmorras.Web`: `Program.cs` (WebSocket e os dois endpoints de montagem).
+- Terminal (`src/Mausmorras.Aplicativo`): `Fonte.cs` (de onde vem o quadro: `FonteLocal` em processo ou `FonteRemota` por WebSocket), `Interface*.cs` (teclas, menu de ordens do ponto sob o cursor, desenho), `Tela.cs` (grade de texto em memória, imprime como texto puro ou ANSI), `Dados.cs` (lê os js de dados do navegador), `Provas.cs` (`--teste`).
+- Página (em `src/Mausmorras.Web`): `wwwroot/index.html` (só a marcação), `estilo.css`, `js/*.js` (scripts clássicos em ordem: dados, estado, rede, painel, mapa, controles, clima, principal).
   - `wwwroot/js/dados/*.js`: uma célula ou monstro por linha, um arquivo por módulo (entregues juntos em `/dados-modulos.js`).
   - `wwwroot/legenda/*.html`: um trecho da legenda por assunto (entregues juntos em `/legenda.html`).
-- Testes: `Testes/Teste.*.cs` (um arquivo por assunto). `Testes/referencia/` tem um save pequeno de antes dos módulos de save.
-- `Nucleo/Mapa/TipoDeCelula.cs`: o enum das células (compartilhado com o jogo do terminal).
+- Testes (em `Mausmorras.Jogo`): `Testes/Teste.*.cs` (um arquivo por assunto). `Testes/referencia/` tem um save pequeno de antes dos módulos de save.
+- `Nucleo/Mapa/TipoDeCelula.cs`: o enum das células (compartilhado: o mapa vive no Nucleo).
 
 ## Como rodar o teste
-`docker build -f Dockerfile.web --target teste --build-arg CICLOS=N .` (confira `/proc/loadavg` e use `flock /tmp/mm-teste.lock`).
+`docker build -f Dockerfile.web --target teste --build-arg CICLOS=N .` (confira `/proc/loadavg` e use `flock /tmp/mm-teste.lock`). Roda a simulação (`Mausmorras.Web.dll --teste N`) e depois as provas do terminal (`Mausmorras.Aplicativo.dll --teste`).
 Ferramentas, por variável de ambiente numa imagem já construída (`docker build --target build -t x .`):
 - `MM_CARREGAR_SAVE=/pasta/mundo.json.gz dotnet /app/Mausmorras.Web.dll --teste N`: carrega um save real (copie do volume, nunca monte o volume para escrita), roda N ciclos e confere que o save volta igual.
 - `MM_GERAR_REFERENCIA=/pasta dotnet /app/Mausmorras.Web.dll --teste 1`: grava um save de referência novo (só se o formato mudar de propósito).
@@ -88,7 +95,7 @@ Enums guardam número explícito. Regras:
 6. Commit de uma linha "área: descrição", teste verde antes de entregar.
 
 ## Onde as frentes ainda se esbarram
-- `Relogio.Executar`: todo comando novo do jogador é um `case` aqui (ainda lista central).
+- `Relogio.Executar`: todo comando novo do jogador é um `case` aqui (ainda lista central). O terminal manda o mesmo json, então um comando novo só precisa de um item no menu em `Aplicativo/Interface.Ordens.cs` (e de nada se o terminal não precisar dele).
 - `Mundo.cs` (`Avancar`) e `Mundo.Tempo.cs`: ganchos do ciclo e do dia (uma linha cada, mas no mesmo lugar).
 - `wwwroot/js/painel.js` e `clima.js`: painel e clima ainda são arquivos únicos.
 - `dados.js`: `OFICIOS`, `PRESAS`, `EFEITOS`, `CLIMAS`, `MODOS`, `PODERES` ainda são listas por posição.
@@ -98,3 +105,8 @@ Enums guardam número explícito. Regras:
 
 ## Ferramentas
 `tools/captura.sh URL saida.png [largura,altura]` tira uma foto da página num Chrome real, com o jogo ao vivo.
+
+## Ao acrescentar um comando ou campo, o terminal
+- Campo novo no quadro: o terminal só o mostra se alguém acrescentar uma linha em `Interface.Desenho.cs` (o quadro chega inteiro, nada se perde).
+- Célula ou monstro novo: aparece sozinho (os `js/dados/*.js` são embutidos).
+- Comando novo: item em `Interface.Ordens.cs`, mandando `Enviar(new { cmd = "...", ... })`. Nunca copie a regra do jogo para lá: o servidor confere e responde pela crônica.
