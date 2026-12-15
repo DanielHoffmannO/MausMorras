@@ -1,7 +1,8 @@
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
-using Mausmorras.Jogo;
+using Mausmorras.Nucleo.Rede;
+using Mausmorras.Nucleo.Simulacao;
 
 namespace Mausmorras.Aplicativo;
 

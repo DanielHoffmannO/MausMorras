@@ -1,6 +1,8 @@
 using System.Net.WebSockets;
 using System.Text.Json;
-using Mausmorras.Jogo;
+using Mausmorras.Nucleo.Rede;
+using Mausmorras.Nucleo.Testes;
+using Mausmorras.Nucleo.Simulacao;
 
 // "dotnet Mausmorras.Web.dll --teste [ciclos]" roda a simulação sem tela e imprime um resumo
 if (args.Contains("--teste"))
@@ -86,7 +88,7 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
 
 app.Run();
 
-/// <summary>Liga o <see cref="Relogio"/> (que vive em Mausmorras.Jogo) ao ciclo de vida do servidor.</summary>
+/// <summary>Liga o <see cref="Relogio"/> (que vive em Mausmorras.Nucleo) ao ciclo de vida do servidor.</summary>
 sealed class RelogioHospedado(Relogio relogio) : BackgroundService
 {
     protected override Task ExecuteAsync(CancellationToken parar) => relogio.Rodar(parar);

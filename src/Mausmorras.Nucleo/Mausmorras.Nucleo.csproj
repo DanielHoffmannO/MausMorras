@@ -1,5 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- O núcleo do jogo, único: mapa e geração, simulação (Mundo), quadro e relógio da rede. Sem terminal e sem ASP.NET: os dois clientes (Web e Aplicativo) usam esta biblioteca. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Testes\referencia\*.gz" LogicalName="%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Mausmorras.Web" />
+    <InternalsVisibleTo Include="Mausmorras.Aplicativo" />
+    <InternalsVisibleTo Include="Mausmorras.Testes" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

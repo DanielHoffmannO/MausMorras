@@ -1,6 +1,7 @@
 using System.Text;
 using Mausmorras.Aplicativo;
-using Mausmorras.Jogo;
+using Mausmorras.Nucleo.Rede;
+using Mausmorras.Nucleo.Simulacao;
 
 // Mausmorras no terminal: o MESMO jogo do navegador, desenhado em texto.
 //   dotnet run --project src/Mausmorras.Aplicativo                      o mundo roda neste processo (save em ~/.mausmorras)

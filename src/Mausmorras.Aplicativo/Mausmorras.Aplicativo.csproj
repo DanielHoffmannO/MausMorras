@@ -2,7 +2,7 @@
 
   <!-- O terminal é um cliente do MESMO jogo do navegador: lê o quadro de Mausmorras.Jogo (em processo) ou do servidor web (WebSocket). Sem Terminal.Gui: desenha em texto ANSI. -->
   <ItemGroup>
-    <ProjectReference Include="..\Mausmorras.Jogo\Mausmorras.Jogo.csproj" />
+    <ProjectReference Include="..\Mausmorras.Nucleo\Mausmorras.Nucleo.csproj" />
   </ItemGroup>
 
   <!-- símbolos, cores e nomes das células e monstros vêm dos mesmos arquivos de dados do navegador: célula nova no navegador aparece aqui sozinha -->

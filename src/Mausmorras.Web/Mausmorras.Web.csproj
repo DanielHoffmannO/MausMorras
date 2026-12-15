@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
-    <ProjectReference Include="..\Mausmorras.Jogo\Mausmorras.Jogo.csproj" />
+    <ProjectReference Include="..\Mausmorras.Nucleo\Mausmorras.Nucleo.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
