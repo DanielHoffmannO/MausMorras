@@ -1,6 +1,6 @@
 using System.Net.WebSockets;
 using System.Text.Json;
-using Mausmorras.Web;
+using Mausmorras.Jogo;
 
 // "dotnet Mausmorras.Web.dll --teste [ciclos]" roda a simulação sem tela e imprime um resumo
 if (args.Contains("--teste"))
@@ -11,9 +11,13 @@ if (args.Contains("--teste"))
 }
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton<Arquivo>();
+builder.Services.AddSingleton(s =>
+{
+    var log = s.GetRequiredService<ILogger<Arquivo>>();
+    return new Arquivo((texto, erro) => { if (erro is null) log.LogInformation("{Texto}", texto); else log.LogError(erro, "{Texto}", texto); });
+});
 builder.Services.AddSingleton<Relogio>();
-builder.Services.AddHostedService(s => s.GetRequiredService<Relogio>());
+builder.Services.AddHostedService<RelogioHospedado>();
 var app = builder.Build();
 
 // Dados e legenda por módulo: junta os arquivos de uma pasta numa resposta só (em ordem de nome), pra um módulo novo ser um arquivo novo
@@ -81,3 +85,15 @@ app.Map("/ws", async (HttpContext contexto, Relogio relogio) =>
 });
 
 app.Run();
+
+/// <summary>Liga o <see cref="Relogio"/> (que vive em Mausmorras.Jogo) ao ciclo de vida do servidor.</summary>
+sealed class RelogioHospedado(Relogio relogio) : BackgroundService
+{
+    protected override Task ExecuteAsync(CancellationToken parar) => relogio.Rodar(parar);
+
+    public override async Task StopAsync(CancellationToken cancelar)
+    {
+        await base.StopAsync(cancelar);
+        await relogio.Encerrar();
+    }
+}

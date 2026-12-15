@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A simulação do jogo (mundo, quadro, relógio, testes): sem terminal e sem ASP.NET. Os dois clientes (Web e Aplicativo) usam esta biblioteca. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Mausmorras.Nucleo\Mausmorras.Nucleo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Testes\referencia\*.gz" LogicalName="%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Mausmorras.Web" />
+    <InternalsVisibleTo Include="Mausmorras.Aplicativo" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

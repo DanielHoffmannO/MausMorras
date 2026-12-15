@@ -1,11 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
-    <ProjectReference Include="..\Mausmorras.Nucleo\Mausmorras.Nucleo.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="Testes\referencia\*.gz" LogicalName="%(Filename)%(Extension)" />
+    <ProjectReference Include="..\Mausmorras.Jogo\Mausmorras.Jogo.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
