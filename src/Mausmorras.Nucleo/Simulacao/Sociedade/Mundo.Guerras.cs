@@ -186,8 +186,7 @@ public sealed partial class Mundo
         {
             var caminho = Andares[0].CaminhoAte(h.Posicao, destino);
             if (caminho.Count == 0) continue;
-            Interromper(h);
-            foreach (var p in caminho) h.Ordem.Enqueue(p);
+            Marchar(h, caminho);
             m.Grupo.Add(h.Id);
         }
         if (m.Grupo.Count == 0) { Anotar("(você) Não há caminho até lá."); return; }

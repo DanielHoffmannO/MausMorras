@@ -18,15 +18,21 @@ public sealed partial class Mundo
         h.Expedicao = false;
     }
 
+    /// <summary>Larga o que fazia e passa a seguir o caminho (a ordem direta, em grupo ou de missão).</summary>
+    private static void Marchar(Habitante h, IEnumerable<Posicao> caminho)
+    {
+        Interromper(h);
+        foreach (var p in caminho) h.Ordem.Enqueue(p);
+    }
+
     public void Ordenar(int id, Posicao destino)
     {
         var h = Adulto(id);
         if (h is null || !Andares[h.Andar].Mapa.DentroDosLimites(destino.X, destino.Y)) return;
 
         var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
-        Interromper(h);
+        Marchar(h, caminho);
         _chamados.Remove(id);
-        foreach (var p in caminho) h.Ordem.Enqueue(p);
         if (caminho.Count == 0) Anotar($"(você) {h.Nome} não consegue chegar lá.", Em(h));
     }
 
@@ -40,9 +46,8 @@ public sealed partial class Mundo
             if (h is null || !Andares[h.Andar].Mapa.DentroDosLimites(destino.X, destino.Y)) continue;
             var caminho = Andares[h.Andar].CaminhoAte(h.Posicao, destino);
             if (caminho.Count == 0) continue;
-            Interromper(h);
+            Marchar(h, caminho);
             _chamados.Remove(id);
-            foreach (var p in caminho) h.Ordem.Enqueue(p);
             enviados++;
         }
         if (enviados > 0) Anotar($"(você) {enviados} pessoas marcham juntas.", new Lugar(0, destino.X, destino.Y));
