@@ -11,6 +11,7 @@ static partial class Quadro
     public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true, int[]? mudancas = null, int[]? versaoDoMapa = null)
     {
         var a = mundo.AndarVisivel(andar);
+        var emExpedicao = mundo.Habitantes.Count(h => h.Expedicao);
         return new
         {
             andar,
@@ -45,7 +46,7 @@ static partial class Quadro
             vivos = mundo.Habitantes.Count,
             criancas = mundo.Habitantes.Count(h => h.Crianca),
             guerreiras = mundo.Habitantes.Count(h => h.Oficio == Oficio.Guerreira),
-            expedicao = mundo.Habitantes.Count(h => h.Expedicao),
+            expedicao = emExpedicao,
             comida = mundo.Comida,
             madeira = mundo.Madeira,
             tesouro = mundo.Tesouro,
@@ -84,11 +85,11 @@ static partial class Quadro
             memoria = mundo.Memoria,
             chefesVivos = mundo.Monstros.SelectMany((lista, n) => lista.Where(m => m.EhChefe).Select(m => new
             {
-                nome = m.Especie == Especie.Dragao ? "Dragão" : m.Especie == Especie.Gigante ? "Gigante" : m.Especie == Especie.Colosso ? "Colosso" : m.Especie == Especie.Tita ? "Titã" : "Wyvern",
+                nome = NomeDoChefe(m.Especie),
                 andar = n, onde = n == 0 ? "mata" : "caverna " + mundo.Andares[n].Nome,
                 x = m.Posicao.X + m.Lado / 2, y = m.Posicao.Y + m.Lado / 2, vida = Math.Max(0, m.Vida), vidaMaxima = Math.Max(m.VidaMaxima, m.Vida)
-            })).OrderBy(c => c.nome == "Dragão" ? 0 : c.nome == "Wyvern" ? 1 : 2).ThenBy(c => (double)c.vida / c.vidaMaxima).Take(8).ToArray(),
-            expedicaoTotal = mundo.Habitantes.Count(h => h.Expedicao),
+            })).OrderBy(c => c.nome == NomeDoChefe(Especie.Dragao) ? 0 : c.nome == NomeDoChefe(Especie.Wyvern) ? 1 : 2).ThenBy(c => (double)c.vida / c.vidaMaxima).Take(8).ToArray(),
+            expedicaoTotal = emExpedicao,
             expedicaoAndar = mundo.Habitantes.FirstOrDefault(h => h.Expedicao)?.AndarDaExpedicao ?? -1,
             capita = mundo.Capita is { } cap ? new { cap.Id, nome = cap.NomeCompleto } : null,
             furiaAcesa = mundo.Habitantes.Any(h => h.Expedicao && h.FuriaAte > mundo.Ciclo),
@@ -120,12 +121,10 @@ static partial class Quadro
         };
     }
 
+    private static string NomeDoChefe(Especie e) => e switch { Especie.Dragao => "Dragão", Especie.Gigante => "Gigante", Especie.Colosso => "Colosso", Especie.Tita => "Titã", _ => "Wyvern" };
+
     // um byte por célula; 255 = ainda não explorada
-    public static byte[] Celulas(Mundo mundo, int andar)
-    {
-        var a = mundo.AndarVisivel(andar);
-        return Celulas(a);
-    }
+    public static byte[] Celulas(Mundo mundo, int andar) => Celulas(mundo.AndarVisivel(andar));
 
     internal static byte[] Celulas(Andar andar)
     {
