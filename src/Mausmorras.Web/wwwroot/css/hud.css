@@ -1,5 +1,4 @@
 /* HUD de cima (js/hud.js): objetivo, selos, números com tendência, legenda em abas, poderes de teste */
-:root{--urg:#ff6b6b;--medio:#e0944a;--bom:#6fd16f}
 #numeros{display:none}
 #hud-numeros{color:var(--apoio);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;flex:1 1 auto;min-width:0}
 #hud-numeros b{color:var(--verde);font-weight:normal}
@@ -9,7 +8,7 @@
 #hud-numeros i.mau{color:var(--urg)}
 #hud-numeros .chip{padding:0 6px;border:1px solid var(--borda);color:var(--texto);white-space:nowrap}
 #hud-numeros .chip[data-acao]{cursor:pointer}
-#hud-numeros .chip[data-acao]:hover{background:#25262e}
+#hud-numeros .chip[data-acao]:hover{background:var(--hover)}
 #hud-numeros .chip.pesq{border-color:#7fe0ff;color:#7fe0ff}
 #hud-numeros .chip.mina{border-color:var(--borda)}
 #hud-numeros .chip.mina.medio{border-color:var(--medio);color:var(--medio)}
