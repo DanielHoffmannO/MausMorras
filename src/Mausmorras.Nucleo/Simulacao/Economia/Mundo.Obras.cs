@@ -44,10 +44,10 @@ public sealed partial class Mundo
     private void ReconhecerObras()
     {
         var mapa = Andares[0].Mapa;
-        TemBiblioteca = Contar(mapa, TipoDeCelula.Biblioteca) > 0;
-        TemEstatua = Contar(mapa, TipoDeCelula.Estatua) > 0;
-        TemCastelo = Contar(mapa, TipoDeCelula.Castelo) > 0;
-        CasasDePedra = Contar(mapa, TipoDeCelula.CasaDePedra) / 4;
+        TemBiblioteca = mapa.Contar(TipoDeCelula.Biblioteca) > 0;
+        TemEstatua = mapa.Contar(TipoDeCelula.Estatua) > 0;
+        TemCastelo = mapa.Contar(TipoDeCelula.Castelo) > 0;
+        CasasDePedra = mapa.Contar(TipoDeCelula.CasaDePedra) / 4;
     }
 
     /// <summary>Quanto cada obra custa e que espaço ocupa: (largura, altura, madeira, tesouro).</summary>

@@ -124,6 +124,15 @@ public sealed partial class Mundo
         return visto;
     }
 
+    /// <summary>As pedras (fora da borda do mapa) que encostam num lugar que se alcança andando, em ordem de coluna e linha.</summary>
+    private static IEnumerable<Posicao> PedrasAoAlcance(MapaDaMasmorra mapa, HashSet<Posicao> alcancaveis)
+    {
+        for (var x = 1; x < mapa.Largura - 1; x++)
+            for (var y = 1; y < mapa.Altura - 1; y++)
+                if (mapa[x, y] == TipoDeCelula.Pedra && Lados.Any(l => alcancaveis.Contains(new Posicao(x + l.X, y + l.Y))))
+                    yield return new Posicao(x, y);
+    }
+
     // --- masmorras ----------------------------------------------------------------------------
 
     /// <summary>Um andar de caverna: o gerador marca uma escada por andar; no último não há pra onde descer (vira chão). A chegada leva a saída pra vila.</summary>

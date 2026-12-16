@@ -18,7 +18,7 @@ public sealed partial class Mundo
     private void DesenharPaisagem()
     {
         var vila = Andares[0];
-        if (Contar(vila.Mapa, TipoDeCelula.Estrada) > 0) { AbrirMinas(vila); AbrirPantanos(vila); return; }
+        if (vila.Mapa.Contar(TipoDeCelula.Estrada) > 0) { AbrirMinas(vila); AbrirPantanos(vila); return; }
 
         CavarRio(vila);
         foreach (var entrada in vila.Descidas.Keys.OrderBy(e => Distancia(e, vila.Chegada))) AbrirEstrada(vila, entrada);
@@ -41,17 +41,12 @@ public sealed partial class Mundo
     /// </summary>
     private void AbrirMinas(Andar vila)
     {
-        _minas = Contar(vila.Mapa, TipoDeCelula.Mina);
+        _minas = vila.Mapa.Contar(TipoDeCelula.Mina);
         if (_minas > 0 || _depositosIniciados) { ReconciliarDepositos(vila); return; } // com depósitos salvos, mina esgotada não reabre sozinha
 
         var mapa = vila.Mapa;
         var alcancaveis = CalcularAlcancaveis(mapa, vila.Chegada);
-        var candidatas = new List<Posicao>();
-        for (var x = 1; x < mapa.Largura - 1; x++)
-            for (var y = 1; y < mapa.Altura - 1; y++)
-                if (mapa[x, y] == TipoDeCelula.Pedra && Lados.Any(l => alcancaveis.Contains(new Posicao(x + l.X, y + l.Y)))
-                    && !PertoDeCidade(new Posicao(x, y)) && Distancia(new Posicao(x, y), vila.Chegada) > 25)
-                    candidatas.Add(new Posicao(x, y));
+        var candidatas = PedrasAoAlcance(mapa, alcancaveis).Where(p => !PertoDeCidade(p) && Distancia(p, vila.Chegada) > 25).ToList();
 
         var abertas = new List<Posicao>();
         for (var t = 0; t < candidatas.Count * 2 && abertas.Count < MinasNasSerras; t++)
@@ -76,7 +71,7 @@ public sealed partial class Mundo
     private void AbrirPantanos(Andar vila)
     {
         var mapa = vila.Mapa;
-        Pantanos = Contar(mapa, TipoDeCelula.Brejo) > 0 ? 1 : 0;
+        Pantanos = mapa.Contar(TipoDeCelula.Brejo) > 0 ? 1 : 0;
         if (Pantanos > 0) return;
 
         var feitos = new List<Posicao>();
@@ -112,15 +107,6 @@ public sealed partial class Mundo
     private int _minas;
     public int Minas => _minas;
     private const double PorcaoDeMineradores = 0.06;
-
-    private static int Contar(MapaDaMasmorra mapa, TipoDeCelula tipo)
-    {
-        var total = 0;
-        for (var x = 0; x < mapa.Largura; x++)
-            for (var y = 0; y < mapa.Altura; y++)
-                if (mapa[x, y] == tipo) total++;
-        return total;
-    }
 
     private static bool TerrenoNatural(TipoDeCelula c) => c is TipoDeCelula.Grama or TipoDeCelula.Terra or TipoDeCelula.Arvore
         or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.Pedra;
@@ -302,7 +288,7 @@ public sealed partial class Mundo
     private void ReporTesouroDasRuinas()
     {
         var mapa = Andares[0].Mapa;
-        if (_random.Next(4) != 0 || Contar(mapa, TipoDeCelula.Bau) >= RuinasNaMata + _tesourosDeBioma.Count) return;
+        if (_random.Next(4) != 0 || mapa.Contar(TipoDeCelula.Bau) >= RuinasNaMata + _tesourosDeBioma.Count) return;
 
         var cantos = new List<Posicao>();
         for (var x = 1; x < LarguraDaVila - 1; x++)

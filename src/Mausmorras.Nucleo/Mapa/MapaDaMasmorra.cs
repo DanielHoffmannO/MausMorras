@@ -62,6 +62,16 @@ public sealed class MapaDaMasmorra
         }
     }
 
+    /// <summary>Quantas células são do tipo <paramref name="tipo"/>.</summary>
+    public int Contar(TipoDeCelula tipo)
+    {
+        var total = 0;
+        for (var x = 0; x < Largura; x++)
+            for (var y = 0; y < Altura; y++)
+                if (this[x, y] == tipo) total++;
+        return total;
+    }
+
     public bool DentroDosLimites(int x, int y) => x >= 0 && x < Largura && y >= 0 && y < Altura;
 
     public bool EhCaminhavel(int x, int y) => DentroDosLimites(x, y) && _passavel[y * Largura + x] != 0;

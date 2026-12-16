@@ -49,6 +49,14 @@ public sealed partial class Mundo
         return Math.Max(3000, (int)((MinerioBase + distancia * MinerioPorPasso) * fator) / 100 * 100);
     }
 
+    /// <summary>Um depósito de minério na célula <paramref name="p"/>, com a riqueza que a distância até a praça dá (sorteia a variação).</summary>
+    private Deposito NovoDeposito(Posicao p, Posicao praca, EstadoDeDeposito estado)
+    {
+        var d = new Deposito { Id = _proximoDeposito++, X = p.X, Y = p.Y, Tipo = TipoDeDeposito.Minerio, Estado = estado };
+        d.Inicial = d.Restante = RiquezaDoDeposito(Distancia(p, praca));
+        return d;
+    }
+
     internal string NomeDoDeposito(Deposito d)
     {
         var c = Andares[0].Chegada;
@@ -72,11 +80,7 @@ public sealed partial class Mundo
         for (var x = 1; x < mapa.Largura - 1; x++)
             for (var y = 1; y < mapa.Altura - 1; y++)
                 if (mapa[x, y] == TipoDeCelula.Mina && !_depositoNaCelula.ContainsKey(ChaveDeCelula(x, y)))
-                {
-                    var d = new Deposito { Id = _proximoDeposito++, X = x, Y = y, Tipo = TipoDeDeposito.Minerio, Estado = EstadoDeDeposito.Aberto };
-                    d.Inicial = d.Restante = RiquezaDoDeposito(Distancia(d.Posicao, vila.Chegada));
-                    Registrar(d);
-                }
+                    Registrar(NovoDeposito(new Posicao(x, y), vila.Chegada, EstadoDeDeposito.Aberto));
         _minas = _depositos.Count(d => d.Estado == EstadoDeDeposito.Aberto);
         AjustarTodosOsVeios(); // mundo atual e save antigo: a jazida aparece conforme o que resta
         if (_depositosIniciados) return;
@@ -103,14 +107,11 @@ public sealed partial class Mundo
         var mapa = vila.Mapa;
         var alcancaveis = CalcularAlcancaveis(mapa, vila.Chegada);
         var candidatas = new List<(Posicao P, int D)>();
-        for (var x = 1; x < mapa.Largura - 1; x++)
-            for (var y = 1; y < mapa.Altura - 1; y++)
-                if (mapa[x, y] == TipoDeCelula.Pedra && Lados.Any(l => alcancaveis.Contains(new Posicao(x + l.X, y + l.Y))))
-                {
-                    var p = new Posicao(x, y);
-                    var dist = Distancia(p, vila.Chegada);
-                    if (dist >= distanciaMinima && !PertoDeCidade(p)) candidatas.Add((p, dist));
-                }
+        foreach (var p in PedrasAoAlcance(mapa, alcancaveis))
+        {
+            var dist = Distancia(p, vila.Chegada);
+            if (dist >= distanciaMinima && !PertoDeCidade(p)) candidatas.Add((p, dist));
+        }
         if (candidatas.Count == 0) return;
 
         var maisLonge = candidatas.Max(c => c.D);
@@ -121,10 +122,7 @@ public sealed partial class Mundo
             var faixa = candidatas.Where(c => c.D >= distanciaMinima + i * passo && c.D < distanciaMinima + (i + 2) * passo && Livre(c)).ToList();
             if (faixa.Count == 0) faixa = candidatas.Where(Livre).ToList();
             if (faixa.Count == 0) break;
-            var (p, dist) = faixa[_sorteioDeDepositos.Next(faixa.Count)];
-            var d = new Deposito { Id = _proximoDeposito++, X = p.X, Y = p.Y, Tipo = TipoDeDeposito.Minerio, Estado = EstadoDeDeposito.Oculto };
-            d.Inicial = d.Restante = RiquezaDoDeposito(dist);
-            Registrar(d);
+            Registrar(NovoDeposito(faixa[_sorteioDeDepositos.Next(faixa.Count)].P, vila.Chegada, EstadoDeDeposito.Oculto));
         }
     }
 
