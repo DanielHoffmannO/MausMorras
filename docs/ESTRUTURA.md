@@ -56,7 +56,7 @@ src/
     Provas.cs               provas do cliente (--teste)
 
   Mausmorras.Testes/        as provas (console, [Prova] descoberta por reflexão); fora da imagem do jogo
-    Programa.cs, Teste.cs, Prova.cs, Ajudas.cs   entrada, executor, atributo, atalhos das provas (avançar N ciclos, save em JSON)
+    Programa.cs, Teste.cs, Prova.cs, Ajudas.cs   entrada, executor, atributo, atalhos das provas (avançar N ciclos, save em JSON, gzip, contar bioma, posições do mapa)
     Simulacao/              uma prova por assunto do jogo
     Persistencia/           save, formato antigo (referencia/ embutida), save sem travar
     Rede/                   quadro, mapa na rede, HUD

@@ -105,7 +105,7 @@ Enums guardam número explícito. Regras:
 - `Relogio.Executar`: todo comando novo do jogador é um `case` aqui (ainda lista central). O terminal manda o mesmo json, então um comando novo só precisa de um item no menu em `Mausmorras.Aplicativo/Interface.Ordens.cs` (e de nada se o terminal não precisar dele).
 - `Mundo.cs` (`Avancar`) e `Mundo.Tempo.cs`: ganchos do ciclo e do dia (uma linha cada, mas no mesmo lugar).
 - `wwwroot/js/painel/painel.js` e `js/mapa/clima.js`: painel e clima ainda são arquivos únicos.
-- `js/nucleo/dados.js`: `OFICIOS`, `PRESAS`, `EFEITOS`, `CLIMAS`, `MODOS`, `PODERES` ainda são listas por posição.
+- `js/nucleo/dados.js`: `OFICIOS`, `PRESAS`, `EFEITOS`, `CLIMAS`, `MODOS`, `PODERES` ainda são listas por posição. `CONSTRUCOES`, `DEMOLIVEL` e `PRECO_DEMOLIR` (menu do botão direito) também são lidas pelo terminal (`Mausmorras.Aplicativo/Dados.cs`), então só se mudam ali; os preços da fúria, da bênção e do reforço o terminal lê de `Mundo` (`PrecoDaFuria`, `PrecoDaBencao`, `PrecoDoReforco`), e `menu.js` ainda tem cópia deles.
 - Enums `Oficio`, `Caca`, `Bioma`, `Estacao` continuam com valores implícitos (acrescentar só no fim); os que vão no save ou na rede devem ganhar número explícito quando alguém mexer neles.
 - Campos antigos do `Salvo` (congelados) e seus restauradores no construtor de `Mundo`; migrar os outros módulos para `Extras` é opcional e pode ser feito um a um.
 - O tamanho do corpo dos monstros grandes (`Combate/Mundo.Corpos.cs`) e a cor/nome ainda estão em lugares diferentes (servidor e cliente).
