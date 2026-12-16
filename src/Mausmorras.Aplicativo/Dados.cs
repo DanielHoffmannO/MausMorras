@@ -14,6 +14,10 @@ sealed partial class Dados
     public List<(char Letra, int Cor, string Nome)> Presas { get; } = new();
     /// <summary>As obras do menu "construir": rótulo (com o preço) e o tipo do comando.</summary>
     public List<(string Rotulo, string Tipo)> Obras { get; } = new();
+    /// <summary>O que cada construção faz (por número da célula), para o menu de ordens.</summary>
+    public Dictionary<int, string> Construcoes { get; } = new();
+    /// <summary>As construções que a ordem "demolir" derruba (número da célula): o que se lê no aviso e quanta madeira volta.</summary>
+    public Dictionary<int, (string Nome, int Madeira)> Demolivel { get; } = new();
 
     public static Dados Carregar()
     {
@@ -54,6 +58,9 @@ sealed partial class Dados
     private void LerBase(string js)
     {
         HashSet<string>? lotes = null;
+        if (Regex.Match(js, @"const CONSTRUCOES = \{(.*?)\};", RegexOptions.Singleline) is { Success: true } construcoes)
+            foreach (Match m in Regex.Matches(construcoes.Groups[1].Value, @"(\d+):'([^']*)'")) Construcoes[int.Parse(m.Groups[1].Value)] = m.Groups[2].Value;
+        var nomesDemolivel = new Dictionary<int, string>();
         foreach (var linha in js.Split('\n'))
         {
             if (linha.StartsWith("const OFICIOS"))
@@ -62,6 +69,10 @@ sealed partial class Dados
                 foreach (Match m in Regex.Matches(linha, @"\['(.)','(#[0-9a-fA-F]{6})','([^']+)'")) Presas.Add((m.Groups[1].Value[0], Cor(m.Groups[2].Value), m.Groups[3].Value));
             else if (linha.StartsWith("const MODOS"))
                 foreach (Match m in Regex.Matches(linha, @"\['([^']+)','([a-z]+)'\]")) Obras.Add((m.Groups[1].Value, m.Groups[2].Value));
+            else if (linha.StartsWith("const DEMOLIVEL"))
+                foreach (Match m in Regex.Matches(linha, @"(\d+):'([^']+)'")) nomesDemolivel[int.Parse(m.Groups[1].Value)] = m.Groups[2].Value;
+            else if (linha.StartsWith("const PRECO_DEMOLIR"))
+                foreach (Match m in Regex.Matches(linha, @"(\d+):(\d+)")) Demolivel[int.Parse(m.Groups[1].Value)] = (nomesDemolivel[int.Parse(m.Groups[1].Value)], int.Parse(m.Groups[2].Value));
             else if (linha.StartsWith("const LOTES"))
                 lotes = Regex.Matches(linha, @"(\w+):\[").Select(m => m.Groups[1].Value).ToHashSet();
         }

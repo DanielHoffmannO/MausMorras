@@ -113,16 +113,7 @@ public sealed partial class Mundo
         }
     }
 
-    private static HashSet<Posicao> CalcularAlcancaveis(MapaDaMasmorra mapa, Posicao origem)
-    {
-        var visto = new HashSet<Posicao> { origem };
-        var fila = new Queue<Posicao>();
-        fila.Enqueue(origem);
-        while (fila.TryDequeue(out var p))
-            foreach (var n in Lados.Select(lado => p + lado))
-                if (mapa.EhCaminhavel(n) && visto.Add(n)) fila.Enqueue(n);
-        return visto;
-    }
+    private static HashSet<Posicao> CalcularAlcancaveis(MapaDaMasmorra mapa, Posicao origem) => ConectividadeDeMapa.CalcularAlcancaveis(mapa, origem);
 
     /// <summary>As pedras (fora da borda do mapa) que encostam num lugar que se alcança andando, em ordem de coluna e linha.</summary>
     private static IEnumerable<Posicao> PedrasAoAlcance(MapaDaMasmorra mapa, HashSet<Posicao> alcancaveis)

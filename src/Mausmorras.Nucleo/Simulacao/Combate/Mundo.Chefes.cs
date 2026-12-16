@@ -3,7 +3,8 @@ namespace Mausmorras.Nucleo.Simulacao;
 /// <summary>O que o jogador pode fazer contra os chefes: escolher a quem enfrentar, dar fúria às guerreiras ou chamá-las de volta.</summary>
 public sealed partial class Mundo
 {
-    private const int PrecoDaFuria = 300, CiclosDeFuria = 400;
+    internal const int PrecoDaFuria = 300; // o terminal mostra o mesmo preço
+    private const int CiclosDeFuria = 400;
 
     public void MandarExpedicao(int andar)
     {

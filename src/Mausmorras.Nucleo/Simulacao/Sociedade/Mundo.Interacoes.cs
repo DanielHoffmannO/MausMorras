@@ -5,7 +5,8 @@ namespace Mausmorras.Nucleo.Simulacao;
 /// <summary>Diplomacia com as vizinhas e ações nos lugares da vila (templo, torres).</summary>
 public sealed partial class Mundo
 {
-    private const int PrecoDaAlianca = 150, PrecoDaBencao = 120, PrecoDoReforco = 60;
+    private const int PrecoDaAlianca = 150;
+    internal const int PrecoDaBencao = 120, PrecoDoReforco = 60; // o terminal mostra os mesmos preços
 
     private long _bencaoAte;
 

@@ -1,16 +1,7 @@
 // Menu do botão direito (no celular, toque longo). Itens em grupos (Ordens, Informação, Construir, Câmera), com atalho à direita.
 // Ordens que mudam o mundo vão ao servidor: ordem, grupoordem, expedicao, furia, construir, foco, oficio, conversar, lugar
 // e as do módulo Simulacao/Comandos/Mundo.AcoesMenu.cs (praca, descansar, guardar, posto, demolir). O resto é só do navegador.
-const CONSTRUCOES = {
-  12:'Abriga moradores.', 21:'Dá comida à vila.', 22:'Defende a vila contra invasores.', 23:'Atira nos invasores que chegam perto.',
-  24:'Cuida de quem está ferido.', 25:'Oficina de armas e armaduras.', 26:'Lugar de descanso e conversa.', 27:'Cura a vila com uma bênção (uma vez por dia).',
-  36:'Lugar de treino e de combate.', 37:'Lugar de troca com mercadores.', 42:'Guarda livros e abre pesquisas.', 43:'Estátua que honra a vila.',
-  44:'O castelo marca uma nova era da vila.', 45:'Casa mais forte, de pedra.', 46:'Mina de pedra e minérios.', 50:'Píer para pescar e atracar barcos.'
-};
-// só estas caem com "demolir" (o servidor confere de novo): casa, casa de pedra, lavoura e torre solta; e quanta madeira volta
-const DEMOLIVEL = {12:'a casa', 45:'a casa de pedra', 21:'a lavoura', 23:'a torre'};
-const PRECO_DEMOLIR = {12:15, 45:20, 21:10, 23:40};
-const MENU_TROPAS = 5, PRECO_FURIA = 300, PRECO_BENCAO = 120;
+const MENU_TROPAS = 5, PRECO_FURIA = 300, PRECO_BENCAO = 120; // os preços são os de Mundo.PrecoDaFuria e Mundo.PrecoDaBencao
 let menuCtx = null, toqueLongo = null;
 function fecharMenu(){ if (!menuCtx) return false; menuCtx.remove(); menuCtx = null; return true; }
 const selecionados = () => grupo.size ? [...grupo] : seguido ? [seguido] : [];

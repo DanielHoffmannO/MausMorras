@@ -1,21 +1,11 @@
 using System.Text.Json;
+using Mausmorras.Nucleo.Simulacao;
 
 namespace Mausmorras.Aplicativo;
 
 /// <summary>As ordens do menu do botão direito do navegador (js/menu/menu.js), como itens de teclado sobre o ponto do cursor.</summary>
 sealed partial class Interface
 {
-    // preços só para mostrar (o servidor cobra e confere): os mesmos de js/menu/menu.js
-    private const int PrecoFuria = 300, PrecoBencao = 120;
-    private static readonly Dictionary<int, string> Construcoes = new()
-    {
-        [12] = "Abriga moradores.", [21] = "Dá comida à vila.", [22] = "Defende a vila contra invasores.", [23] = "Atira nos invasores que chegam perto.",
-        [24] = "Cuida de quem está ferido.", [25] = "Oficina de armas e armaduras.", [26] = "Lugar de descanso e conversa.", [27] = "Cura a vila com uma bênção (uma vez por dia).",
-        [36] = "Lugar de treino e de combate.", [37] = "Lugar de troca com mercadores.", [42] = "Guarda livros e abre pesquisas.", [43] = "Estátua que honra a vila.",
-        [44] = "O castelo marca uma nova era da vila.", [45] = "Casa mais forte, de pedra.", [46] = "Mina de pedra e minérios.", [50] = "Píer para pescar e atracar barcos."
-    };
-    private static readonly Dictionary<int, (string Nome, int Madeira)> Demolivel = new() { [12] = ("a casa", 15), [45] = ("a casa de pedra", 20), [21] = ("a lavoura", 10), [23] = ("a torre", 40) };
-
     private List<int> Selecionados() => _grupo.Count > 0 ? [.. _grupo] : _seguido != 0 ? [_seguido] : [];
 
     private void MandarSelecionados(int x, int y)
@@ -68,8 +58,8 @@ sealed partial class Interface
             Pôr(new Item(expedicaoTotal > 0 ? "expedição já em marcha" : "mandar a expedição (elite)", () => Enviar(new { cmd = "expedicao", andar }), Desligado: expedicaoTotal > 0, Dica: "manda a elite descansada enfrentar os chefes deste lugar"),
                 new Item($"mandar as {(perto.Count > 0 ? perto.Count : 5)} guerreiras mais perto", () => Enviar(new { cmd = "grupoordem", ids = string.Join(",", perto.Select(g => g.Id)), x = cx, y = cy }), Desligado: perto.Count == 0, Dica: perto.Count == 0 ? "nenhuma guerreira livre neste andar" : ""),
                 Mandar($"caçar: mandar {nomeGrupo} até lá", cx, cy),
-                new Item($"fúria de batalha · {PrecoFuria}", () => Enviar(new { cmd = "furia" }), Desligado: expedicaoTotal == 0 || tesouro < PrecoFuria,
-                    Dica: expedicaoTotal == 0 ? "só vale com a expedição em marcha" : tesouro < PrecoFuria ? "falta tesouro" : "cura a expedição e a deixa mais forte", Aviso: $"Gastar {PrecoFuria} de tesouro na fúria de batalha da expedição?"));
+                new Item($"fúria de batalha · {Mundo.PrecoDaFuria}", () => Enviar(new { cmd = "furia" }), Desligado: expedicaoTotal == 0 || tesouro < Mundo.PrecoDaFuria,
+                    Dica: expedicaoTotal == 0 ? "só vale com a expedição em marcha" : tesouro < Mundo.PrecoDaFuria ? "falta tesouro" : "cura a expedição e a deixa mais forte", Aviso: $"Gastar {Mundo.PrecoDaFuria} de tesouro na fúria de batalha da expedição?"));
         }
         else if (morador is not null)
         {
@@ -97,18 +87,18 @@ sealed partial class Interface
             cab.Add("A vila foge e apaga sozinha; água e pedra seguram as chamas. Fique longe.");
             Pôr(Mandar($"mandar {nomeGrupo} para lá", x, y));
         }
-        else if (Construcoes.TryGetValue(v, out var descricao) && andar == 0)
+        else if (_dados.Construcoes.TryGetValue(v, out var descricao) && andar == 0)
         {
             cab.Add(_dados.NomeDaCelula(v));
             cab.Add(descricao);
             var reforcada = q.Lista("reforcadas").Any(r => r.Item(0) == x && r.Item(1) == y);
-            Pôr(v == 23 ? new Item(reforcada ? "torre já reforçada" : "reforçar · 60 de madeira", () => Enviar(new { cmd = "lugar", acao = "reforcar", x, y }), Desligado: reforcada) : null,
-                v == 27 ? new Item($"abençoar · {PrecoBencao} de tesouro", () => Enviar(new { cmd = "lugar", acao = "bencao", x, y }), Desligado: !q.Bool("bencaoPronta") || tesouro < PrecoBencao,
-                    Dica: !q.Bool("bencaoPronta") ? "já abençoou hoje" : tesouro < PrecoBencao ? "falta tesouro" : "", Aviso: $"Gastar {PrecoBencao} de tesouro na bênção do templo?") : null,
+            Pôr(v == 23 ? new Item(reforcada ? "torre já reforçada" : $"reforçar · {Mundo.PrecoDoReforco} de madeira", () => Enviar(new { cmd = "lugar", acao = "reforcar", x, y }), Desligado: reforcada) : null,
+                v == 27 ? new Item($"abençoar · {Mundo.PrecoDaBencao} de tesouro", () => Enviar(new { cmd = "lugar", acao = "bencao", x, y }), Desligado: !q.Bool("bencaoPronta") || tesouro < Mundo.PrecoDaBencao,
+                    Dica: !q.Bool("bencaoPronta") ? "já abençoou hoje" : tesouro < Mundo.PrecoDaBencao ? "falta tesouro" : "", Aviso: $"Gastar {Mundo.PrecoDaBencao} de tesouro na bênção do templo?") : null,
                 v == 21 ? colheita : null,
                 Mandar($"mandar {nomeGrupo} para lá", x, y),
                 posto,
-                Demolivel.TryGetValue(v, out var dem) ? new Item($"demolir · devolve {dem.Madeira} de madeira", () => Enviar(new { cmd = "demolir", x, y }), Dica: "só casas, lavouras e torres soltas", Aviso: $"Demolir {dem.Nome}? Devolve {dem.Madeira} de madeira; o resto se perde.") : null);
+                _dados.Demolivel.TryGetValue(v, out var dem) ? new Item($"demolir · devolve {dem.Madeira} de madeira", () => Enviar(new { cmd = "demolir", x, y }), Dica: "só casas, lavouras e torres soltas", Aviso: $"Demolir {dem.Nome}? Devolve {dem.Madeira} de madeira; o resto se perde.") : null);
             var perto = e.Gente.Where(g => g.Andar == andar && Math.Abs(g.X - x) <= 8 && Math.Abs(g.Y - y) <= 8).Take(8).Select(g => $"{g.Nome} · {g.Acao}").ToList();
             Pôr(new Item("ver quem está por perto", Sub: new Janela("Por perto", perto.Count > 0 ? perto : ["ninguém por perto agora"], [])));
         }

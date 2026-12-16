@@ -45,30 +45,26 @@ internal static class ConectividadeDeMapa
     {
         if (random.Next(2) == 0)
         {
-            EscavarHorizontal(mapa, de.X, para.X, de.Y, largura, random, permitirEscombros);
-            EscavarVertical(mapa, de.Y, para.Y, para.X, largura, random, permitirEscombros);
+            Escavar(mapa, horizontal: true, de.X, para.X, de.Y, largura, random, permitirEscombros);
+            Escavar(mapa, horizontal: false, de.Y, para.Y, para.X, largura, random, permitirEscombros);
         }
         else
         {
-            EscavarVertical(mapa, de.Y, para.Y, de.X, largura, random, permitirEscombros);
-            EscavarHorizontal(mapa, de.X, para.X, para.Y, largura, random, permitirEscombros);
+            Escavar(mapa, horizontal: false, de.Y, para.Y, de.X, largura, random, permitirEscombros);
+            Escavar(mapa, horizontal: true, de.X, para.X, para.Y, largura, random, permitirEscombros);
         }
     }
 
-    private static void EscavarHorizontal(MapaDaMasmorra mapa, int x1, int x2, int y, int largura, Random random, bool permitirEscombros)
+    /// <summary>Um trecho reto do corredor, de <paramref name="a1"/> a <paramref name="a2"/> ao longo do eixo (x se horizontal) e centrado em <paramref name="fixo"/> no outro.</summary>
+    private static void Escavar(MapaDaMasmorra mapa, bool horizontal, int a1, int a2, int fixo, int largura, Random random, bool permitirEscombros)
     {
         var metade = largura / 2;
-        for (var x = Math.Min(x1, x2); x <= Math.Max(x1, x2); x++)
-            for (var oy = -metade; oy < largura - metade; oy++)
-                mapa[x, y + oy] = EscolherCelulaDoCorredor(oy, random, permitirEscombros);
-    }
-
-    private static void EscavarVertical(MapaDaMasmorra mapa, int y1, int y2, int x, int largura, Random random, bool permitirEscombros)
-    {
-        var metade = largura / 2;
-        for (var y = Math.Min(y1, y2); y <= Math.Max(y1, y2); y++)
-            for (var ox = -metade; ox < largura - metade; ox++)
-                mapa[x + ox, y] = EscolherCelulaDoCorredor(ox, random, permitirEscombros);
+        for (var a = Math.Min(a1, a2); a <= Math.Max(a1, a2); a++)
+            for (var lado = -metade; lado < largura - metade; lado++)
+            {
+                var celula = EscolherCelulaDoCorredor(lado, random, permitirEscombros);
+                if (horizontal) mapa[a, fixo + lado] = celula; else mapa[fixo + lado, a] = celula;
+            }
     }
 
     private static TipoDeCelula EscolherCelulaDoCorredor(int offsetLateral, Random random, bool permitirEscombros)
