@@ -155,13 +155,13 @@ static partial class Teste
         for (var n = 3; n < 7; n++) if (!salvo.Pesquisado(n)) throw new Exception($"pesquisas2: o save não guardou {Mundo.Pesquisas[n].Nome}");
         if (!salvo.Pesquisado(0)) throw new Exception("pesquisas2: o save perdeu os arados");
         if (salvo.AlcanceDeTiroDasTorres <= torreAntes) throw new Exception("pesquisas2: o efeito dos arcos não voltou com o save");
-        var json = JsonNode.Parse(bytes)!.AsObject();
+        var json = Ajudas.SalvoComoJson(bytes);
         if (json["Extras"]?["pesquisas2"] is null) throw new Exception("pesquisas2: o save não tem o módulo");
         SemModulo(json, "pesquisas2");
-        var semModulo = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()), 6);
+        var semModulo = Ajudas.CarregarJson(json, 6);
         for (var n = 3; n < 7; n++) if (semModulo.Pesquisado(n)) throw new Exception("pesquisas2: save antigo veio com pesquisa nova pronta");
         if (!semModulo.Pesquisado(0) || semModulo.AlcanceDeTiroDasTorres != torreAntes) throw new Exception("pesquisas2: save antigo veio sujo");
-        for (var i = 0; i < 200; i++) semModulo.Avancar();
+        semModulo.Avancar(200);
         if (!salvo.Salvar().AsSpan().SequenceEqual(Mundo.Carregar(salvo.Salvar(), 7).Salvar())) throw new Exception("pesquisas2: o save com pesquisas não volta igual");
 
         // --- a vila não fica mais fraca e a invasão continua do mesmo tamanho ---

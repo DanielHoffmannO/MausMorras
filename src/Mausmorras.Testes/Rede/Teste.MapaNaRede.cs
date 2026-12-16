@@ -58,7 +58,7 @@ static partial class Teste
     private static void ProvarMapaSoPorMudancas()
     {
         var m = new Mundo(42, 400, 280);
-        for (var i = 0; i < 40; i++) m.Avancar();
+        m.Avancar(40);
         var cache = new CacheDoMapa();
         var visao = new Visao();
         var cliente = new Dictionary<int, byte[]>();

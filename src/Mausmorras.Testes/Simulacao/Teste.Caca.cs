@@ -13,9 +13,9 @@ static partial class Teste
         if (mundo.Cacadas == 0) throw new Exception("caça: ninguém chegou a abater um bicho");
         Console.WriteLine($"caça ok · cervos {mundo.Presas.Count(p => p.Tipo == Caca.Cervo)} javalis {mundo.Presas.Count(p => p.Tipo == Caca.Javali)} · abatidos {mundo.Cacadas}");
 
-        var antigo = System.Text.Json.Nodes.JsonNode.Parse(mundo.Salvar())!.AsObject();
+        var antigo = Ajudas.SalvoComoJson(mundo);
         antigo.Remove("Presas");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 3);
+        var velho = Ajudas.CarregarJson(antigo, 3);
         velho.Avancar();
         if (velho.Presas.Count == 0) throw new Exception("caça: save antigo não ganhou bichos");
     }

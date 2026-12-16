@@ -11,7 +11,7 @@ static partial class Teste
     private static void ProvarQuadro()
     {
         var mundo = new Mundo(13, 400, 280);
-        for (var i = 0; i < 200; i++) mundo.Avancar();
+        mundo.Avancar(200);
         var nomes = Quadro.NomesDosCampos.ToList();
         if (!nomes.Contains("evento")) throw new Exception("quadro: o campo 'evento' não foi descoberto");
         using var json = JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(Quadro.De(mundo, 0, null, 1, true), JsonSerializerOptions.Web));

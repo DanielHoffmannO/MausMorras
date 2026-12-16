@@ -102,7 +102,7 @@ static partial class Teste
             g.Posicao = new Posicao(OX + 10, OY + 11); g.Vida = 3; g.Voltando = false; inimigo.Posicao = new Posicao(OX + 11, OY + 11);
             m.ForcarLutaParaTeste(g, inimigo);
         }
-        if (m.Recuos == 0 || Math.Abs(g.Posicao.X - inimigo.Posicao.X) + Math.Abs(g.Posicao.Y - inimigo.Posicao.Y) < 2 || !g.Voltando) throw new Exception("luta: não recuou com a vida baixa");
+        if (m.Recuos == 0 || Posicao.Distancia(g.Posicao, inimigo.Posicao) < 2 || !g.Voltando) throw new Exception("luta: não recuou com a vida baixa");
 
         // o mundo segue estável: mesma semente com e sem as ações; a vila não pode ficar pior
         const int CiclosDeComparacao = 4800;

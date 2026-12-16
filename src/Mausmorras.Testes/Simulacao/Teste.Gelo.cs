@@ -45,27 +45,14 @@ static partial class Teste
 
         // save antigo: sem a gruta, ela é aberta ao carregar
         var base0 = new Mundo(7);
-        var no = System.Text.Json.Nodes.JsonNode.Parse(base0.Salvar())!;
-        var lista = no["Andares"]!.AsArray();
-        var boca = base0.BocaDoGelo!.Value;
-        foreach (var chave in new[] { "Andares", "Monstros", "Acampamentos" })
-            for (var k = 0; k < 6; k++) no[chave]!.AsArray().RemoveAt(no[chave]!.AsArray().Count - 1);
-        var descidas = lista[0]!["Descidas"]!.AsArray();
-        for (var k = descidas.Count - 1; k >= 0; k--)
-            if (descidas[k]!["Posicao"]!["X"]!.GetValue<int>() == boca.X && descidas[k]!["Posicao"]!["Y"]!.GetValue<int>() == boca.Y) descidas.RemoveAt(k);
-        var bocaLava = base0.BocaDaLava!.Value; // o vulcão também sai (os 3 últimos andares a mais)
-        for (var k = descidas.Count - 1; k >= 0; k--)
-            if (descidas[k]!["Posicao"]!["X"]!.GetValue<int>() == bocaLava.X && descidas[k]!["Posicao"]!["Y"]!.GetValue<int>() == bocaLava.Y) descidas.RemoveAt(k);
-        var celulas = Convert.FromBase64String(lista[0]!["Celulas"]!.GetValue<string>());
-        celulas[bocaLava.Y * Mundo.LarguraPadrao + bocaLava.X] = (byte)TipoDeCelula.Grama;
-        celulas[boca.Y * Mundo.LarguraPadrao + boca.X] = (byte)TipoDeCelula.Grama;
-        lista[0]!["Celulas"] = Convert.ToBase64String(celulas);
+        var no = Ajudas.SalvoComoJson(base0);
+        Ajudas.TirarMasmorraDoSave(no, 6, base0.BocaDoGelo!.Value, base0.BocaDaLava!.Value); // o vulcão também sai (os 3 últimos andares a mais)
         if (Contar(base0.Andares.First(a => a.Masmorra == Mundo.MasmorraDoGelo).Mapa, TipoDeCelula.Cogumelo) != 0) throw new Exception("gelo: cogumelo na gruta nova");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 3);
+        var velho = Ajudas.CarregarJson(no, 3);
         if (velho.Andares.Count(a => a.Masmorra == Mundo.MasmorraDoGelo) != 3) throw new Exception("gelo: save antigo não ganhou a gruta");
         if (!velho.GeloAlcancavel()) throw new Exception("gelo: save antigo ficou com a gruta inalcançável");
         if (velho.Monstros.Count != velho.Andares.Count) throw new Exception("gelo: save antigo com monstros desalinhados");
-        for (var i = 0; i < 200; i++) velho.Avancar();
+        velho.Avancar(200);
         // e a gruta sobrevive ao ciclo de salvar e carregar
         var de = Mundo.Carregar(velho.Salvar(), 4);
         if (de.Andares.Count != velho.Andares.Count || !de.Salvar().AsSpan().SequenceEqual(velho.Salvar())) throw new Exception("gelo: o save com a gruta não volta igual");

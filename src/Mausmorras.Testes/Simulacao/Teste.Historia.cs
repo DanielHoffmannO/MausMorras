@@ -13,10 +13,10 @@ static partial class Teste
         m.PassarDiasParaTeste(Mundo.DiasDeHistoria + 30);
         if (m.Historia.Count != Mundo.DiasDeHistoria) throw new Exception("história: lista sem limite");
         if (m.Historia.Zip(m.Historia.Skip(1)).Any(p => p.Second.Dia <= p.First.Dia)) throw new Exception("história: dias fora de ordem");
-        var json = System.Text.Json.Nodes.JsonNode.Parse(m.Salvar())!.AsObject();
+        var json = Ajudas.SalvoComoJson(m);
         if (json["Historia"] is not System.Text.Json.Nodes.JsonArray lista || lista.Count != Mundo.DiasDeHistoria) throw new Exception("história: não foi para o save");
         json.Remove("Historia");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()), 4);
+        var velho = Ajudas.CarregarJson(json, 4);
         if (velho.Historia.Count != 0) throw new Exception("história: save antigo trouxe dias");
         var novo = Mundo.Carregar(m.Salvar(), 4);
         if (novo.Historia.Count != Mundo.DiasDeHistoria || novo.Historia[^1] != m.Historia[^1]) throw new Exception("história: não voltou do save");

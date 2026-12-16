@@ -133,7 +133,7 @@ static partial class Teste
         mapa[centro.X + 1, centro.Y + 1] = TipoDeCelula.Pedra; // mundo mudou entre o save e a carga
         var de2 = Mundo.Carregar(m.Salvar(), 5);
         foreach (var b in de2.Monstros[0]) if (b.Lado > 1 && !de2.Cabe(de2.Andares[0], b.Posicao, b.Lado)) throw new Exception("corpos: monstro carregado em cima de parede");
-        for (var i = 0; i < 200; i++) de2.Avancar();
+        de2.Avancar(200);
         Console.WriteLine($"corpos ok · 2x2 ogro/troll, 3x3 gigante/wyvern, 4x4 dragão · {tocados} células de alcance no gigante · {lugares.Count} posições em 600 ciclos · save ida e volta");
     }
 }

@@ -20,7 +20,7 @@ static partial class Teste
         if (Environment.GetEnvironmentVariable("MM_GERAR_REFERENCIA") is { Length: > 0 } pasta)
         {
             var mundo = new Mundo(31, 400, 280);
-            for (var i = 0; i < 3000; i++) mundo.Avancar();
+            mundo.Avancar(3000);
             var cru = mundo.Salvar();
             using (var arquivo = new GZipStream(File.Create(Path.Combine(pasta, Referencia)), CompressionLevel.SmallestSize)) arquivo.Write(cru);
             Console.WriteLine($"referência gravada · dia {mundo.Dia} · {mundo.Habitantes.Count} habitantes · {cru.Length / 1024} KB crus");
@@ -64,7 +64,7 @@ static partial class Teste
         if (mundo.Andares.Count != raiz.GetProperty("Andares").GetArrayLength()) throw new Exception("referência: andares diferentes");
         if (mundo.Cronica.Count != raiz.GetProperty("Cronica").GetArrayLength()) throw new Exception("referência: crônica diferente");
 
-        for (var i = 0; i < 600; i++) mundo.Avancar();
+        mundo.Avancar(600);
         var salvo = mundo.Salvar();
         if (!Mundo.Carregar(salvo, 8).Salvar().AsSpan().SequenceEqual(salvo)) throw new Exception("referência: o save depois de rodar não volta igual");
         Console.WriteLine($"referência ok · save antigo de {cru.Length / 1024} KB carregou, rodou 600 ciclos e voltou igual · dia {mundo.Dia}, {mundo.Habitantes.Count} habitantes");

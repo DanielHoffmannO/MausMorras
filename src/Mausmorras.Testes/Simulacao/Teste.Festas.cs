@@ -42,9 +42,9 @@ static partial class Teste
         if (!p.Pesquisado(1) || p.PesquisaAtual != -1) throw new Exception("pesquisa: não terminou no prazo");
         var salvo = Mundo.Carregar(p.Salvar(), 5);
         if (!salvo.Pesquisado(1) || salvo.FestasFeitas != p.FestasFeitas) throw new Exception("festas/pesquisa: save não guardou");
-        var velho = System.Text.Json.Nodes.JsonNode.Parse(p.Salvar())!.AsObject();
+        var velho = Ajudas.SalvoComoJson(p);
         foreach (var campo in new[] { "FestaTipo", "FestaAte", "FestasFeitas", "PesquisasProntas", "PesquisaAtual", "PesquisaPronta" }) velho.Remove(campo);
-        var carregado = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(velho.ToJsonString()), 6);
+        var carregado = Ajudas.CarregarJson(velho, 6);
         if (carregado.Pesquisado(1) || carregado.EmFesta || carregado.PesquisaAtual != -1) throw new Exception("festas: save antigo veio sujo");
         Console.WriteLine($"festas ok · {m.FestasFeitas} festas · medicina pesquisada e save antigo carrega");
     }

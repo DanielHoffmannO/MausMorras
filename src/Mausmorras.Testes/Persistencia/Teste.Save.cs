@@ -14,7 +14,7 @@ static partial class Teste
         if (carregado.CapitaId != mundo.CapitaId) throw new Exception("a capitã não voltou do save");
         if (!carregado.Salvar().AsSpan().SequenceEqual(dados)) throw new InvalidOperationException("o save não volta igual");
         if (carregado.Habitantes.Count(h => h.ConjugeId != 0) != mundo.Habitantes.Count(h => h.ConjugeId != 0)) throw new Exception("os casamentos não voltaram do save");
-        for (var i = 0; i < 300; i++) carregado.Avancar();
+        carregado.Avancar(300);
         Console.WriteLine($"save ok · {dados.Length / 1024} KB · {carregado.Habitantes.Count} habitantes depois de carregar");
 
         Console.WriteLine("comandos ok · " + string.Join(" | ", mundo.Cronica.Reverse().Take(6)));

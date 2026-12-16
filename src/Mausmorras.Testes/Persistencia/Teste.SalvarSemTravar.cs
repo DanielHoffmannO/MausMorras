@@ -15,12 +15,12 @@ static partial class Teste
     private static void ProvarInstantaneo()
     {
         var m = new Mundo(21, 400, 280);
-        for (var i = 0; i < 80; i++) m.Avancar();
+        m.Avancar(80);
         var referencia = m.Salvar();
         var instantaneo = m.TirarInstantaneo();
 
         // o mundo vivo muda depois do instantâneo: ciclos, mapa e gente
-        for (var i = 0; i < 60; i++) m.Avancar();
+        m.Avancar(60);
         var mapa = m.Andares[0].Mapa;
         var antes = mapa[10, 10];
         mapa[10, 10] = antes == TipoDeCelula.Agua ? TipoDeCelula.Grama : TipoDeCelula.Agua;
@@ -34,7 +34,7 @@ static partial class Teste
 
         var carregado = Mundo.Carregar(fora, 3);
         if (!Igual(carregado.Salvar(), fora)) throw new Exception("salvar sem travar: o save feito fora da trava não volta igual ao carregar");
-        for (var i = 0; i < 50; i++) carregado.Avancar();
+        carregado.Avancar(50);
         Console.WriteLine($"salvar sem travar ok · instantâneo igual ao save de dentro ({referencia.Length / 1024} KB) mesmo depois do mundo mudar, carrega e roda");
     }
 
@@ -43,7 +43,7 @@ static partial class Teste
     private static void ProvarInstantaneoComMundoAndando()
     {
         var m = new Mundo(22, 400, 280);
-        for (var i = 0; i < 50; i++) m.Avancar();
+        m.Avancar(50);
         var trava = new object();
         var parar = false;
         Exception? erro = null;
@@ -141,7 +141,7 @@ static partial class Teste
     private static void MedirSalvar(Mundo mundo)
     {
         var vivo = Mundo.Carregar(mundo.Salvar(), 5);
-        for (var i = 0; i < 100; i++) vivo.Avancar();
+        vivo.Avancar(100);
         var trava = new object();
         double maximo = 0; var parar = false; Exception? erro = null;
         var laco = new Thread(() =>

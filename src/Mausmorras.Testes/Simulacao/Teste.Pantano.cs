@@ -22,13 +22,13 @@ static partial class Teste
         for (var i = 0; i < 200 && mundo.Brejeiros.Contains(alvo); i++) { vitima.Posicao = alvo.Posicao; mundo.Avancar(); } // a vítima passeia: segura ela junto do bicho
         if (mundo.BrejeirosAbatidos == abatidosAntes) throw new Exception($"pântano: ninguém abateu o bicho (vítima: {vitima.Acao}, expedição {vitima.Expedicao}, em {vitima.Posicao} / bicho em {alvo.Posicao})");
         // (quem matou o bicho é quem fica com Voltando: se foi outro morador por perto, a vítima pode não ter sido mordida)
-        if (vitima.Voltando && vitima.Vida >= 100000) throw new Exception($"pântano: o bicho não mordeu (vida {vitima.Vida}/{vitima.VidaMaxima}, nível {vitima.Nivel}, abatidos +{mundo.BrejeirosAbatidos - abatidosAntes}, andar {vitima.Andar}, perto do bicho {mundo.Habitantes.Count(h => h.Andar == 0 && Math.Abs(h.Posicao.X - alvo.Posicao.X) + Math.Abs(h.Posicao.Y - alvo.Posicao.Y) <= 1)})");
+        if (vitima.Voltando && vitima.Vida >= 100000) throw new Exception($"pântano: o bicho não mordeu (vida {vitima.Vida}/{vitima.VidaMaxima}, nível {vitima.Nivel}, abatidos +{mundo.BrejeirosAbatidos - abatidosAntes}, andar {vitima.Andar}, perto do bicho {mundo.Habitantes.Count(h => h.Andar == 0 && Posicao.Distancia(h.Posicao, alvo.Posicao) <= 1)})");
         vitima.Andar = andarAntes; vitima.Posicao = posAntes; vitima.Nivel = nivelAntes; vitima.Arma = armaAntes; vitima.Vida = Math.Min(vidaAntes, vitima.VidaMaxima);
         Console.WriteLine($"pântano ok · sapos {mundo.Brejeiros.Count(b => b.Tipo == BichoDoBrejo.Sapo)} jacarés {mundo.Brejeiros.Count(b => b.Tipo == BichoDoBrejo.Jacare)} · abatidos {mundo.BrejeirosAbatidos}");
 
-        var antigo = System.Text.Json.Nodes.JsonNode.Parse(mundo.Salvar())!.AsObject();
+        var antigo = Ajudas.SalvoComoJson(mundo);
         antigo.Remove("Brejeiros");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 3);
+        var velho = Ajudas.CarregarJson(antigo, 3);
         velho.Avancar();
         if (velho.Brejeiros.Count == 0) throw new Exception("pântano: save antigo não ganhou bichos");
     }

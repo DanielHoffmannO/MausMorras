@@ -36,11 +36,11 @@ static partial class Teste
             m.MudarOficioDoGrupo(reforco, Oficio.Bardo);
             heroi = m.Habitantes.Where(h => !h.Crianca && h.Andar == 0 && h.Vida > 0 && h.Oficio is not (Oficio.Bardo or Oficio.Escritor) && !m.FeitosDe(h.Id).Any(f => f.Contains("derrubou um chefe"))).Skip(5).First();
             heroi.Nivel = Math.Max(heroi.Nivel, 12);
-            for (var i = 0; i < 31; i++) m.Avancar(); // deixa a vila registrar o nível do herói
+            m.Avancar(31); // deixa a vila registrar o nível do herói
             if (!m.Habitantes.Contains(heroi) || heroi.Vida <= 0) continue;
             var baladas = m.Baladas;
             heroi.Chefes++;
-            for (var i = 0; i < 31; i++) m.Avancar();
+            m.Avancar(31);
             composta = m.Habitantes.Contains(heroi) && m.FeitosDe(heroi.Id).Any(f => f.Contains("derrubou um chefe")) && m.Baladas > baladas && m.Cronica.Any(c => c.Contains("compõe a balada"));
         }
         if (!composta) throw new Exception($"letras: o feito não gerou balada (bardos vivos {m.Habitantes.Count(h => h.Oficio == Oficio.Bardo)}, baladas {m.Baladas})");
@@ -74,12 +74,12 @@ static partial class Teste
         if (de.Livros != m.Livros || de.Prestigio != m.Prestigio) throw new Exception("letras: os livros não voltaram do save");
         if (!de.FeitosDe(heroi.Id).SequenceEqual(m.FeitosDe(heroi.Id))) throw new Exception("letras: os feitos não voltaram do save");
         if (de.PaginaDe(comPagina) != m.PaginaDe(comPagina)) throw new Exception("letras: a página não voltou do save");
-        var no = System.Text.Json.Nodes.JsonNode.Parse(dados)!.AsObject();
+        var no = Ajudas.SalvoComoJson(dados);
         if (no["Feitos"]!.AsObject().Any(e => e.Value!.AsArray().Count > 8)) throw new Exception("letras: o save guardou mais de 8 feitos");
         foreach (var chave in new[] { "Feitos", "Livros", "LivrosDe" }) no.Remove(chave);
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 6);
+        var velho = Ajudas.CarregarJson(no, 6);
         if (velho.Livros != 0 || velho.Prestigio != 0 || velho.FeitosDe(heroi.Id).Count != 0) throw new Exception("letras: o save antigo trouxe livros");
-        for (var i = 0; i < 700; i++) velho.Avancar();
+        velho.Avancar(700);
         Console.WriteLine($"letras ok · {m.Cantigas} cantigas · {m.Baladas} baladas · {m.Livros} livros · prestígio {m.Prestigio} · +{chegaram} viajantes · save antigo carrega");
     }
 }

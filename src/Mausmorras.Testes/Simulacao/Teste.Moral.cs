@@ -208,13 +208,13 @@ static partial class Teste
         if (Math.Abs(volta.HumorDaVila - com.HumorDaVila) > 0.001 || !volta.Habitantes.Select(x => x.Humor).SequenceEqual(com.Habitantes.Select(x => x.Humor))) throw new Exception("moral: os humores não voltaram do save");
         if (JsonNode.Parse(salvo)!["Extras"]?["moral"] is null) throw new Exception("moral: o save não levou o módulo");
 
-        var velho = JsonNode.Parse(salvo)!.AsObject();
+        var velho = Ajudas.SalvoComoJson(salvo);
         SemModulo(velho, "moral");
-        var antigo = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(velho.ToJsonString()), 4);
+        var antigo = Ajudas.CarregarJson(velho, 4);
         if (antigo.Habitantes.Any(x => x.Humor != Mundo.HumorNeutro) || Math.Abs(antigo.HumorDaVila - Mundo.HumorNeutro) > 0.001 || antigo.Revoltas != 0)
             throw new Exception("moral: o save antigo (sem o módulo) não veio neutro");
-        for (var i = 0; i < 700; i++) antigo.Avancar();
-        for (var i = 0; i < 700; i++) volta.Avancar();
+        antigo.Avancar(700);
+        volta.Avancar(700);
         Console.WriteLine($"moral ok · golpe {baixo / neutro:0.00}/{alto / neutro:0.00} · carga {cBaixa / cNeutra:0.00}/{cAlta / cNeutra:0.00} · vila em 4 dias: ânimo {com.HumorDaVila:0}, {com.Habitantes.Count} x {sem.Habitantes.Count} sem moral · raiva: ceder, negociar, reprimir e partidas ({c4.PartidasPorRaiva}) · save antigo carrega");
     }
 }

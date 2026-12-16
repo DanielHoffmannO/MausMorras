@@ -26,9 +26,9 @@ static partial class Teste
         m.Monstros[0].Add(intruso);
         if (m.PodeIniciarEvento()) throw new Exception("eventos: ligou com uma invasão em andamento");
         m.Monstros[0].Remove(intruso);
-        var noFesta = System.Text.Json.Nodes.JsonNode.Parse(m.Salvar())!.AsObject();
+        var noFesta = Ajudas.SalvoComoJson(m);
         noFesta["FestaTipo"] = 0; noFesta["FestaAte"] = Manha + 2000;
-        var emFesta = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(noFesta.ToJsonString()), 6);
+        var emFesta = Ajudas.CarregarJson(noFesta, 6);
         if (!emFesta.EmFesta || emFesta.PodeIniciarEvento()) throw new Exception("eventos: ligou durante a festa");
         m.IniciarEvento(Mundo.DiaDeVento);
         if (m.PodeIniciarEvento()) throw new Exception("eventos: dois eventos ao mesmo tempo");
@@ -194,12 +194,12 @@ static partial class Teste
         if (fuga.EventoAtivo || fuga.Tesouro > cofre + 100 || !fuga.Cronica.Any(c => c.Contains("o rei escapou"))) throw new Exception("eventos: rei vivo não devia dar o prêmio");
 
         // save antigo, sem os campos do evento, carrega sem evento
-        var velho = System.Text.Json.Nodes.JsonNode.Parse(fuga.Salvar())!.AsObject();
+        var velho = Ajudas.SalvoComoJson(fuga);
         foreach (var campo in new[] { "EventoTipo", "EventoInicio", "EventoAte", "EventoOnda", "EventoAbates", "EventoUltimoFim", "EventoUltimoTipo", "EventosFeitos" }) velho.Remove(campo);
         SemModulo(velho, "eventos");
-        var antigo = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(velho.ToJsonString()), 7);
+        var antigo = Ajudas.CarregarJson(velho, 7);
         if (antigo.EventoAtivo || antigo.EventosFeitos != 0) throw new Exception("eventos: save antigo veio com evento");
-        for (var i = 0; i < 50; i++) antigo.Avancar();
+        antigo.Avancar(50);
         Console.WriteLine($"eventos ok · {vezes} em 800 dias (menor intervalo {menorIntervalo} dias, por tipo {string.Join("/", porTipo)}) · {string.Join(" · ", resumo)} · save no meio e save antigo carregam");
     }
 }

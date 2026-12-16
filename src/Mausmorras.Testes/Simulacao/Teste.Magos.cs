@@ -94,11 +94,11 @@ static partial class Teste
         de.LevantarZumbis();
         if (de.Monstros[A].Count(z => z.EhZumbi) != 2) throw new Exception("magos: o zumbi carregado perdeu o mago");
         if (!de.Salvar().AsSpan().SequenceEqual(dados)) throw new Exception("magos: o save com zumbis não volta igual");
-        var no = System.Text.Json.Nodes.JsonNode.Parse(dados)!.AsObject();
+        var no = Ajudas.SalvoComoJson(dados);
         no.Remove("MagosDerrubados"); no.Remove("ZumbisLevantados"); SemModulo(no, "magos");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 6);
+        var velho = Ajudas.CarregarJson(no, 6);
         if (velho.MagosDerrubados != 0 || velho.ZumbisLevantados != 0) throw new Exception("magos: o save antigo trouxe contagem");
-        for (var i = 0; i < 300; i++) velho.Avancar();
+        velho.Avancar(300);
 
         m.Monstros[A].Clear();
         (h.Andar, h.Posicao, h.Carga) = (andarAntes, posAntes, cargaAntes);

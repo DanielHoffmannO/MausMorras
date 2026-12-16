@@ -82,7 +82,7 @@ static partial class Teste
             for (var dy = -60; dy <= 60 && ponto is null; dy++)
             {
                 var q = new Posicao(alvo.X + dx, alvo.Y + dy);
-                if (mapa.EhCaminhavel(q) && vila.Distancia(Alvo.Tesouro, q) is >= 30 and <= 60 && !mundo.Monstros[0].Any(m => Math.Abs(m.Posicao.X - q.X) + Math.Abs(m.Posicao.Y - q.Y) < 25)) ponto = q;
+                if (mapa.EhCaminhavel(q) && vila.Distancia(Alvo.Tesouro, q) is >= 30 and <= 60 && !mundo.Monstros[0].Any(m => Posicao.Distancia(m.Posicao, q) < 25)) ponto = q;
             }
         if (ponto is not { } partida) throw new Exception("biomas: sem ponto de partida pra excursão");
         var explorador = mundo.Habitantes.First(h => !h.Crianca && h.Id % 4 != 0 && h != gente);
@@ -105,10 +105,10 @@ static partial class Teste
         var de = Mundo.Carregar(dados, 9);
         if (!de.Salvar().AsSpan().SequenceEqual(dados)) throw new Exception("biomas: o save não volta igual");
         if (de.Monstros[0].Count(m => m.Especie == Especie.Escorpiao) != mundo.Monstros[0].Count(m => m.Especie == Especie.Escorpiao)) throw new Exception("biomas: os escorpiões não voltaram do save");
-        var no = System.Text.Json.Nodes.JsonNode.Parse(dados)!.AsObject();
+        var no = Ajudas.SalvoComoJson(dados);
         no.Remove("TesourosDeBioma");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 10);
-        for (var i = 0; i < 200; i++) velho.Avancar();
+        var velho = Ajudas.CarregarJson(no, 10);
+        velho.Avancar(200);
         Console.WriteLine($"biomas ok · duna {cont[TipoDeCelula.Duna]} cacto {cont[TipoDeCelula.Cacto]} oásis {cont[TipoDeCelula.Oasis]} · mata densa {cont[TipoDeCelula.MataDensa]} cipó {cont[TipoDeCelula.Cipo]} lama {cont[TipoDeCelula.Lama]} · micélio {cont[TipoDeCelula.Micelio]} cogumelo {cont[TipoDeCelula.CogumeloGigante]} · tundra {cont[TipoDeCelula.Tundra]} pinheiro {cont[TipoDeCelula.Pinheiro]} · escorpiões {escorpioes.Count} aranhas {aranhas.Count} esporos {esporos.Count} ursos {ursos.Count} dentro do bioma · {baus.Count} baús · excursão chegou e saqueou · save ida e volta e sem o campo novo");
     }
 }

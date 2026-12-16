@@ -6,7 +6,6 @@ namespace Mausmorras.Testes;
 
 static partial class Teste
 {
-    private static int Manhattan(Posicao a, Posicao b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
 
     /// <summary>
     /// Minas finitas: cada mina tem quantidade (mais rica longe da vila), esgota, some do mapa e avisa na crônica; o save antigo
@@ -26,14 +25,14 @@ static partial class Teste
         if (abertos.Count == 0 || abertos.Count != m.Minas || abertos.Count != Celulas(m, TipoDeCelula.Mina)) throw new Exception($"depositos: minas {m.Minas}, depósitos abertos {abertos.Count}, células {Celulas(m, TipoDeCelula.Mina)}");
         if (m.Depositos.Any(d => d.Restante <= 0 || d.Inicial < d.Restante)) throw new Exception("depositos: depósito sem quantidade");
         if (!m.Depositos.Any(d => d.Estado == EstadoDeDeposito.Oculto)) throw new Exception("depositos: nenhuma jazida oculta nasceu");
-        var porDistancia = m.Depositos.OrderBy(d => Manhattan(d.Posicao, vila.Chegada)).ToList();
+        var porDistancia = m.Depositos.OrderBy(d => Posicao.Distancia(d.Posicao, vila.Chegada)).ToList();
         var metade = porDistancia.Count / 2;
         double Media(IEnumerable<Deposito> l) => l.Average(d => (double)d.Inicial);
         if (Media(porDistancia.Skip(metade)) <= Media(porDistancia.Take(metade))) throw new Exception("depositos: os depósitos longe da vila não são mais ricos");
         if (porDistancia.Select(d => d.Inicial).Distinct().Count() < porDistancia.Count / 2) throw new Exception("depositos: tamanhos não variam");
 
         // 2. aviso de quase vazia e esgotamento: a célula vira terra, o depósito some e a crônica avisa
-        var perto = abertos.OrderBy(d => Manhattan(d.Posicao, vila.Chegada)).First();
+        var perto = abertos.OrderBy(d => Posicao.Distancia(d.Posicao, vila.Chegada)).First();
         perto.Restante = perto.Inicial / 5 + 1;
         m.ExtrairDoDeposito(new Posicao(perto.X - 1, perto.Y), 2);
         if (!m.Cronica.Any(l => l.Contains("quase vazia"))) throw new Exception("depositos: sem aviso de mina quase vazia");
@@ -51,10 +50,10 @@ static partial class Teste
         if (volta.Depositos.Count != m.Depositos.Count) throw new Exception("depositos: depósitos mudaram ao carregar");
 
         // 4. migração: save de antes dos depósitos (sem o módulo) ganha quantidade em cada mina, sem mexer no mapa
-        var antigo = JsonNode.Parse(salvo)!.AsObject();
+        var antigo = Ajudas.SalvoComoJson(salvo);
         SemModulo(antigo, "depositos");
         var minasNoMapa = Celulas(m, TipoDeCelula.Mina);
-        var migrado = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 6);
+        var migrado = Ajudas.CarregarJson(antigo, 6);
         if (Celulas(migrado, TipoDeCelula.Mina) != minasNoMapa || migrado.Minas != minasNoMapa) throw new Exception("depositos: a migração mexeu nas minas do mapa");
         foreach (var d in migrado.Depositos.Where(Aberto))
         {
@@ -64,7 +63,7 @@ static partial class Teste
         if (migrado.Depositos.Count(Aberto) != minasNoMapa) throw new Exception("depositos: mina sem depósito depois da migração");
         var salvoMigrado = migrado.Salvar();
         if (!Mundo.Carregar(salvoMigrado, 7).Salvar().AsSpan().SequenceEqual(salvoMigrado)) throw new Exception("depositos: o save migrado não volta igual");
-        for (var i = 0; i < 300; i++) migrado.Avancar();
+        migrado.Avancar(300);
 
         // 5. expansão: com todas as minas esgotadas, a vila manda procurar, acha e abre uma nova (e a crônica conta)
         var e = new Mundo(22, 400, 280);

@@ -9,7 +9,7 @@ static partial class Teste
     [Prova(10, "comandos")]
     private static void ProvarComandos(Mundo mundo)
     {
-        for (var i = 0; i < 50; i++) mundo.Avancar();
+        mundo.Avancar(50);
 
         var h = mundo.Habitantes.First(x => !x.Crianca && x.Andar == 0);
         mundo.Ordenar(h.Id, new Posicao(h.Posicao.X + 12, h.Posicao.Y));
@@ -20,7 +20,7 @@ static partial class Teste
         var praca = mundo.Andares[0].Chegada;
         foreach (var tipo in new[] { "casa", "lavoura", "torre" })
             mundo.ConstruirEm(tipo, new Posicao(praca.X + 25, praca.Y + 20));
-        for (var i = 0; i < 100; i++) mundo.Avancar();
+        mundo.Avancar(100);
 
         // responde um punhado de decisões, aceitando e recusando
         for (int i = 0, respondidas = 0; i < 20000 && respondidas < 12; i++)
@@ -87,9 +87,9 @@ static partial class Teste
             var fila = new Queue<Posicao>();
             fila.Enqueue(mundo.Andares[0].Chegada); vistos.Add(mundo.Andares[0].Chegada);
             while (fila.TryDequeue(out var p))
-                foreach (var l in new[] { new Posicao(1, 0), new Posicao(-1, 0), new Posicao(0, 1), new Posicao(0, -1) })
+                foreach (var l in Posicao.Lados)
                 {
-                    var n = new Posicao(p.X + l.X, p.Y + l.Y);
+                    var n = p + l;
                     if (mapa.EhCaminhavel(n) && vistos.Add(n)) fila.Enqueue(n);
                 }
             for (var x = 0; x < mapa.Largura; x++)

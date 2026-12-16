@@ -84,9 +84,9 @@ static partial class Teste
         if (!volta.Salvar().AsSpan().SequenceEqual(salvo)) throw new Exception("veios: o save com veios não volta igual");
         var dv = volta.Depositos.First(x => x.Id == d.Id);
         if (!Veios(volta.Andares[0].Mapa, dv).SequenceEqual(ultimo)) throw new Exception("veios: os veios mudaram ao carregar");
-        var antigo = JsonNode.Parse(salvo)!.AsObject();
+        var antigo = Ajudas.SalvoComoJson(salvo);
         SemModulo(antigo, "depositos");
-        var migrado = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 6);
+        var migrado = Ajudas.CarregarJson(antigo, 6);
         var dm = migrado.Depositos.First(x => x.Estado == EstadoDeDeposito.Aberto && x.X == d.X && x.Y == d.Y);
         if (Veios(migrado.Andares[0].Mapa, dm).Count != (capacidade * 10 + 9) / 10) throw new Exception("veios: save antigo não ganhou a jazida cheia");
 

@@ -29,11 +29,11 @@ static partial class Teste
         var antigo = new Mundo(5, Mundo.LarguraAntiga, Mundo.AlturaAntiga);
         if (antigo.Cidades.Count != 4) throw new Exception("mundo maior: o mapa antigo deveria ter 4 cidades");
         if (antigo.Andares[0].Mapa.Celulas.Any(c => c >= TipoDeCelula.Duna && c != TipoDeCelula.Veio)) throw new Exception("mundo maior: o mapa antigo ganhou bioma");
-        var no = System.Text.Json.Nodes.JsonNode.Parse(antigo.Salvar())!.AsObject();
+        var no = Ajudas.SalvoComoJson(antigo);
         foreach (var a in no["Andares"]!.AsArray()) { a!.AsObject().Remove("Largura"); a.AsObject().Remove("Altura"); }
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 6);
+        var velho = Ajudas.CarregarJson(no, 6);
         if (velho.Andares[0].Mapa.Largura != Mundo.LarguraAntiga || velho.Andares[0].Mapa.Altura != Mundo.AlturaAntiga) throw new Exception("mundo maior: o save antigo mudou de tamanho");
-        for (var i = 0; i < 300; i++) velho.Avancar();
+        velho.Avancar(300);
         var de = Mundo.Carregar(velho.Salvar(), 7);
         if (!de.Salvar().AsSpan().SequenceEqual(velho.Salvar())) throw new Exception("mundo maior: o save antigo não volta igual");
         var novo = Mundo.Carregar(mundo.Salvar(), 8);

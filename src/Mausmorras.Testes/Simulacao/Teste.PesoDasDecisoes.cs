@@ -15,7 +15,7 @@ static partial class Teste
         for (var semente = 31; semente < 45 && cobertos.Count < tipos; semente++)
         {
             var baseDoMundo = new Mundo(semente);
-            for (var i = 0; i < 400; i++) baseDoMundo.Avancar();
+            baseDoMundo.Avancar(400);
             for (var tipo = 0; tipo < tipos; tipo++)
             {
                 if (cobertos.Contains(tipo)) continue;
@@ -32,7 +32,7 @@ static partial class Teste
 
         // o quadro leva o peso da decisão pendente, com o mesmo id
         var q = new Mundo(46);
-        for (var i = 0; i < 30; i++) q.Avancar();
+        q.Avancar(30);
         q.ProporParaTeste(2);
         using var json = JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(Quadro.De(q, 0, null, 1, true), JsonSerializerOptions.Web));
         var peso = json.RootElement.GetProperty("extras").GetProperty("pesoDecisao");
@@ -47,7 +47,7 @@ static partial class Teste
 
         // sem resposta no prazo: a crônica avisa que valeu a opção prudente
         var p = new Mundo(47);
-        for (var i = 0; i < 30; i++) p.Avancar();
+        p.Avancar(30);
         p.ProporParaTeste(2);
         var id = p.DecisaoPendente!.Id;
         for (var i = 0; i < Mundo.PrazoDaDecisao + 5 && p.DecisaoPendente?.Id == id; i++) p.Avancar();

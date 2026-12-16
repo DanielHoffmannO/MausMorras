@@ -11,9 +11,8 @@ static partial class Teste
     private static void ProvarAcoesDoMenu()
     {
         var m = new Mundo(21);
-        for (var i = 0; i < 30; i++) m.Avancar();
+        m.Avancar(30);
         var mapa = m.Andares[0].Mapa;
-        int Dist(Posicao a, Posicao b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
         void Alimentar(Habitante h) { h.Fome = 0; h.Vida = h.VidaMaxima; }
 
         // --- chamar à praça: vai, espera e volta ao trabalho ---
@@ -52,7 +51,7 @@ static partial class Teste
         {
             Alimentar(guerreira);
             m.Avancar();
-            chegou = Dist(guerreira.Posicao, alvo) <= 2 && guerreira.Acao.Contains("guarda");
+            chegou = Posicao.Distancia(guerreira.Posicao, alvo) <= 2 && guerreira.Acao.Contains("guarda");
         }
         if (!chegou) throw new Exception("acoesmenu: a guerreira não chegou ao posto");
 
@@ -66,10 +65,10 @@ static partial class Teste
         var salvo = m.Salvar();
         var volta = Mundo.Carregar(salvo, 5);
         if (volta.Chamados.Count != m.Chamados.Count || !volta.Salvar().AsSpan().SequenceEqual(salvo)) throw new Exception("acoesmenu: os chamados não voltaram iguais do save");
-        var antigo = JsonNode.Parse(salvo)!.AsObject();
+        var antigo = Ajudas.SalvoComoJson(salvo);
         SemModulo(antigo, "acoesmenu");
-        if (Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(antigo.ToJsonString()), 6).Chamados.Count != 0) throw new Exception("acoesmenu: save antigo carregou com chamados");
-        for (var i = 0; i < 100; i++) volta.Avancar();
+        if (Ajudas.CarregarJson(antigo, 6).Chamados.Count != 0) throw new Exception("acoesmenu: save antigo carregou com chamados");
+        volta.Avancar(100);
 
         // --- demolir ---
         m.DarMadeira(2000);
@@ -112,7 +111,7 @@ static partial class Teste
             if (!m.Demolir(o) || m.Madeira <= mad) throw new Exception($"acoesmenu: demolir {tipo} não fez efeito");
             if (mapa[o.X, o.Y] != TipoDeCelula.Grama) throw new Exception($"acoesmenu: {tipo} não virou grama");
         }
-        for (var i = 0; i < 200; i++) m.Avancar();
+        m.Avancar(200);
         Console.WriteLine($"acoesmenu ok · praça, descanso, guarda, posto de {posto}, demolir e save");
     }
 }

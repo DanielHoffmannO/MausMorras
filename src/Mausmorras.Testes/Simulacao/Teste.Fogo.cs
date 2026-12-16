@@ -92,7 +92,7 @@ static partial class Teste
         if (!de.Salvar().AsSpan().SequenceEqual(dados)) throw new Exception("fogo: o save com fogo não volta igual");
         for (var passo = 0; passo < 300 && de.CelulasEmChamas > 0; passo++) de.PassoDoFogo();
         if (de.CelulasEmChamas != 0) throw new Exception("fogo: o fogo carregado não acabou");
-        for (var i = 0; i < 300; i++) de.Avancar();
+        de.Avancar(300);
         Console.WriteLine($"fogo ok · {queimadas} árvores e {casasPerdidas} pedaços de casa queimados · reconstrução, rebrote, chuva, dragão e save ida e volta");
     }
 }

@@ -54,22 +54,13 @@ static partial class Teste
 
         // save antigo: sem o vulcão (os 3 últimos andares), ele é aberto ao carregar
         var base0 = new Mundo(7);
-        var no = System.Text.Json.Nodes.JsonNode.Parse(base0.Salvar())!;
-        var lista = no["Andares"]!.AsArray();
-        var boca = base0.BocaDaLava!.Value;
-        foreach (var chave in new[] { "Andares", "Monstros", "Acampamentos" })
-            for (var k = 0; k < 3; k++) no[chave]!.AsArray().RemoveAt(no[chave]!.AsArray().Count - 1);
-        var descidas = lista[0]!["Descidas"]!.AsArray();
-        for (var k = descidas.Count - 1; k >= 0; k--)
-            if (descidas[k]!["Posicao"]!["X"]!.GetValue<int>() == boca.X && descidas[k]!["Posicao"]!["Y"]!.GetValue<int>() == boca.Y) descidas.RemoveAt(k);
-        var celulas = Convert.FromBase64String(lista[0]!["Celulas"]!.GetValue<string>());
-        celulas[boca.Y * Mundo.LarguraPadrao + boca.X] = (byte)TipoDeCelula.Grama;
-        lista[0]!["Celulas"] = Convert.ToBase64String(celulas);
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 3);
+        var no = Ajudas.SalvoComoJson(base0);
+        Ajudas.TirarMasmorraDoSave(no, 3, base0.BocaDaLava!.Value);
+        var velho = Ajudas.CarregarJson(no, 3);
         if (velho.Andares.Count(a => a.Masmorra == Mundo.MasmorraDaLava) != 3) throw new Exception("lava: save antigo não ganhou o vulcão");
         if (!velho.LavaAlcancavel() || !velho.GeloAlcancavel()) throw new Exception("lava: save antigo ficou com uma boca inalcançável");
         if (velho.Monstros.Count != velho.Andares.Count) throw new Exception("lava: save antigo com monstros desalinhados");
-        for (var i = 0; i < 200; i++) velho.Avancar();
+        velho.Avancar(200);
         var de = Mundo.Carregar(velho.Salvar(), 4);
         if (de.Andares.Count != velho.Andares.Count || !de.Salvar().AsSpan().SequenceEqual(velho.Salvar())) throw new Exception("lava: o save com o vulcão não volta igual");
         Console.WriteLine($"lava ok · boca em {mundo.BocaDaLava} · {bichos.Count} bichos · expedição chegou ao fundo · save antigo ganhou o vulcão");

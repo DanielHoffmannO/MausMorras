@@ -48,11 +48,11 @@ static partial class Teste
 
         // save antigo sem o fluxo carrega; o novo volta igual
         var dados = m.Salvar();
-        var no = System.Text.Json.Nodes.JsonNode.Parse(dados)!.AsObject();
+        var no = Ajudas.SalvoComoJson(dados);
         no.Remove("Fluxo");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 7);
+        var velho = Ajudas.CarregarJson(no, 7);
         if (velho.EntrouHoje != 0) throw new Exception("tesouro: save antigo trouxe fluxo");
-        for (var i = 0; i < 100; i++) velho.Avancar();
+        velho.Avancar(100);
         if (!Mundo.Carregar(dados, 8).Salvar().AsSpan().SequenceEqual(dados)) throw new Exception("tesouro: o save não volta igual");
         Console.WriteLine($"tesouro ok · média dos dias {primeira:0} -> {segunda:0} · forja {gasto[(int)Mundo.Fonte.Forja]}, festa {gasto[(int)Mundo.Fonte.Festa]}, casas {gasto[(int)Mundo.Fonte.Casas]} (pedra {m.CasasDePedra}) · reserva mínima {m.ReservaMinima} · hoje {m.TesouroHoje} · dias {string.Join(" ", fim)}");
     }

@@ -53,7 +53,7 @@ static partial class Teste
 
         // devagar: num dia a corrupção ganha poucas células (no máximo uma a cada 40 ciclos)
         var antesDoDia = Doentes();
-        for (var i = 0; i < 400; i++) mundo.Avancar();
+        mundo.Avancar(400);
         if (Doentes() - antesDoDia > 11) throw new Exception($"terras vivas: a corrupção correu ({Doentes() - antesDoDia} células em 400 ciclos)");
 
         // uma tentativa muda no máximo uma célula, e só uma célula natural colada na corrupção
@@ -98,7 +98,7 @@ static partial class Teste
         mundo.IndexarMonstros();
         if (mundo.MonstroAoLado(gente) is { Especie: Especie.Unicornio }) throw new Exception("terras vivas: a gente luta com o unicórnio");
         (gente.Andar, gente.Posicao, gente.Nivel, gente.Vida) = (andar0, pos0, nivel0, Math.Min(vida0, gente.VidaMaxima));
-        for (var i = 0; i < 200; i++) mundo.Avancar();
+        mundo.Avancar(200);
         if (mundo.Monstros[0].Where(m => m.Especie == Especie.Unicornio).Any(m => !Mundo.ChaoDoBioma(Bioma.Sagrado, mapa[m.Posicao.X, m.Posicao.Y]))) throw new Exception("terras vivas: um unicórnio saiu do chão sagrado");
         if (mundo.Monstros[0].Where(m => m.Especie == Especie.Devorador).Any(m => !Mundo.ChaoDoBioma(Bioma.Corrompido, mapa[m.Posicao.X, m.Posicao.Y]))) throw new Exception("terras vivas: um devorador saiu do chão corrompido");
 
@@ -108,10 +108,10 @@ static partial class Teste
         if (!de.Salvar().AsSpan().SequenceEqual(dados)) throw new Exception("terras vivas: o save não volta igual");
         if (de.CorrupcaoEspalhada != mundo.CorrupcaoEspalhada || de.Monstros[0].Count(m => m.Especie == Especie.Unicornio) != mundo.Monstros[0].Count(m => m.Especie == Especie.Unicornio))
             throw new Exception("terras vivas: a corrupção ou os unicórnios não voltaram do save");
-        var no = System.Text.Json.Nodes.JsonNode.Parse(dados)!.AsObject();
+        var no = Ajudas.SalvoComoJson(dados);
         no.Remove("CorrupcaoEspalhada"); SemModulo(no, "corrupcao");
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 12);
-        for (var i = 0; i < 100; i++) velho.Avancar();
+        var velho = Ajudas.CarregarJson(no, 12);
+        velho.Avancar(100);
         Console.WriteLine($"terras vivas ok · corrompido {cont[TipoDeCelula.TerraCorrompida]} retorcida {cont[TipoDeCelula.ArvoreRetorcida]} espinhos {cont[TipoDeCelula.Espinhos]} · sagrado {cont[TipoDeCelula.ChaoSagrado]} cristal {cont[TipoDeCelula.CristalSagrado]} flor {cont[TipoDeCelula.FlorBrilhante]} · {altares} altar · devoradores {devoradores.Count} unicórnios {unicornios.Count} dentro do bioma · espalhou {tomadas + 1} células até o teto · devorador limpa o chão · unicórnio cura · save ida e volta");
     }
 }

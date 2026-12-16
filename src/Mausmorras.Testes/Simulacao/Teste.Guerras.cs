@@ -64,9 +64,9 @@ static partial class Teste
 
         // save antigo (sem os campos novos) ainda carrega; com eles, volta igual
         m.DeclararGuerra(); Limpar(); m.OferecerMissao(1);
-        var json = System.Text.Json.Nodes.JsonNode.Parse(m.Salvar())!.AsObject();
+        var json = Ajudas.SalvoComoJson(m);
         foreach (var chave in new[] { "Guerra", "Missao", "GuerrasVividas", "MissoesCumpridas" }) json.Remove(chave);
-        var velho = Mundo.Carregar(System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()), 3);
+        var velho = Ajudas.CarregarJson(json, 3);
         if (velho.GuerraAtual is not null || velho.MissaoAtual is not null) throw new Exception("save antigo trouxe guerra");
         var novo = Mundo.Carregar(m.Salvar(), 3);
         if (novo.GuerraAtual is null || novo.MissaoAtual is null || novo.GuerrasVividas != m.GuerrasVividas) throw new Exception("guerra/missão não voltaram do save");
