@@ -27,8 +27,9 @@ internal static class ConectividadeDeMapa
         while (fila.Count > 0)
         {
             var p = fila.Dequeue();
-            foreach (var vizinho in new[] { new Posicao(p.X + 1, p.Y), new Posicao(p.X - 1, p.Y), new Posicao(p.X, p.Y + 1), new Posicao(p.X, p.Y - 1) })
+            foreach (var lado in Posicao.Lados)
             {
+                var vizinho = p + lado;
                 if (visitado.Contains(vizinho) || !mapa.EhCaminhavel(vizinho))
                     continue;
 

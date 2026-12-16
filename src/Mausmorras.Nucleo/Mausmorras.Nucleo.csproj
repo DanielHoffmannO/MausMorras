@@ -7,4 +7,9 @@
     <InternalsVisibleTo Include="Mausmorras.Testes" />
   </ItemGroup>
 
+  <!-- A simulação chama Distancia(a, b) direto. -->
+  <ItemGroup>
+    <Using Include="Mausmorras.Nucleo.Mapa.Posicao" Static="true" />
+  </ItemGroup>
+
 </Project>

@@ -286,17 +286,8 @@ public sealed partial class Mundo
             p = p.X != alvo.X ? new Posicao(p.X + Math.Sign(alvo.X - p.X), p.Y) : new Posicao(p.X, p.Y + Math.Sign(alvo.Y - p.Y));
             if (vila.Distancia(Alvo.Subir, p) != Andar.SemCaminho) return;
             if (mapa.EhCaminhavel(p)) continue;
-            mapa[p.X, p.Y] = mapa[p.X, p.Y] switch
-            {
-                TipoDeCelula.Cacto => TipoDeCelula.Duna,
-                TipoDeCelula.MataDensa => TipoDeCelula.Cipo,
-                TipoDeCelula.CogumeloGigante => TipoDeCelula.Micelio,
-                TipoDeCelula.Pinheiro => TipoDeCelula.Tundra,
-                TipoDeCelula.ArvoreRetorcida or TipoDeCelula.Espinhos => TipoDeCelula.TerraCorrompida,
-                TipoDeCelula.CristalSagrado => TipoDeCelula.ChaoSagrado,
-                TipoDeCelula.Pedra or TipoDeCelula.Veio or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.ParedeDecorada => TipoDeCelula.Grama,
-                var outro => outro
-            };
+            var atual = mapa[p.X, p.Y];
+            mapa[p.X, p.Y] = atual is TipoDeCelula.Pedra or TipoDeCelula.Veio or TipoDeCelula.Arvore or TipoDeCelula.ArvoreFrutifera or TipoDeCelula.ParedeDecorada ? TipoDeCelula.Grama : ChaoLimpoDoBioma(atual);
         }
     }
 
@@ -336,7 +327,7 @@ public sealed partial class Mundo
             if (_caixaDoBioma[(int)b] is not { } caixa) continue;
             var especie = EspecieDoBioma(b);
             var faltam = QuantosDoBioma(b) - Monstros[0].Count(m => m.Especie == especie);
-            for (var i = 0; i < (tudoDeUmaVez ? faltam : Math.Min(1, faltam)); i++)
+            for (var i = 0; i < QuantosRepor(faltam, tudoDeUmaVez); i++)
                 for (var t = 0; t < 300; t++)
                 {
                     var p = new Posicao(_random.Next(caixa.X0, caixa.X1 + 1), _random.Next(caixa.Y0, caixa.Y1 + 1));

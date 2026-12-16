@@ -34,11 +34,19 @@ public sealed partial class Mundo
         if (Ciclo % CiclosPorDia == 0) FecharODiaDasLetras();
     }
 
+    /// <summary>Bardo e escritor só trabalham na vila: quem está numa caverna sobe.</summary>
+    private bool SubirSeEmCaverna(Habitante h, Andar andar)
+    {
+        if (h.Andar == 0) return false;
+        h.Acao = "voltando pra vila"; Subir(h, andar);
+        return true;
+    }
+
     // ---- bardos ----
 
     private void Cantar(Habitante h, Andar andar)
     {
-        if (h.Andar != 0) { h.Acao = "voltando pra vila"; Subir(h, andar); return; }
+        if (SubirSeEmCaverna(h, andar)) return;
         if (Distancia(h.Posicao, andar.Chegada) > 6)
         {
             h.Acao = "indo cantar na praça";
@@ -117,7 +125,7 @@ public sealed partial class Mundo
 
     private void Escrever(Habitante h, Andar andar)
     {
-        if (h.Andar != 0) { h.Acao = "voltando pra vila"; Subir(h, andar); return; }
+        if (SubirSeEmCaverna(h, andar)) return;
         if (Distancia(h.Posicao, andar.Chegada) > 6)
         {
             h.Acao = "indo à biblioteca";

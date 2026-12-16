@@ -41,8 +41,7 @@ public sealed partial class Mundo
         AtualizarDescidas();
         DesenharPaisagem();
         PovoarMonstros();
-        PrepararGelo(povoar: true);
-        PrepararLava(povoar: true);
+        foreach (var g in MasmorrasDeGigante) PrepararMasmorraDeGigante(g, povoar: true);
     }
 
     // --- superfície ---------------------------------------------------------------------------
@@ -127,6 +126,24 @@ public sealed partial class Mundo
 
     // --- masmorras ----------------------------------------------------------------------------
 
+    /// <summary>Um andar de caverna: o gerador marca uma escada por andar; no último não há pra onde descer (vira chão). A chegada leva a saída pra vila.</summary>
+    private (MapaDaMasmorra Mapa, Posicao Chegada, Posicao? Escada) GerarCaverna(int profundidade, bool ultimo)
+    {
+        var (mapa, salas, _) = new GeradorDeMasmorra(maxSalas: 140, larguraCorredor: 2).Gerar(LarguraDasCavernas, AlturaDasCavernas, profundidade, _random);
+        var chegada = salas[0].Centro;
+        mapa[chegada.X, chegada.Y] = TipoDeCelula.SaidaParaVila;
+
+        Posicao? escada = null;
+        for (var x = 0; x < mapa.Largura; x++)
+            for (var y = 0; y < mapa.Altura; y++)
+                if (mapa[x, y] == TipoDeCelula.Escada)
+                {
+                    if (ultimo) mapa[x, y] = TipoDeCelula.Chao;
+                    else escada = new Posicao(x, y);
+                }
+        return (mapa, chegada, escada);
+    }
+
     private void GerarMasmorra(int masmorra, Posicao entrada)
     {
         var pai = Andares[0];
@@ -135,20 +152,7 @@ public sealed partial class Mundo
 
         for (var d = 1; d <= total; d++)
         {
-            var (mapa, salas, _) = new GeradorDeMasmorra(maxSalas: 140, larguraCorredor: 2).Gerar(LarguraDasCavernas, AlturaDasCavernas, d, _random);
-            var chegada = salas[0].Centro;
-            mapa[chegada.X, chegada.Y] = TipoDeCelula.SaidaParaVila;
-
-            // o gerador marca uma escada por andar; no último não há pra onde descer
-            Posicao? escada = null;
-            for (var x = 0; x < mapa.Largura; x++)
-                for (var y = 0; y < mapa.Altura; y++)
-                    if (mapa[x, y] == TipoDeCelula.Escada)
-                    {
-                        if (d == total) mapa[x, y] = TipoDeCelula.Chao;
-                        else escada = new Posicao(x, y);
-                    }
-
+            var (mapa, chegada, escada) = GerarCaverna(d, ultimo: d == total);
             Povoar(mapa, d, chegada);
             var andar = new Andar(Andares.Count, $"{LetrasDasMasmorras[masmorra]}{d}", d, masmorra, mapa, chegada) { Pai = pai.Indice, NoPai = noPai };
             Andares.Add(andar);
@@ -235,7 +239,7 @@ public sealed partial class Mundo
         // nas cavernas fundas, de vez em quando nasce um mago sombrio (no máximo um por andar)
         if (especie is null && andar.Profundidade >= 2 && _random.Next(10) == 0 && !Monstros[andarIndice].Any(m => m.Especie == Especie.Mago))
             especie = Especie.Mago;
-        especie ??= andar.Masmorra == MasmorraDoGelo ? EspecieDoGelo(andar.Profundidade) : andar.Masmorra == MasmorraDaLava ? EspecieDaLava(andar.Profundidade) : andar.Profundidade switch
+        especie ??= MasmorraDeGiganteDe(andar) is { } gigante ? gigante.BichoDaProfundidade(this, andar.Profundidade) : andar.Profundidade switch
         {
             1 => _random.Next(3) == 0 ? Especie.Goblin : Especie.Rato,
             2 => _random.Next(4) == 0 ? Especie.Orc : Especie.Goblin,
@@ -251,6 +255,9 @@ public sealed partial class Mundo
         }
     }
 
+    /// <summary>Quantos bichos repor agora: todos os que faltam na carga inicial; depois, um de cada vez, pra mata se recompor devagar.</summary>
+    private static int QuantosRepor(int faltam, bool tudoDeUmaVez) => tudoDeUmaVez ? faltam : Math.Min(1, faltam);
+
     /// <summary>A mata fora da vila tem lobos, ogros, gigantes e wyverns, sempre longe da praça.</summary>
     private void RepovoarSelvagens(bool tudoDeUmaVez = false)
     {
@@ -265,7 +272,7 @@ public sealed partial class Mundo
             var faltam = quantos - Monstros[0].Count(m => m.Especie == especie);
             if (especie == Especie.Lobo) { RepovoarLobos(faltam, longe, tudoDeUmaVez); continue; }
             // na carga inicial nasce tudo; depois, um de cada vez, pra a mata se recompor devagar
-            for (var i = 0; i < (tudoDeUmaVez ? faltam : Math.Min(1, faltam)); i++)
+            for (var i = 0; i < QuantosRepor(faltam, tudoDeUmaVez); i++)
             {
                 for (var tentativa = 0; tentativa < 100; tentativa++)
                 {

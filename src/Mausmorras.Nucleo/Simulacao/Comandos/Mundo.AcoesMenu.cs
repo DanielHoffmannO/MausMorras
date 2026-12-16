@@ -208,9 +208,9 @@ public sealed partial class Mundo
         var fila = new Queue<Posicao>();
         fila.Enqueue(p);
         while (fila.TryDequeue(out var a) && vistos.Count <= 12)
-            foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            foreach (var lado in Lados)
             {
-                var n = new Posicao(a.X + dx, a.Y + dy);
+                var n = a + lado;
                 if (mapa[n.X, n.Y] == TipoDeCelula.Plantacao && vistos.Add(n)) fila.Enqueue(n);
             }
         if (vistos.Count != 12) return null;

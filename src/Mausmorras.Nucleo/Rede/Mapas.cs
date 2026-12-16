@@ -45,7 +45,7 @@ sealed class CacheDoMapa
     /// <summary>Chamar com o mundo parado (dentro da trava).</summary>
     public MapaPronto Obter(Mundo mundo, int andar)
     {
-        var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
+        var a = mundo.AndarVisivel(andar);
         var versao = a.Mapa.Versao;
         if (_porAndar.TryGetValue(andar, out var guardado) && guardado.Epoca == mundo.Epoca && guardado.Versao == versao) return guardado;
         var pronto = new MapaPronto(mundo.Epoca, versao, Quadro.Celulas(a));
@@ -55,7 +55,7 @@ sealed class CacheDoMapa
 
     /// <summary>Quem a versão atual é, sem montar nada. Chamar com o mundo parado.</summary>
     public static (int Epoca, int Versao) VersaoDe(Mundo mundo, int andar) =>
-        (mundo.Epoca, mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)].Mapa.Versao);
+        (mundo.Epoca, mundo.AndarVisivel(andar).Mapa.Versao);
 }
 
 enum TipoDeEnvio { Nada, Completo, Mudancas }

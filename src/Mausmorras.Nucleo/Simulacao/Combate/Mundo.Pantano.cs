@@ -51,7 +51,7 @@ public sealed partial class Mundo
         foreach (var (tipo, porPantano) in new[] { (BichoDoBrejo.Sapo, SapoPorPantano), (BichoDoBrejo.Jacare, JacarePorPantano) })
         {
             var faltam = porPantano * Pantanos - Brejeiros.Count(b => b.Tipo == tipo);
-            for (var i = 0; i < (tudoDeUmaVez ? faltam : Math.Min(1, faltam)); i++)
+            for (var i = 0; i < QuantosRepor(faltam, tudoDeUmaVez); i++)
             {
                 var p = _celulasDeBrejo![_random.Next(_celulasDeBrejo.Count)];
                 if (Brejeiros.Any(b => b.Posicao == p)) continue;

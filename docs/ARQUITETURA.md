@@ -19,7 +19,7 @@ Todos os arquivos desta árvore são da classe `Mundo` (ou tipos dela) no namesp
 - `Gente/`: `Habitante.cs`, `Mundo.Habitantes`, `Movimento`, `Oficios` (+ enum `Oficio`), `Familia`, `Familias`, `Idade`, `Letras`, `Moral`, `Herois`, `Capita`.
 - `Economia/`: `Tesouro`, `Trabalho`, `Obras`, `Depositos`, `Veios`, `Pesquisas2`, `Barcos`.
 - `Combate/`: `Luta`, `Combate`, `Monstro.cs`, `Especie.cs` (enum), `Chefes`, `Corpos`, `Magos`, `Bandos`, `Caca`, `Pantano`.
-- `Eventos/`: `Eventos`, `Desastres`, `Festas`, `Clima`, `Fogo`, `Gelo`, `Lava`, `Corrupcao`.
+- `Eventos/`: `Eventos`, `Desastres`, `Festas`, `Clima`, `Fogo`, `MasmorrasDeGigante` (o gerador e as regras comuns da Gruta Gelada e do Vulcão), `Gelo` e `Lava` (só o que muda: sítios, visual, bichos, textos), `Corrupcao`.
 - `Sociedade/`: `Cidades`, `CidadesBiomas`, `Guerras`, `Decisoes`, `PesoDasDecisoes`, `Decretos`, `Interacoes`, `Sociedade`.
 - `Comandos/`: `Mundo.Comandos.cs` e `Mundo.AcoesMenu.cs` (o que o jogador manda).
 - `Registro/`: `Cronica` e `Historia`.

@@ -10,7 +10,7 @@ static partial class Quadro
 
     public static object De(Mundo mundo, int andar, byte[]? celulas, int velocidade, bool completo = true, int[]? mudancas = null, int[]? versaoDoMapa = null)
     {
-        var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
+        var a = mundo.AndarVisivel(andar);
         return new
         {
             andar,
@@ -123,7 +123,7 @@ static partial class Quadro
     // um byte por célula; 255 = ainda não explorada
     public static byte[] Celulas(Mundo mundo, int andar)
     {
-        var a = mundo.Andares[Math.Clamp(andar, 0, mundo.Andares.Count - 1)];
+        var a = mundo.AndarVisivel(andar);
         return Celulas(a);
     }
 

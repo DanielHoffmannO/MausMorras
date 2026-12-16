@@ -11,7 +11,6 @@ public sealed partial class Mundo
     public const int Populacao = 150;
     private const int NivelDeVeterano = 8;
     private const double NiveisPorAmeaca = 12;
-    private static readonly Posicao[] Lados = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     private readonly Random _random;
     private int _proximoId;
@@ -66,8 +65,7 @@ public sealed partial class Mundo
         AvancarCaca();
         AvancarPantano();
         AvancarGuerrasEMissoes();
-        AvancarGelo();
-        AvancarLava();
+        foreach (var g in MasmorrasDeGigante) AvancarMasmorraDeGigante(g);
         AvancarFogo();
         Marcar(7);
     }
@@ -173,7 +171,8 @@ public sealed partial class Mundo
         }
     }
 
-    private Posicao Sortear() => Lados[_random.Next(Lados.Length)];
+    /// <summary>O andar que um cliente pede (um número fora da lista vale o mais próximo).</summary>
+    internal Andar AndarVisivel(int andar) => Andares[Math.Clamp(andar, 0, Andares.Count - 1)];
 
-    private static int Distancia(Posicao a, Posicao b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+    private Posicao Sortear() => Lados[_random.Next(Lados.Length)];
 }

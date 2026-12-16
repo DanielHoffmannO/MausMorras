@@ -40,7 +40,7 @@ public sealed partial class Mundo
         foreach (var (tipo, quantos) in new[] { (Caca.Cervo, CervosNaMata), (Caca.Javali, JavalisNaMata) })
         {
             var faltam = quantos - Presas.Count(p => p.Tipo == tipo);
-            for (var i = 0; i < (tudoDeUmaVez ? faltam : Math.Min(1, faltam)); i++)
+            for (var i = 0; i < QuantosRepor(faltam, tudoDeUmaVez); i++)
                 for (var tentativa = 0; tentativa < 100; tentativa++)
                 {
                     var vila = Andares[0];

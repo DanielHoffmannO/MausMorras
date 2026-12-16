@@ -23,7 +23,7 @@ src/
       Gente/                habitantes, movimento, ofícios (enum Oficio), família, idade, letras, moral, heróis, capitã
       Economia/             tesouro, trabalho, obras, depósitos e veios de minério, pesquisas, barcos
       Combate/              luta, combate, Monstro, enum Especie, chefes, corpos grandes, magos, bandos, caça, pântano
-      Eventos/              eventos, desastres, festas, clima, fogo, gelo, lava, corrupção
+      Eventos/              eventos, desastres, festas, clima, fogo, masmorras de gigante (MasmorrasDeGigante: o que gelo e lava têm de igual; Gelo e Lava só dizem o que muda), corrupção
       Sociedade/            cidades, guerras, decisões (+ pesos), decretos, interações, sociedade
       Comandos/             o que o jogador manda: comandos e ações do menu
       Registro/             crônica e história
@@ -56,7 +56,7 @@ src/
     Provas.cs               provas do cliente (--teste)
 
   Mausmorras.Testes/        as provas (console, [Prova] descoberta por reflexão); fora da imagem do jogo
-    Programa.cs, Teste.cs, Prova.cs   entrada, executor, atributo
+    Programa.cs, Teste.cs, Prova.cs, Ajudas.cs   entrada, executor, atributo, atalhos das provas (avançar N ciclos, save em JSON)
     Simulacao/              uma prova por assunto do jogo
     Persistencia/           save, formato antigo (referencia/ embutida), save sem travar
     Rede/                   quadro, mapa na rede, HUD
