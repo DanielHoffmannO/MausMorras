@@ -27,7 +27,7 @@
   $('x-dica').onclick = sumirDica;
   tela.addEventListener('contextmenu', sumirDica, true);
 
-  // os números antigos (#numeros, mexido por vários arquivos a cada quadro) ficam escondidos; este é o do HUD novo
+  // o #numeros antigo ficou escondido, só como mural dos avisos de rede (rede.js escreve nele); os números do jogo são só deste HUD
   const meusNumeros = el('div'); meusNumeros.id = 'hud-numeros';
   $('numeros').after(meusNumeros);
   const avisoDeRede = /^(conectando|desconectado|pausado)/;
@@ -53,10 +53,9 @@
   // ---- números do alto
   function numeros(d){
     const item = (nome, valor, seta, aviso) => `<span class="n${aviso ? ' aviso' : ''}">${nome} <b>${valor}</b>${seta || ''}${aviso ? ' ⚠' : ''}</span>`;
-    const poucaComida = d.comida < Math.max(30, d.vivos * 3);
     const partes = [
       item('gente', d.vivos, tendencia(1, d.vivos)),
-      item('comida', d.comida, tendencia(2, d.comida), poucaComida),
+      item('comida', d.comida, tendencia(2, d.comida), poucaComida(d)),
       item('madeira', d.madeira, tendencia(3, d.madeira)),
       item('tesouro', d.tesouro, tendencia(4, d.tesouro)),
       `<span class="n">dia <b>${d.dia}</b> ${ESTACOES[d.estacao]}${d.noite ? ' ☾' : ' ☼'}${d.clima ? ' · ' + ['', 'chuva', 'neve', 'tempestade'][d.clima] : ''}</span>`];
@@ -73,7 +72,7 @@
     if (d.expedicaoTotal) partes.push(`<span class="chip evento" data-acao="chefes">⚔ expedição ${d.expedicaoTotal}</span>`);
     if (d.moral){
       const [r, cor] = rostoDoHumor(d.moral.vila);
-      partes.push(`<span class="n animo" title="ânimo médio da vila (detalhes em Habitantes)${d.moral.ordem ? ' · ordem imposta' : ''}" style="color:${cor}"><span class="mini-barra"><i style="width:${Math.max(0, Math.min(100, d.moral.vila))}%;background:${cor}"></i></span> ${r} ${d.moral.vila}${d.moral.raiva ? ' ‼' : ''}</span>`);
+      partes.push(`<span class="n animo" title="ânimo médio da vila (detalhes em Habitantes)${d.moral.ordem ? ' · ordem imposta' : ''}" style="color:${cor}"><span class="mini-barra"><i style="width:${limitar(d.moral.vila, 0, 100)}%;background:${cor}"></i></span> ${r} ${d.moral.vila}${d.moral.raiva ? ' ‼' : ''}</span>`);
     }
     return partes.join(' · ');
   }
@@ -86,7 +85,7 @@
     if (d.invasores > 0) l.push({id:'invasao', texto: d.invasores > 5 ? `Proteja a vila da invasão: ${d.invasores} invasores` : `Proteja a vila: ${d.invasores} ${d.invasores === 1 ? 'invasor' : 'invasores'} à solta`, acao:'invasor', urg:2});
     else if (d.evento && d.evento.tipo === 0 && d.noite) l.push({id:'lua', texto:'Proteja a vila da invasão desta noite', urg:2});
     if (d.decisao) l.push({id:'decisao', texto:'Há uma decisão esperando: ' + d.decisao.titulo, acao:'decisao', urg:1});
-    if (d.comida < Math.max(30, d.vivos * 3)) l.push({id:'comida', texto: d.comida <= 0 ? 'Acabou a comida: ponha gente na lavoura' : 'A comida está baixa: plante mais lavouras ou ponha o foco em Colheita', acao:'ferramentas', urg:1});
+    if (poucaComida(d)) l.push({id:'comida', texto: d.comida <= 0 ? 'Acabou a comida: ponha gente na lavoura' : 'A comida está baixa: plante mais lavouras ou ponha o foco em Colheita', acao:'ferramentas', urg:1});
     if (ms.length && ms[0].pct <= 25) l.push({id:'mina', texto: `A ${ms[0].nome} está acabando (${ms[0].pct}%): ${(d.depositos || []).some(m => m.estado === 2) ? 'abra a nova jazida' : 'procure uma nova jazida'}`, acao:'mina', urg:1});
     if (!(d.hud && d.hud.biblioteca) && d.casas >= 60 && d.tesouro >= 800) l.push({id:'biblioteca', texto:'Construa uma biblioteca: ela guarda os livros dos feitos da vila', acao:'ferramentas', urg:0});
     if (d.pesquisaAtual < 0 && d.pesquisas && d.pesquisas.some((p, i) => !p.pronta && d.tesouro >= p.tesouro && d.madeira >= p.madeira && !(d.pesquisasfalta && d.pesquisasfalta[i]))) l.push({id:'pesquisa', texto:'Há tesouro para uma pesquisa: escolha uma em Festas e pesquisa', acao:'pesquisa', urg:0});
@@ -167,7 +166,7 @@
   function pintarResumo(d){
     const p = [];
     if (d.livros > 0) p.push('Livros ' + d.livros + (d.prestigio ? ' · prestígio ' + d.prestigio : ''));
-    if (d.moral){ const [r, cor] = rostoDoHumor(d.moral.vila), c = Math.round(d.moral.vila / 10); p.push(`<span style="color:${cor}">${r} ânimo ${'█'.repeat(c)}${'░'.repeat(10 - c)} ${d.moral.vila}${d.moral.raiva ? ' ‼ raiva' : ''}</span>`); }
+    if (d.moral){ const [r, cor] = rostoDoHumor(d.moral.vila), c = Math.round(d.moral.vila / 10); p.push(`<span style="color:${cor}">${r} ânimo ${blocos(c, 10)} ${d.moral.vila}${d.moral.raiva ? ' ‼ raiva' : ''}</span>`); }
     const html = p.map((t, i) => i === 0 && d.livros > 0 ? esc(t) : t).join('<br>');
     if (resumo.innerHTML !== html) resumo.innerHTML = html;
     resumo.hidden = !html;
@@ -241,7 +240,7 @@
   $('legenda').onclick = null;
   function legendaDosAndares(d){
     const b = $('leg-andares'); if (!b || !d.masmorras) return;
-    const html = '<b style="color:#f2d675">Andares</b> <span style="color:#9a9488">(▼ na barra de cima; passe o mouse para ver o nome)</span><br>' + d.masmorras.map(m => '<span style="color:#e8e2d0">▼' + m.letra + '</span> ' + esc(m.nome)).join(' · ') + '<br>';
+    const html = '<b style="color:var(--destaque)">Andares</b> <span style="color:var(--apoio)">(▼ na barra de cima; passe o mouse para ver o nome)</span><br>' + d.masmorras.map(m => '<span style="color:var(--texto)">▼' + m.letra + '</span> ' + esc(m.nome)).join(' · ') + '<br>';
     if (b.innerHTML !== html) b.innerHTML = html;
   }
   montarLegenda();

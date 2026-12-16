@@ -10,7 +10,7 @@ mini.onpointermove = e => { if (e.buttons) irPeloMini(e); };
 const CANTOS = ['te', 'td', 'be', 'bd'], TAMANHOS = [120, 180, 260];
 function arrumarMini(){
   if (!CANTOS.includes(hud.miniCanto)) hud.miniCanto = 'td';
-  hud.miniTam = Math.max(0, Math.min(2, hud.miniTam | 0));
+  hud.miniTam = limitar(hud.miniTam | 0, 0, 2);
   CANTOS.forEach(c => minicx.classList.toggle('c-' + c, c === hud.miniCanto));
   minicx.style.setProperty('--larg', TAMANHOS[hud.miniTam] + 'px');
   sujo = true;
@@ -56,8 +56,8 @@ document.onkeydown = e => {
   if (PASSOS[tecla]){ const [dx, dy] = PASSOS[tecla]; seguido = null; centro.x += dx*8/Math.max(1, zoom/10); centro.y += dy*5/Math.max(1, zoom/10); sujo = true; }
   else if (tecla === ' ') enviar({velocidade: estado.velocidade ? 0 : 1});
   else if (tecla === '1' || tecla === '2' || tecla === '3') enviar({velocidade: [1, 3, 10][+tecla - 1]});
-  else if (tecla === '+' || tecla === '=') aproximar(1.25, innerWidth/2, innerHeight/2);
-  else if (tecla === '-') aproximar(1/1.25, innerWidth/2, innerHeight/2);
+  else if (tecla === '+' || tecla === '=') aproximarNoCentro(1.25);
+  else if (tecla === '-') aproximarNoCentro(1/1.25);
   else if (tecla === 'm') $('alternar').onclick();
   else if (tecla === 'p') $('b-painel').onclick();
   else if (tecla === 'c') $('b-centro').onclick();
@@ -82,13 +82,14 @@ arrumar();
 const dedos = new Map(); let arrastou = 0, confirmar = null;
 function aproximar(f, x, y){
   const r = tela.getBoundingClientRect(), dx = x - r.left - r.width/2, dy = y - r.top - r.height/2;
-  const novo = Math.max(3, Math.min(30, zoom*f));
+  const novo = limitar(zoom*f, 3, 30);
   centro.x += dx/zoom - dx/novo; centro.y += (dy/zoom - dy/novo)/PROPORCAO; zoom = novo; sujo = true;
 }
-$('z-mais').onclick = () => aproximar(1.3, innerWidth/2, innerHeight/2);
-$('z-menos').onclick = () => aproximar(1/1.3, innerWidth/2, innerHeight/2);
+const aproximarNoCentro = f => aproximar(f, innerWidth/2, innerHeight/2);
+$('z-mais').onclick = () => aproximarNoCentro(1.3);
+$('z-menos').onclick = () => aproximarNoCentro(1/1.3);
 tela.onwheel = e => { e.preventDefault(); aproximar(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); };
-const caixaDoGrupo = Object.assign(document.createElement('div'), {style:'position:fixed;border:1px dashed #f2d675;background:rgba(242,214,117,.12);pointer-events:none;display:none;z-index:4'});
+const caixaDoGrupo = Object.assign(document.createElement('div'), {style:'position:fixed;border:1px dashed ' + COR.destaque + ';background:rgba(242,214,117,.12);pointer-events:none;display:none;z-index:4'});
 document.body.append(caixaDoGrupo);
 let inicioDaCaixa = null;
 tela.onpointerdown = e => { tela.setPointerCapture(e.pointerId); dedos.set(e.pointerId, e); if (dedos.size === 1){ arrastou = 0; inicioDaCaixa = modo === 'grupo' ? {x:e.clientX, y:e.clientY} : null; } else inicioDaCaixa = null; };
@@ -123,8 +124,7 @@ tela.onpointerup = tela.onpointercancel = e => {
   if (arrastou > 4 || !estado || e.type !== 'pointerup') return;
   const alvo = celulaSob(e.clientX, e.clientY);
   if (modo === 'ordenar'){
-    if (grupo.size) enviar({cmd:'grupoordem', ids:[...grupo].join(','), x:alvo.x, y:alvo.y});
-    else if (seguido) enviar({cmd:'ordem', id:seguido, x:alvo.x, y:alvo.y});
+    mandarSelecionados(alvo.x, alvo.y);
     return;
   }
   if (LOTES[modo]) {

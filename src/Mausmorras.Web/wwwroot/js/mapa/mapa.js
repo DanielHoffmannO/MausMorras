@@ -53,6 +53,10 @@ function simbolo(ch, cor, w, h, fundo){
   }
   return s;
 }
+// cores dos marcadores (no mapa e no mini-mapa)
+const COR_PINO = '#5ae0d0', COR_CARAVANA = '#ffd23f', COR_MISSAO = '#ff7ad9';
+// a cor de uma célula no mini-mapa (nas cavernas o chão comum é mais escuro)
+const corNoMini = v => andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1];
 // sorteio fixo por posição, pra o terreno variar sem piscar
 const semente = (x, y) => ((x*73856093) ^ (y*19349663)) >>> 7;
 // cidade em cima de bioma: casas, muralha, torres e ruas ganham o tom do bioma (só no desenho; o jogo não muda)
@@ -119,7 +123,7 @@ function aparencia(v, x, y, onda){
     else if (v === 13) ch = s % 3 ? '♣' : '♠';
     else if (v === 41){
       if (estado.estacao === 'Inverno') ch = '.';
-      else if (estado.estacao !== 'Outono') cor = ['#e58fb8','#f2d675','#c9e3ff'][s % 3];
+      else if (estado.estacao !== 'Outono') cor = ['#e58fb8',COR.destaque,'#c9e3ff'][s % 3];
     }
   } else if (v !== 0 && v !== 1) fundo = FUNDOS_DE_CAVERNA[estado.andares[andar].nome[0]] || FUNDO;
   if (v >= 52 && v <= 54){ // gruta gelada: gelo brilha, neve cobre, geleira é parede de cristal
@@ -202,7 +206,7 @@ function desenharMini(vista){
   const L = estado.largura, A = estado.altura;
   if (mapaRemendos && !mapaNovo && terreno.width === L && terreno.height === A){
     const t = terreno.getContext('2d'), r = mapaRemendos; mapaRemendos = null;
-    for (let i = 0; i < r.length; i += 2){ const v = r[i+1], x = r[i] % L, y = (r[i] / L) | 0; if (v === 255 || v === 0) t.clearRect(x, y, 1, 1); else { t.fillStyle = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1]; t.fillRect(x, y, 1, 1); } }
+    for (let i = 0; i < r.length; i += 2){ const v = r[i+1], x = r[i] % L, y = (r[i] / L) | 0; if (v === 255 || v === 0) t.clearRect(x, y, 1, 1); else { t.fillStyle = corNoMini(v); t.fillRect(x, y, 1, 1); } }
   }
   mapaRemendos = null;
   if (mapaNovo || terreno.width !== L || terreno.height !== A){
@@ -214,7 +218,7 @@ function desenharMini(vista){
       if (v === 255 || v === 0) continue;
       let cor = cores.get(v);
       if (cor === undefined){
-        const hex = andar > 0 && v === 2 ? '#4a463c' : MINI[v] || CELULAS[v][1];
+        const hex = corNoMini(v);
         const [r, g, b] = [1, 3, 5].map(j => parseInt(hex.slice(j, j+2), 16));
         cores.set(v, cor = (255 << 24 | b << 16 | g << 8 | r) >>> 0); // RGBA em memória, little-endian
       }
@@ -229,14 +233,14 @@ function desenharMini(vista){
   ctxMini.drawImage(terreno, 0, 0, L, alto);
   const ponto = (x, y, cor, t) => { ctxMini.fillStyle = cor; ctxMini.fillRect(x - t/2, y*PROPORCAO - t/2, t, t); };
   estado.monstros.forEach(([x,y,e,l]) => { l = l || 1; ponto(x + (l-1)/2, y + (l-1)/2, '#ff4d4d', Math.max(e === 4 || (e >= 7 && e < 17) ? 9 : e === 17 ? 5 : 3, l*3)); });
-  estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? '#f2d675' : '#fff', g.id === seguido ? 9 : 3); });
+  estado.habitantes.forEach(g => { if (g.andar === andar) ponto(g.x, g.y, g.id === seguido ? COR.destaque : '#fff', g.id === seguido ? 9 : 3); });
   if (andar === 0){
-    estado.cidades.forEach(c => ponto(c.x, c.y, '#f2d675', 12));
-    estado.caravanas.forEach(([x,y]) => ponto(x, y, '#ffd23f', 7));
-    if (estado.missao) ponto(estado.missao.x, estado.missao.y, '#ff7ad9', 10);
+    estado.cidades.forEach(c => ponto(c.x, c.y, COR.destaque, 12));
+    estado.caravanas.forEach(([x,y]) => ponto(x, y, COR_CARAVANA, 7));
+    if (estado.missao) ponto(estado.missao.x, estado.missao.y, COR_MISSAO, 10);
   }
-  pinos.forEach(p => { if (p.andar === andar){ ctxMini.strokeStyle = '#5ae0d0'; ctxMini.lineWidth = 2; ctxMini.strokeRect(p.x - 4, p.y*PROPORCAO - 4, 8, 8); ponto(p.x, p.y, '#5ae0d0', 3); } });
-  ctxMini.strokeStyle = '#f2d675'; ctxMini.lineWidth = 2;
+  pinos.forEach(p => { if (p.andar === andar){ ctxMini.strokeStyle = COR_PINO; ctxMini.lineWidth = 2; ctxMini.strokeRect(p.x - 4, p.y*PROPORCAO - 4, 8, 8); ponto(p.x, p.y, COR_PINO, 3); } });
+  ctxMini.strokeStyle = COR.destaque; ctxMini.lineWidth = 2;
   ctxMini.strokeRect(centro.x - vista.largura/2, (centro.y - vista.altura/2)*PROPORCAO, vista.largura, vista.altura*PROPORCAO);
 }
 function desenhar(){
@@ -270,7 +274,7 @@ function desenhar(){
     if (d.x < x0 || d.x >= x1 || d.y < y0 || d.y >= y1) return;
     const px = ox + d.x*w, py = oy + d.y*h;
     if (d.estado === 2){ ctx.drawImage(simbolo('◇', '#e0b25a', w, h), px, py); return; }
-    const f = Math.max(0, Math.min(1, d.restam / d.inicial));
+    const f = limitar(d.restam / d.inicial, 0, 1);
     ctx.fillStyle = 'rgba(12,10,8,' + (0.65*(1 - f)).toFixed(2) + ')'; ctx.fillRect(px, py, w, h);
     if (w >= 6){
       const bh = Math.max(2, Math.round(h*.18));
@@ -294,11 +298,11 @@ function desenhar(){
         const s = semente(c.x + i*31, c.y + Math.floor((passo + i)/4)*17);
         const x = c.x + (s % 21) - 10 + (passo + i) % 3 - 1, y = c.y + ((s >> 6) % 11) - 5;
         const v = celulas[y*estado.largura + x];
-        if (v === 2 || v === 5 || v === 39) entidade(x, y, '@', '#9a9488');
+        if (v === 2 || v === 5 || v === 39) entidade(x, y, '@', COR.apoio);
       }
     });
-    estado.caravanas.forEach(([x,y]) => entidade(x, y, 'Ç', '#ffd23f', true));
-    if (estado.missao) entidade(estado.missao.x, estado.missao.y, '!', '#ff7ad9', true);
+    estado.caravanas.forEach(([x,y]) => entidade(x, y, 'Ç', COR_CARAVANA, true));
+    if (estado.missao) entidade(estado.missao.x, estado.missao.y, '!', COR_MISSAO, true);
   }
   (estado.presas || []).forEach(([x,y,e]) => entidade(x, y, PRESAS[e][0], PRESAS[e][1], false, PRESAS[e][3]));
   estado.monstros.forEach(([x,y,e,l,vida]) => {
@@ -310,22 +314,22 @@ function desenhar(){
     ctx.fillStyle = cor + '38'; ctx.fillRect(bx, by, bw, bh);
     ctx.drawImage(simbolo(MONSTROS[e][0], cor, bw, bh), bx, by);
     ctx.strokeStyle = cor; ctx.lineWidth = 2*dpr; ctx.strokeRect(bx + dpr, by + dpr, bw - 2*dpr, bh - 2*dpr);
-    const pct = Math.max(0, Math.min(100, vida ?? 100)), bar = Math.max(3*dpr, h*.22);
+    const pct = limitar(vida ?? 100, 0, 100), bar = Math.max(3*dpr, h*.22);
     ctx.fillStyle = '#2a1214'; ctx.fillRect(bx, by - bar - 2*dpr, bw, bar);
     ctx.fillStyle = pct > 60 ? '#6fc96b' : pct > 30 ? '#e6c84a' : '#ff4d4d'; ctx.fillRect(bx, by - bar - 2*dpr, bw*pct/100, bar);
   });
   const gente = estado.habitantes.filter(g => g.andar === andar);
   gente.forEach(g => g.crianca ? entidade(g.x, g.y, 'c', '#e0c88a') : entidade(g.x, g.y, '@', OFICIOS[g.oficio][1], g.expedicao));
   gente.forEach(g => {
-    if (g.id === seguido || grupo.has(g.id)) entidade(g.x, g.y, g.crianca ? 'c' : '@', '#f2d675', true);
+    if (g.id === seguido || grupo.has(g.id)) entidade(g.x, g.y, g.crianca ? 'c' : '@', COR.destaque, true);
     if (zoom >= 16 || g.id === seguido){
       ctx.font = 12*dpr + 'px ' + FONTE; ctx.textAlign = 'center';
-      ctx.fillStyle = '#e8e2d0'; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
+      ctx.fillStyle = COR.texto; ctx.fillText(g.nome, ox+(g.x+.5)*w, oy+g.y*h-3*dpr);
     }
   });
   if (cursor && (LOTES[modo] && andar === 0 || modo === 'ordenar')){
     const [lw, lh] = LOTES[modo] || [1, 1];
-    ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 2*dpr;
+    ctx.strokeStyle = COR.destaque; ctx.lineWidth = 2*dpr;
     ctx.strokeRect(ox+cursor.x*w, oy+cursor.y*h, lw*w, lh*h);
   }
   if (escuro || andar > 0){
@@ -358,16 +362,16 @@ function desenhar(){
   }
   // um quadro pisca no lugar da notícia que se clicou
   if (marca && marca.andar === andar && Date.now() < marca.ate && Math.floor(Date.now()/300) % 2 === 0){
-    ctx.strokeStyle = '#f2d675'; ctx.lineWidth = 3*dpr;
+    ctx.strokeStyle = COR.destaque; ctx.lineWidth = 3*dpr;
     ctx.strokeRect(ox+(marca.x-2)*w, oy+(marca.y-1)*h, 5*w, 3*h);
   }
   // marcas do mini-mapa (losango ciano) e pontos de guarda (bandeirinha com o número de guardas)
-  pinos.forEach(p => { if (p.andar === andar){ ctx.strokeStyle = '#5ae0d0'; ctx.lineWidth = 2*dpr; ctx.strokeRect(ox+p.x*w + w*.1, oy+p.y*h + h*.1, w*.8, h*.8); } });
+  pinos.forEach(p => { if (p.andar === andar){ ctx.strokeStyle = COR_PINO; ctx.lineWidth = 2*dpr; ctx.strokeRect(ox+p.x*w + w*.1, oy+p.y*h + h*.1, w*.8, h*.8); } });
   (estado.postos || []).forEach(([px, py, n]) => {
     if (px < x0 || px >= x1 || py < y0 || py >= y1) return;
-    ctx.strokeStyle = '#5ae0d0'; ctx.lineWidth = dpr; ctx.setLineDash([3*dpr, 3*dpr]);
+    ctx.strokeStyle = COR_PINO; ctx.lineWidth = dpr; ctx.setLineDash([3*dpr, 3*dpr]);
     ctx.strokeRect(ox+px*w - w, oy+py*h - h, 3*w, 3*h); ctx.setLineDash([]);
-    ctx.fillStyle = '#5ae0d0'; ctx.font = Math.max(8, 10*dpr) + 'px ' + FONTE; ctx.textAlign = 'center';
+    ctx.fillStyle = COR_PINO; ctx.font = Math.max(8, 10*dpr) + 'px ' + FONTE; ctx.textAlign = 'center';
     ctx.fillText('⚑' + n, ox+(px+.5)*w, oy+py*h - h*1.2);
   });
   if (andar === 0){
@@ -375,7 +379,7 @@ function desenhar(){
     [...estado.lugares, ...estado.cidades].forEach(l => {
       const x = ox+(l.x+.5)*w, y = oy+l.y*h - 5*dpr, meia = ctx.measureText(l.nome).width/2 + 4*dpr;
       ctx.fillStyle = 'rgba(13,14,18,.85)'; ctx.fillRect(x - meia, y - 12*dpr, 2*meia, 16*dpr);
-      ctx.fillStyle = '#f2d675'; ctx.fillText(l.nome, x, y);
+      ctx.fillStyle = COR.destaque; ctx.fillText(l.nome, x, y);
     });
   }
   desenharMini({largura: largura/w, altura: altura/h});

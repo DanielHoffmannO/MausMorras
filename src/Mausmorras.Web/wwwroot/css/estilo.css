@@ -15,13 +15,12 @@ button{background:none;color:var(--apoio);border:0;padding:1px 2px;font:inherit;
 button::before{content:"[ "}button::after{content:" ]"}
 button:hover{color:var(--texto)}
 button.ativo{background:var(--destaque);color:var(--bg)}
-#numeros,#detalhes{color:var(--apoio)}
+#detalhes{color:var(--apoio)}
 .n{white-space:nowrap}
 #b-menu,#x-ficha{display:none}
 #b-soltar{float:right;margin-left:6px}
 #menu-extra{display:flex}
-#numeros b,#detalhes b{color:var(--verde);font-weight:normal}
-#numeros .alerta{color:var(--urg)}
+#detalhes b,#hud-numeros b{color:var(--verde);font-weight:normal}
 #detalhes{border:1px solid var(--borda);border-top:0;padding:3px 8px;font-size:12px}
 #legenda{position:absolute;left:6px;top:6px;max-width:min(440px,70%);padding:6px 10px;border:1px solid var(--borda);background:rgba(13,14,18,.94);color:var(--apoio);font-size:12px}
 #mapa{display:flex;padding:2px 4px 4px}
@@ -32,14 +31,15 @@ button.ativo{background:var(--destaque);color:var(--bg)}
 #alternar{position:absolute;right:6px;bottom:6px;background:rgba(13,14,18,.85);font-size:12px}
 #zoom{position:absolute;right:6px;bottom:34px;display:flex;flex-direction:column;gap:4px;z-index:3}
 #zoom button{background:rgba(13,14,18,.85);border:1px solid var(--borda);padding:4px 10px;font-size:16px;line-height:1.1}
-#zoom button::before,#zoom button::after{content:none}
+:is(#zoom,#menu-ctx,#mini-barra,#objetivo,#dica-uso) button::before,:is(#zoom,#menu-ctx,#mini-barra,#objetivo,#dica-uso) button::after,#d-min::before,#d-min::after{content:none}
 @media (pointer:coarse){#zoom button{padding:8px 14px;font-size:20px}}
 aside{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
 aside>*{flex-shrink:0} /* a ficha não pode encolher e vazar por cima das outras caixas */
 .caixa{border:1px solid var(--borda);padding:3px 8px}
 .caixa>summary{color:var(--destaque);text-transform:uppercase;font-size:12px;margin:0;cursor:pointer}
 .caixa[open]{padding-bottom:6px}
-#ficha b{font-weight:normal;color:var(--destaque)}
+#ficha b,#herois b,#chefes .chefe b,#dica-uso b,#decisao b,#objetivo>b{font-weight:normal;color:var(--destaque)}
+#cronica div[data-lugar]:hover,#herois div[data-id]:hover,#lista div:hover,#lista div.ativo,#hud-numeros .chip[data-acao]:hover{background:var(--hover)}
 #ficha span{color:var(--apoio);display:block}
 #ficha .medidor{white-space:pre}
 #ficha .bom{color:var(--verde)}#ficha .medio{color:var(--destaque)}#ficha .ruim{color:var(--urg)}
@@ -49,14 +49,13 @@ aside>*{flex-shrink:0} /* a ficha não pode encolher e vazar por cima das outras
 @keyframes pisca{50%{background:rgba(110,20,20,.95);color:#fff}}
 #cursor:empty{display:none}
 #decisao{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(430px,92%);padding:8px 12px;border:2px solid var(--destaque);background:rgba(13,14,18,.96);z-index:2}
-#decisao b{font-weight:normal;color:var(--destaque);text-transform:uppercase}
+#decisao b{text-transform:uppercase}
 #decisao p{margin:4px 0 8px}
-#decisao button{color:var(--texto)}
+#decisao button{color:var(--texto);border-bottom:3px solid var(--borda)}
 #d-aviso{margin:0 0 8px;padding:3px 6px;border-left:4px solid var(--apoio);font-size:12px}
 #d-aviso.g0{border-color:var(--verde);color:var(--g0)}
 #d-aviso.g1{border-color:var(--g1);color:var(--g1t)}
 #d-aviso.g2{border-color:var(--g2);color:var(--g2t)}
-#decisao button{border-bottom:3px solid var(--borda)}
 #decisao button.r0{border-bottom-color:var(--verde)}
 #decisao button.r1{border-bottom-color:var(--g1)}
 #decisao button.r2{border-bottom-color:var(--g2)}
@@ -75,16 +74,13 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #dica{color:var(--apoio);font-size:12px;margin-top:4px}
 #cronica{max-height:180px;overflow:auto;color:var(--apoio);font-size:12px;margin-top:4px}
 #cronica div[data-lugar]{cursor:pointer;color:var(--texto)}
-#cronica div[data-lugar]:hover{background:var(--hover)}
 #cronica div[data-lugar]::before{content:"› ";color:var(--destaque)}
 #herois{max-height:40vh;overflow:auto;font-size:12px;margin-top:4px;color:var(--apoio)}
-#herois b{font-weight:normal;color:var(--destaque);display:block;margin-top:4px}
+#herois b{display:block;margin-top:4px}
 #herois div[data-id]{cursor:pointer;color:var(--texto)}
-#herois div[data-id]:hover{background:var(--hover)}
 #chefes{font-size:12px;margin-top:4px}
 #chefes .chefe{padding:3px 0;border-bottom:1px solid var(--hover)}
 #chefes .chefe span.barra-vida{display:block;color:var(--urg)}
-#chefes .chefe b{font-weight:normal;color:var(--destaque)}
 #chefes .chefe span{color:var(--apoio)}
 #chefes .acoes{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:2px}
 #chefes .expedicao{margin-top:6px;color:var(--texto)}
@@ -95,7 +91,6 @@ details summary{cursor:pointer;color:var(--apoio);margin-top:4px}
 #lista{max-height:45vh;overflow:auto;margin:4px -8px 0}
 #lista div{padding:0 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #lista b{font-weight:normal;overflow:hidden;text-overflow:ellipsis}
-#lista div:hover,#lista div.ativo{background:var(--hover)}
 #lista div.ativo b::before{content:"> "}
 #lista span{color:var(--apoio);font-size:12px}
 /* dedo: alvos maiores */
@@ -173,7 +168,6 @@ aside fieldset{scroll-margin-top:44px}
 /* menu do botão direito (js/menu.js) */
 #menu-ctx{position:fixed;z-index:20;min-width:230px;max-width:min(300px,calc(100vw - 8px));max-height:calc(100vh - 8px);overflow:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;padding:4px;background:rgba(13,14,18,.97);border:1px solid var(--destaque);box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #menu-ctx button{display:flex;justify-content:space-between;align-items:baseline;gap:14px;text-align:left;padding:5px 8px;background:transparent;border:1px solid transparent;color:var(--texto);font:inherit;cursor:pointer}
-#menu-ctx button::before,#menu-ctx button::after{content:none}
 #menu-ctx button:hover:not(:disabled),#menu-ctx button:focus-visible{border-color:var(--destaque);color:var(--destaque)}
 #menu-ctx button:disabled{color:var(--apoio);cursor:default;opacity:.7}
 #menu-ctx .linha{padding:3px 8px;color:var(--apoio);font-size:12px}
@@ -191,7 +185,6 @@ aside fieldset{scroll-margin-top:44px}
 #mini-barra{display:flex;align-items:center;gap:2px;padding:0 2px;font-size:11px;color:var(--apoio);background:#16171d;border-bottom:1px solid var(--borda)}
 #mini-alca{flex:1;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
 #mini-barra button{padding:0 4px;font-size:11px}
-#mini-barra button::before,#mini-barra button::after{content:none}
 #alertas .resumo{display:none}
 @media (max-width:760px){
   #minicx{--larg:96px!important}

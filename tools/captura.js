@@ -25,7 +25,7 @@ async function main() {
 
   // o jogo só aparece depois do primeiro quadro pela rede: espera o texto de "gente" na barra
   let pronto = false;
-  for (let i = 0; i < 60 && !pronto; i++) { await dormir(500); pronto = await avaliar(`/gente \\d+/.test(document.getElementById('numeros')?.textContent || '')`); }
+  for (let i = 0; i < 60 && !pronto; i++) { await dormir(500); pronto = await avaliar(`/gente \\d+/.test(document.getElementById('hud-numeros')?.textContent || '')`); }
   if (!pronto) console.error('aviso: o jogo não chegou a carregar (o servidor está de pé?)');
   await dormir(1500);
   if (antes) { await avaliar(antes); await dormir(1200); }

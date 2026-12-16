@@ -1,20 +1,17 @@
 /* HUD de cima (js/hud.js): objetivo, selos, números com tendência, legenda em abas, poderes de teste */
 #numeros{display:none}
 #hud-numeros{color:var(--apoio);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;flex:1 1 auto;min-width:0}
-#hud-numeros b{color:var(--verde);font-weight:normal}
 #hud-numeros .aviso b{color:var(--urg)}
 #hud-numeros i{font-style:normal;font-size:11px;margin-left:2px}
 #hud-numeros i.bom{color:var(--bom)}
 #hud-numeros i.mau{color:var(--urg)}
 #hud-numeros .chip{padding:0 6px;border:1px solid var(--borda);color:var(--texto);white-space:nowrap}
 #hud-numeros .chip[data-acao]{cursor:pointer}
-#hud-numeros .chip[data-acao]:hover{background:var(--hover)}
 #hud-numeros .chip.pesq{border-color:#7fe0ff;color:#7fe0ff}
-#hud-numeros .chip.mina{border-color:var(--borda)}
 #hud-numeros .chip.mina.medio{border-color:var(--medio);color:var(--medio)}
 #hud-numeros .chip.mina.urg{border-color:var(--urg);color:var(--urg)}
 #hud-numeros .chip.evento{border-color:var(--destaque);color:var(--destaque)}
-#hud-numeros .animo{white-space:nowrap;font-size:12px}
+#hud-numeros .animo{font-size:12px}
 .mini-barra{display:inline-block;width:34px;height:6px;border:1px solid var(--borda);vertical-align:middle;margin-right:2px}
 .mini-barra i{display:block;height:100%;margin:0}
 
@@ -28,31 +25,25 @@
 .selo.pisca{animation:pisca 1s steps(2) infinite}
 .selo:hover{filter:brightness(1.3)}
 #objetivo{flex:1 1 280px;min-width:0;display:flex;gap:8px;align-items:baseline;color:var(--texto)}
-#objetivo>b{font-weight:normal;color:var(--destaque);font-size:11px;letter-spacing:.06em}
+#objetivo>b{font-size:11px;letter-spacing:.06em}
 #objetivo .texto{flex:1;min-width:0}
 #objetivo .texto[data-acao]:not([data-acao=""]){cursor:pointer;text-decoration:underline dotted var(--apoio)}
 #objetivo.urg2 .texto{color:#ffb0b0}
 #objetivo.urg1 .texto{color:#ffe08a}
 #objetivo button{padding:0 4px;color:var(--apoio)}
-#objetivo button::before,#objetivo button::after{content:none}
-#faixa[hidden]{display:none}
 
 /* dica de primeiro uso, no mapa */
 #dica-uso{white-space:nowrap;position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:3;max-width:min(520px,90%);padding:5px 10px;border:1px solid var(--destaque);background:rgba(13,14,18,.95);color:var(--texto);font-size:12px}
-#dica-uso b{font-weight:normal;color:var(--destaque)}
 #dica-uso button{color:var(--destaque);padding:0 3px}
-#dica-uso button::before,#dica-uso button::after{content:none}
 
 /* cartão de decisão recolhível */
 #d-min{float:right;color:var(--apoio);padding:0 4px}
-#d-min::before,#d-min::after{content:none}
 #decisao.recolhida p,#decisao.recolhida #d-sim,#decisao.recolhida #d-nao,#decisao.recolhida progress{display:none}
 #decisao.realce{outline:3px solid var(--destaque)}
 
 /* crônica recolhida: contagem de novidades */
 .badge{color:var(--bg);background:var(--destaque);padding:0 6px;font-size:11px;text-transform:none}
 #vila-resumo{font-size:12px;color:var(--apoio);margin:4px 0 2px}
-#vila-resumo[hidden]{display:none}
 
 /* poderes de teste */
 #cx-poderes{border-color:#6a3a3a}

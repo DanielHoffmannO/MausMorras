@@ -9,9 +9,10 @@ function mandarSelecionados(x, y){
   if (grupo.size) enviar({cmd:'grupoordem', ids:[...grupo].join(','), x, y});
   else if (seguido) enviar({cmd:'ordem', id:seguido, x, y});
 }
+// os n mais perto do ponto (ordena a própria lista)
+const maisPerto = (lista, x, y, n) => lista.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, n);
 function guerreirasPerto(x, y, n){
-  return estado.habitantes.filter(h => h.andar === andar && !h.crianca && h.oficio === 3 && !h.expedicao)
-    .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, n);
+  return maisPerto(estado.habitantes.filter(h => h.andar === andar && !h.crianca && h.oficio === 3 && !h.expedicao), x, y, n);
 }
 function irAteAqui(x, y){ seguido = null; centro = {x:x+.5, y:y+.5}; sujo = true; }
 function marcarAqui(x, y){ marca = {andar, x, y, ate:Date.now() + 5000}; sujo = true; }
@@ -29,8 +30,7 @@ function marcarNoMini(x, y){
   sujo = true;
 }
 function gentePerto(x, y, raio){
-  return estado.habitantes.filter(h => h.andar === andar && Math.hypot(h.x - x, h.y - y) <= raio)
-    .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, 6);
+  return maisPerto(estado.habitantes.filter(h => h.andar === andar && Math.hypot(h.x - x, h.y - y) <= raio), x, y, 6);
 }
 // cada item: {texto, fazer, aviso (pede confirmação), desligado, dica, sub:[itens], ficha:[linhas], linha (só texto), cat (grupo), tecla (atalho)}
 function itensDoMenu(alvo){

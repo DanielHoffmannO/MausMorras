@@ -20,10 +20,6 @@ function atualizar(){
   atualizarAndares(d);
   perguntar(d.decisao, d.pesoDecisao);
   botoes($('velocidades'), [['❚❚',0],['1×',1],['3×',3],['10×',10]].map(([t,v]) => ({texto:t, ativo:d.velocidade===v, clique:() => enviar({velocidade:v})})));
-  $('numeros').innerHTML = comNumeros(['gente '+d.vivos,'comida '+d.comida+(d.comida < Math.max(30, d.vivos * 3) ? ' ⚠' : ''),'madeira '+d.madeira,'tesouro '+d.tesouro,'dia '+d.dia+' '+ESTACOES[d.estacao]+(d.noite ? ' ☾' : ' ☼')+(d.clima ? ' · '+['','chuva','neve','tempestade'][d.clima] : '')])
-    + (d.evento ? ' · <span style="color:var(--destaque)">☄ '+d.evento.nome+' ('+restaDoEvento(d.evento)+')</span>' : '')
-    + (d.expedicaoTotal ? ' · <span style="color:var(--destaque)">⚔ expedição '+d.expedicaoTotal+'</span>' : '')
-    + (andar === 0 && d.invasores > 5 ? ' · <span class="alerta">‼ vila sob ataque</span>' : '');
   if (hud.mais) $('detalhes').innerHTML = comNumeros([d.era.toUpperCase(),'crianças '+d.criancas,'guerreiras '+d.guerreiras,'casas '+d.casas,'lavouras '+d.lavouras,'torres '+d.torres,'expedição '+d.expedicao,'ameaça ×'+d.ameaca,'casas de pedra '+d.casasDePedra,'invasores '+d.invasores,'invasões '+d.invasoes,'chefes abatidos '+d.chefes,'abates '+d.abates,'mortes '+d.mortes]);
   if (hud.mais) $('detalhes').innerHTML += '<br>próxima obra: ' + d.proximaObra + '<br>Tesouro hoje: ' + d.tesouroHoje + ' · guardado ' + d.reservaDoTesouro;
   alertar(d);
@@ -48,13 +44,14 @@ function atualizar(){
 }
 // o dia tem 24 "horas" de 25 ciclos; o evento mostra quanto falta e em que onda está
 function restaDoEvento(e){ return 'faltam ' + Math.ceil(e.restam / 25) + ' h' + (e.ondas ? ' · onda ' + Math.min(e.onda + 1, e.ondas) + '/' + e.ondas : ''); }
+const poucaComida = d => d.comida < Math.max(30, d.vivos * 3);
 // avisos que valem em qualquer andar (a vila continua lá em cima)
 function alertar(d){
   const gente = d.habitantes.filter(h => !h.crianca), faminta = gente.filter(h => h.fome >= 80).length, ferida = gente.filter(h => h.vidaMaxima > 1 && h.vida < h.vidaMaxima * .3).length;
   const lista = [];
   if (d.invasores > 0) lista.push([`‼ ${d.invasores} invasores${andar ? ' na vila' : ''}`, d.invasores > 5]);
   if (d.evento) lista.push([`☄ ${d.evento.nome} · ${restaDoEvento(d.evento)}`, d.evento.tipo === 1 || d.evento.tipo === 0 && d.noite]);
-  if (d.comida < Math.max(30, d.vivos * 3)) lista.push([d.comida <= 0 ? '⚠ sem comida' : `⚠ comida baixa (${d.comida})`, d.comida <= 0]);
+  if (poucaComida(d)) lista.push([d.comida <= 0 ? '⚠ sem comida' : `⚠ comida baixa (${d.comida})`, d.comida <= 0]);
   if (faminta) lista.push([`${faminta} com muita fome`, false]);
   if (ferida) lista.push([`${ferida} quase morrendo`, false]);
   const chave = JSON.stringify(lista);
@@ -161,12 +158,12 @@ function enfrentar(d){
   }
   const linhas = grupos.map(g => {
     const c = g[0], n = g.length, pct = Math.round(100 * Math.min(...g.map(x => x.vida / x.vidaMaxima)));
-    const cheios = Math.max(0, Math.min(8, Math.round(8 * pct / 100)));
+    const cheios = limitar(Math.round(8 * pct / 100), 0, 8);
     const linha = el('div', '', 'chefe');
     const acoes = el('div', '', 'acoes');
     acoes.append(botao('ver', () => visitar({andar:c.andar, x:c.x, y:c.y}), 'ir até lá'));
     if (!d.expedicaoTotal) acoes.append(botao(n > 1 ? `enviar guerreiras (${n})` : 'enviar guerreiras', () => enviar({cmd:'expedicao', andar:c.andar}), n > 1 ? 'manda a elite descansada enfrentar estes chefes (todos neste lugar)' : 'manda a elite descansada enfrentar este chefe'));
-    const nome = el('b', n > 1 ? `${c.nome} ×${n}` : c.nome), vida = el('span', ' ' + '█'.repeat(cheios) + '░'.repeat(8 - cheios) + ` ${pct}%` + (n > 1 ? ' (o mais ferido)' : ''), 'barra-vida');
+    const nome = el('b', n > 1 ? `${c.nome} ×${n}` : c.nome), vida = el('span', ' ' + blocos(cheios, 8) + ` ${pct}%` + (n > 1 ? ' (o mais ferido)' : ''), 'barra-vida');
     linha.append(nome, el('span', ' · ' + c.onde + ' '), vida, acoes);
     return linha;
   });
@@ -213,10 +210,10 @@ function homenagear(d){
       : [el('div', 'A vila ainda não perdeu nenhum grande.')]));
 }
 function barra(nome, f, texto, malSeCheio){
-  const medidor = el('span'), cheios = Math.max(0, Math.min(10, Math.round(10 * f)));
+  const medidor = el('span'), cheios = limitar(Math.round(10 * f), 0, 10);
   const ruim = malSeCheio ? f >= .8 : f < .3, medio = malSeCheio ? f >= .5 : f < .6;
   medidor.className = 'medidor ' + (ruim ? 'ruim' : medio ? 'medio' : 'bom');
-  medidor.textContent = `${nome.padEnd(4)} ${'█'.repeat(cheios)}${'░'.repeat(10 - cheios)} ${texto}`;
+  medidor.textContent = `${nome.padEnd(4)} ${blocos(cheios, 10)} ${texto}`;
   return medidor;
 }
 function fichaDe(h, d){
@@ -270,7 +267,7 @@ function abrirLugar(alvo){
   if (!item) return false;
   const [titulo, texto, acoes] = item;
   const cartao = document.createElement('div');
-  cartao.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:260px;background:rgba(20,20,26,.95);border:1px solid #f2d675;padding:8px;z-index:6;font-size:13px';
+  cartao.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:260px;background:rgba(20,20,26,.95);border:1px solid ' + COR.destaque + ';padding:8px;z-index:6;font-size:13px';
   const nome = el('b', titulo), p = el('p', texto);
   p.style.margin = '4px 0';
   cartao.append(nome, p);
@@ -336,14 +333,14 @@ function painelHistoria(){
   const chave = dias.length + ':' + (dias.length ? dias[dias.length - 1].join() : '') + ':' + cw + ':' + dpr;
   if (!caixa.open || !cw || chave === historiaDesenhada) return;
   historiaDesenhada = chave;
-  const cores = ['#f2d675', '#6a9b5e', '#c98a4b', '#7fe0ff'], nomes = ['gente', 'comida', 'madeira', 'tesouro'];
+  const cores = [COR.destaque, COR.verde, '#c98a4b', '#7fe0ff'], nomes = ['gente', 'comida', 'madeira', 'tesouro'];
   const W = cw, H = 110;
   tela.width = Math.round(W*dpr); tela.height = Math.round(H*dpr);
   const g = tela.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
-  g.strokeStyle = '#4a4a52'; g.lineWidth = 1; g.strokeRect(.5, .5, W - 1, H - 1);
+  g.strokeStyle = COR.borda; g.lineWidth = 1; g.strokeRect(.5, .5, W - 1, H - 1);
   if (dias.length < 2){
-    g.fillStyle = '#9a9488'; g.font = '12px monospace'; g.textAlign = 'center';
+    g.fillStyle = COR.apoio; g.font = '12px monospace'; g.textAlign = 'center';
     g.fillText('o gráfico aparece depois', W/2, H/2 - 6); g.fillText('de 2 dias de jogo', W/2, H/2 + 10);
     $('historia-legenda').textContent = ''; return;
   }
@@ -364,19 +361,14 @@ function painelHistoria(){
     Object.assign(document.createElement('div'), {textContent: `dias ${dias[0][0]} a ${ultimo[0]} (cada linha na própria escala)` + (ultimo.length > 6 ? ` · último dia: tesouro +${ultimo[5]} / −${ultimo[6]}` : '')}));
 }
 { const painelPesquisaBase2 = painelPesquisa; painelPesquisa = function(){ painelPesquisaBase2(); painelHistoria(); }; }
-// livros: página de história do herói na ficha e "Livros: N" no painel
+// livros: página de história do herói na ficha (o total de livros aparece no resumo de Habitantes, js/painel/hud.js)
 { const fichaLivro = fichaDe; fichaDe = function(h, d){
   fichaLivro(h, d);
   if (h && h.pagina) $('ficha').append(Object.assign(document.createElement('span'), {textContent: h.pagina, style: 'white-space:pre-line;font-size:12px'}));
 }; }
-{ const atualizarLivro = atualizar; atualizar = function(){
-  atualizarLivro();
-  const d = estado;
-  if (d && d.livros > 0) $('numeros').innerHTML += ' · ' + comNumeros(['Livros: ' + d.livros + (d.prestigio ? ' (prestígio ' + d.prestigio + ')' : '')]);
-}; }
 // moral: rosto e cor do humor na ficha (e o que anda pesando) e a barra do humor da vila no topo
 let moralGente = {}; // o quadro leve não leva o humor de cada um: vale o do último quadro completo
-const rostoDoHumor = n => n >= 75 ? ['😄', '#6fd16f'] : n >= 60 ? ['🙂', '#a8d26a'] : n >= 40 ? ['😐', '#d9c85a'] : n >= 25 ? ['🙁', '#e0944a'] : ['😠', '#ff6b6b'];
+const rostoDoHumor = n => n >= 75 ? ['😄', COR.bom] : n >= 60 ? ['🙂', '#a8d26a'] : n >= 40 ? ['😐', '#d9c85a'] : n >= 25 ? ['🙁', COR.medio] : ['😠', COR.urg];
 { const fichaMoral = fichaDe; fichaDe = function(h, d){
   fichaMoral(h, d);
   const m = h && moralGente[h.id]; if (!m) return;
@@ -386,8 +378,4 @@ const rostoDoHumor = n => n >= 75 ? ['😄', '#6fd16f'] : n >= 60 ? ['🙂', '#a
 { const atualizarMoral = atualizar; atualizar = function(){
   if (estado && estado.moral && estado.moral.gente) moralGente = estado.moral.gente;
   atualizarMoral();
-  const m = estado && estado.moral; if (!m) return;
-  const [rosto, cor] = rostoDoHumor(m.vila), cheios = Math.round(m.vila / 10);
-  const dica = (m.pesando && m.pesando.length ? 'pesando na vila: ' + m.pesando.join(', ') : 'humor médio da vila') + (m.ordem ? ' · ordem imposta' : '');
-  $('numeros').insertAdjacentHTML('beforeend', ' · <span title="' + dica + '" style="color:' + cor + '">' + rosto + ' ânimo ' + '█'.repeat(cheios) + '░'.repeat(10 - cheios) + ' ' + m.vila + (m.raiva ? ' ‼ raiva' : '') + '</span>');
 }; }

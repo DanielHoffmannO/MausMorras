@@ -1,4 +1,9 @@
 const FONTE = getComputedStyle(document.body).fontFamily;
+// as cores do estilo (css/estilo.css, :root) que o canvas também usa: uma fonte só
+const COR = Object.fromEntries(['borda', 'texto', 'apoio', 'destaque', 'verde', 'urg', 'medio', 'bom'].map(nome => [nome, getComputedStyle(document.documentElement).getPropertyValue('--' + nome).trim()]));
+const limitar = (v, min, max) => Math.max(min, Math.min(max, v));
+// barra de blocos: cheios de total
+const blocos = (cheios, total) => '█'.repeat(cheios) + '░'.repeat(total - cheios);
 const $ = id => document.getElementById(id);
 // cria um elemento com texto e classe (as caixas do painel e do HUD montam tudo com isto)
 const el = (tipo, texto = '', classe = '') => Object.assign(document.createElement(tipo), {textContent: texto, className: classe});
