@@ -74,8 +74,8 @@ public sealed class GeradorDeMasmorra
         foreach (var sala in salas)
         {
             EspalharTerreno(mapa, sala, random);
-            EspalharPedras(mapa, sala, random);
-            EspalharOuro(mapa, sala, random);
+            Espalhar(mapa, sala, random, chance: 0.4, maximo: 4, TipoDeCelula.Pedra);
+            Espalhar(mapa, sala, random, chance: 0.5, maximo: 3, TipoDeCelula.Ouro);
             EspalharItens(mapa, sala, andar, random, itens);
             PosicionarPortas(mapa, sala);
         }
@@ -123,41 +123,29 @@ public sealed class GeradorDeMasmorra
         }
     }
 
-    private static void EspalharPedras(MapaDaMasmorra mapa, Sala sala, Random random)
+    /// <summary>Um ponto qualquer no miolo da sala (a borda fica de fora). Sorteia x e depois y.</summary>
+    private static Posicao PontoNaSala(Sala sala, Random random)
     {
-        if (sala.Largura <= 2 || sala.Altura <= 2)
-            return;
-
-        if (random.NextDouble() > 0.4)
-            return;
-
-        var quantidadePedras = random.Next(1, 5);
-        for (var i = 0; i < quantidadePedras; i++)
-        {
-            var x = random.Next(sala.X + 1, sala.X + sala.Largura - 1);
-            var y = random.Next(sala.Y + 1, sala.Y + sala.Altura - 1);
-
-            if (mapa[x, y] == TipoDeCelula.Chao)
-                mapa[x, y] = TipoDeCelula.Pedra;
-        }
+        var x = random.Next(sala.X + 1, sala.X + sala.Largura - 1);
+        var y = random.Next(sala.Y + 1, sala.Y + sala.Altura - 1);
+        return new Posicao(x, y);
     }
 
-    private static void EspalharOuro(MapaDaMasmorra mapa, Sala sala, Random random)
+    /// <summary>Com chance <paramref name="chance"/>, joga de 1 a <paramref name="maximo"/> células de <paramref name="tipo"/> em pontos da sala que ainda são chão.</summary>
+    private static void Espalhar(MapaDaMasmorra mapa, Sala sala, Random random, double chance, int maximo, TipoDeCelula tipo)
     {
         if (sala.Largura <= 2 || sala.Altura <= 2)
             return;
 
-        if (random.NextDouble() > 0.5)
+        if (random.NextDouble() > chance)
             return;
 
-        var quantidadePilhas = random.Next(1, 4);
-        for (var i = 0; i < quantidadePilhas; i++)
+        var quantidade = random.Next(1, maximo + 1);
+        for (var i = 0; i < quantidade; i++)
         {
-            var x = random.Next(sala.X + 1, sala.X + sala.Largura - 1);
-            var y = random.Next(sala.Y + 1, sala.Y + sala.Altura - 1);
-
-            if (mapa[x, y] == TipoDeCelula.Chao)
-                mapa[x, y] = TipoDeCelula.Ouro;
+            var p = PontoNaSala(sala, random);
+            if (mapa[p.X, p.Y] == TipoDeCelula.Chao)
+                mapa[p.X, p.Y] = tipo;
         }
     }
 
@@ -169,15 +157,13 @@ public sealed class GeradorDeMasmorra
         if (random.NextDouble() > 0.3)
             return;
 
-        var x = random.Next(sala.X + 1, sala.X + sala.Largura - 1);
-        var y = random.Next(sala.Y + 1, sala.Y + sala.Altura - 1);
+        var posicao = PontoNaSala(sala, random);
 
-        if (mapa[x, y] != TipoDeCelula.Chao)
+        if (mapa[posicao.X, posicao.Y] != TipoDeCelula.Chao)
             return;
 
         var item = EscolherItem(andar, random);
-        var posicao = new Posicao(x, y);
-        mapa[x, y] = TipoDeCelula.Item;
+        mapa[posicao.X, posicao.Y] = TipoDeCelula.Item;
         itens[posicao] = item;
     }
 
