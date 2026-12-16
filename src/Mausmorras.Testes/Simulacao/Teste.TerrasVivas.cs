@@ -14,24 +14,11 @@ static partial class Teste
     {
         var vila = mundo.Andares[0];
         var mapa = vila.Mapa;
-        var cont = new Dictionary<TipoDeCelula, int>();
-        var perto = 0;
-        for (var x = 0; x < mapa.Largura; x++)
-            for (var y = 0; y < mapa.Altura; y++)
-            {
-                var c = mapa[x, y];
-                if (c < TipoDeCelula.TerraCorrompida || c == TipoDeCelula.Veio) continue;
-                cont[c] = cont.GetValueOrDefault(c) + 1;
-                double vx = (x - vila.Chegada.X) / 210.0, vy = (y - vila.Chegada.Y) / 150.0;
-                if (vx * vx + vy * vy < 1 || mundo.Cidades.Any(k => ((x - k.X) / 38.0) * ((x - k.X) / 38.0) + ((y - k.Y) / 27.0) * ((y - k.Y) / 27.0) < 1)) perto++;
-            }
+        var (cont, perto) = Ajudas.ContarBioma(mundo, TipoDeCelula.TerraCorrompida, comCidades: true);
         foreach (var (tipo, minimo) in new[] { (TipoDeCelula.TerraCorrompida, 2000), (TipoDeCelula.ArvoreRetorcida, 200), (TipoDeCelula.Espinhos, 50), (TipoDeCelula.ChaoSagrado, 2000), (TipoDeCelula.CristalSagrado, 20), (TipoDeCelula.FlorBrilhante, 200) })
             if (cont.GetValueOrDefault(tipo) < minimo) throw new Exception($"terras vivas: {tipo} tem {cont.GetValueOrDefault(tipo)} células (mínimo {minimo})");
         if (perto > 0) throw new Exception($"terras vivas: {perto} células em cima da vila ou de cidades");
-        foreach (var t in new[] { TipoDeCelula.ArvoreRetorcida, TipoDeCelula.Espinhos, TipoDeCelula.CristalSagrado })
-            for (var x = 0; x < mapa.Largura; x += 3)
-                for (var y = 0; y < mapa.Altura; y += 3)
-                    if (mapa[x, y] == t && mapa.EhCaminhavel(x, y)) throw new Exception($"terras vivas: {t} deveria bloquear");
+        Ajudas.ConferirQueBloqueia(mapa, "terras vivas", 3, 3, TipoDeCelula.ArvoreRetorcida, TipoDeCelula.Espinhos, TipoDeCelula.CristalSagrado);
 
         // o altar das terras sagradas existe, cercado de chão sagrado
         var altares = 0;
@@ -77,7 +64,7 @@ static partial class Teste
             }
 
         // o devorador que cai limpa o chão em volta e devolve folga ao teto
-        var doente = Enumerable.Range(0, mapa.Largura).SelectMany(x => Enumerable.Range(0, mapa.Altura).Select(y => new Posicao(x, y)))
+        var doente = mapa.Posicoes()
             .First(p => mapa[p.X, p.Y] == TipoDeCelula.TerraCorrompida && mapa.EhCaminhavel(p) && mapa[p.X + 1, p.Y] == TipoDeCelula.TerraCorrompida);
         var gente = mundo.Habitantes.First(h => !h.Crianca);
         var (andar0, pos0, nivel0, vida0) = (gente.Andar, gente.Posicao, gente.Nivel, gente.Vida);

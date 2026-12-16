@@ -144,7 +144,7 @@ static partial class Teste
             }
             if (mundo.TemTemplo)
             {
-                var templo = Enumerable.Range(0, mundo.Andares[0].Mapa.Largura).SelectMany(x => Enumerable.Range(0, mundo.Andares[0].Mapa.Altura).Select(y => new Posicao(x, y)))
+                var templo = mundo.Andares[0].Mapa.Posicoes()
                     .First(p => mundo.Andares[0].Mapa[p.X, p.Y] == TipoDeCelula.Templo);
                 mundo.InvocarPoder("tesouro");
                 var ferida = mundo.Habitantes.First(x => x.Andar == 0);

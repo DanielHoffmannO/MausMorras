@@ -1,5 +1,5 @@
-using System.Diagnostics;
 using System.IO.Compression;
+using System.Diagnostics;
 using Mausmorras.Nucleo.Rede;
 using Mausmorras.Nucleo.Simulacao;
 
@@ -47,12 +47,7 @@ static partial class Teste
         var dados = m.Salvar();
         var tSalvar = cron.ElapsedMilliseconds;
         cron.Restart();
-        long gz;
-        using (var saida = new MemoryStream())
-        {
-            using (var c = new GZipStream(saida, CompressionLevel.Fastest, true)) c.Write(dados);
-            gz = saida.Length;
-        }
+        var gz = Ajudas.TamanhoComprimido(dados);
         var tGz = cron.ElapsedMilliseconds;
         cron.Restart();
         var carregado = Mundo.Carregar(dados, 2);

@@ -14,10 +14,9 @@ static partial class Teste
         if (!mundo.GeloAlcancavel()) throw new Exception("gelo: a boca da gruta não é alcançável da praça");
         if (mundo.Andares[0].Mapa[mundo.BocaDoGelo!.Value.X, mundo.BocaDoGelo.Value.Y] != TipoDeCelula.EntradaMasmorra) throw new Exception("gelo: sem entrada na vila");
 
-        int Contar(Mausmorras.Nucleo.Mapa.MapaDaMasmorra m, TipoDeCelula t) => Enumerable.Range(0, m.Largura).Sum(x => Enumerable.Range(0, m.Altura).Count(y => m[x, y] == t));
         var d1 = andares[0].Mapa;
-        if (Contar(d1, TipoDeCelula.Gelo) < 500 || Contar(d1, TipoDeCelula.Neve) < 20 || Contar(d1, TipoDeCelula.Geleira) < 200) throw new Exception("gelo: o visual da gruta não foi aplicado");
-        if (d1.EhCaminhavel(Enumerable.Range(0, d1.Largura).SelectMany(x => Enumerable.Range(0, d1.Altura).Select(y => new Posicao(x, y))).First(p => d1[p.X, p.Y] == TipoDeCelula.Geleira))) throw new Exception("gelo: geleira deveria bloquear");
+        if (d1.Contar(TipoDeCelula.Gelo) < 500 || d1.Contar(TipoDeCelula.Neve) < 20 || d1.Contar(TipoDeCelula.Geleira) < 200) throw new Exception("gelo: o visual da gruta não foi aplicado");
+        if (d1.EhCaminhavel(d1.Posicoes().First(p => d1[p.X, p.Y] == TipoDeCelula.Geleira))) throw new Exception("gelo: geleira deveria bloquear");
 
         var bichos = andares.SelectMany(a => mundo.Monstros[a.Indice]).ToList();
         if (!bichos.Any(m => m.Especie == Especie.Morcego) || !bichos.Any(m => m.Especie == Especie.LoboGelado) || !bichos.Any(m => m.Especie == Especie.Yeti)) throw new Exception("gelo: faltam bichos próprios");
@@ -47,7 +46,7 @@ static partial class Teste
         var base0 = new Mundo(7);
         var no = Ajudas.SalvoComoJson(base0);
         Ajudas.TirarMasmorraDoSave(no, 6, base0.BocaDoGelo!.Value, base0.BocaDaLava!.Value); // o vulcão também sai (os 3 últimos andares a mais)
-        if (Contar(base0.Andares.First(a => a.Masmorra == Mundo.MasmorraDoGelo).Mapa, TipoDeCelula.Cogumelo) != 0) throw new Exception("gelo: cogumelo na gruta nova");
+        if (base0.Andares.First(a => a.Masmorra == Mundo.MasmorraDoGelo).Mapa.Contar(TipoDeCelula.Cogumelo) != 0) throw new Exception("gelo: cogumelo na gruta nova");
         var velho = Ajudas.CarregarJson(no, 3);
         if (velho.Andares.Count(a => a.Masmorra == Mundo.MasmorraDoGelo) != 3) throw new Exception("gelo: save antigo não ganhou a gruta");
         if (!velho.GeloAlcancavel()) throw new Exception("gelo: save antigo ficou com a gruta inalcançável");

@@ -28,11 +28,7 @@ static partial class Teste
         }
         if (Environment.GetEnvironmentVariable("MM_CARREGAR_SAVE") is { Length: > 0 } caminho)
         {
-            using var origem = new GZipStream(File.OpenRead(caminho), CompressionMode.Decompress);
-            using var memoria = new MemoryStream();
-            origem.CopyTo(memoria);
-            var cru = memoria.ToArray();
-            var mundo = Mundo.Carregar(cru, 5);
+            var mundo = Mundo.Carregar(Ajudas.Descomprimir(File.OpenRead(caminho)), 5);
             Console.WriteLine($"save real carregado · dia {mundo.Dia} · {mundo.Habitantes.Count} habitantes · {mundo.Andares.Count} andares · {mundo.Cidades.Count} cidades");
             var antes = (mundo.Habitantes.Count, mundo.Comida, mundo.Madeira, mundo.Tesouro, mundo.Abates, mundo.EventosFeitos, mundo.MagosDerrubados, mundo.CorrupcaoEspalhada);
             for (var i = 0; i < Math.Max(ciclos, 1); i++) mundo.Avancar();
@@ -50,10 +46,7 @@ static partial class Teste
     private static void ProvarReferencia()
     {
         using var recurso = typeof(Teste).Assembly.GetManifestResourceStream(Referencia) ?? throw new Exception("referência: recurso " + Referencia + " não está no programa");
-        using var origem = new GZipStream(recurso, CompressionMode.Decompress);
-        using var memoria = new MemoryStream();
-        origem.CopyTo(memoria);
-        var cru = memoria.ToArray();
+        var cru = Ajudas.Descomprimir(recurso);
 
         using var json = JsonDocument.Parse(cru);
         var raiz = json.RootElement;

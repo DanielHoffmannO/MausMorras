@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO.Compression;
 using Mausmorras.Nucleo.Mapa;
 using Mausmorras.Nucleo.Rede;
 using Mausmorras.Nucleo.Simulacao;
@@ -102,10 +101,7 @@ static partial class Teste
                     try
                     {
                         using var f = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                        using var z = new GZipStream(f, CompressionMode.Decompress);
-                        using var memoria = new MemoryStream();
-                        z.CopyTo(memoria);
-                        var lido = memoria.ToArray();
+                        var lido = Ajudas.Descomprimir(f);
                         if (!Igual(lido, da) && !Igual(lido, db)) defeito = "o arquivo tinha um save pela metade";
                         leituras++;
                     }
@@ -187,8 +183,7 @@ static partial class Teste
                 byte[] dados; lock (trava) { t = Stopwatch.GetTimestamp(); dados = vivo.Salvar(); } // o que o Relogio fazia: tudo dentro da trava
                 var pausa = Stopwatch.GetElapsedTime(t).TotalMilliseconds; // só o tempo com a trava na mão (sem a espera por ela)
                 t = Stopwatch.GetTimestamp();
-                using var saida = new MemoryStream();
-                using (var z = new GZipStream(saida, CompressionLevel.Fastest, true)) z.Write(dados);
+                Ajudas.TamanhoComprimido(dados);
                 return (pausa, Stopwatch.GetElapsedTime(t).TotalMilliseconds);
             });
             novo = Fase(3, () =>
@@ -198,8 +193,7 @@ static partial class Teste
                 var pausa = Stopwatch.GetElapsedTime(t).TotalMilliseconds;
                 t = Stopwatch.GetTimestamp();
                 var dados = i.Serializar();
-                using var saida = new MemoryStream();
-                using (var z = new GZipStream(saida, CompressionLevel.Fastest, true)) z.Write(dados);
+                Ajudas.TamanhoComprimido(dados);
                 return (pausa, Stopwatch.GetElapsedTime(t).TotalMilliseconds);
             });
         }

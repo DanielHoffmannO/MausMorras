@@ -11,25 +11,12 @@ static partial class Teste
     {
         var vila = mundo.Andares[0];
         var mapa = vila.Mapa;
-        var cont = new Dictionary<TipoDeCelula, int>();
-        var perto = 0;
-        for (var x = 0; x < mapa.Largura; x++)
-            for (var y = 0; y < mapa.Altura; y++)
-            {
-                var c = mapa[x, y];
-                if (c < TipoDeCelula.Duna || c == TipoDeCelula.Veio) continue;
-                cont[c] = cont.GetValueOrDefault(c) + 1;
-                double vx = (x - vila.Chegada.X) / 210.0, vy = (y - vila.Chegada.Y) / 150.0;
-                if (vx * vx + vy * vy < 1) perto++;
-            }
+        var (cont, perto) = Ajudas.ContarBioma(mundo, TipoDeCelula.Duna, comCidades: false);
         foreach (var (tipo, minimo) in new[] { (TipoDeCelula.Duna, 3000), (TipoDeCelula.Cacto, 100), (TipoDeCelula.Oasis, 20), (TipoDeCelula.MataDensa, 3000), (TipoDeCelula.Cipo, 1000), (TipoDeCelula.Lama, 300), (TipoDeCelula.Micelio, 2000), (TipoDeCelula.CogumeloGigante, 500), (TipoDeCelula.Tundra, 3000), (TipoDeCelula.Pinheiro, 500) })
             if (cont.GetValueOrDefault(tipo) < minimo) throw new Exception($"biomas: {tipo} tem {cont.GetValueOrDefault(tipo)} células (mínimo {minimo})");
         if (perto > 0) throw new Exception($"biomas: {perto} células de bioma em cima da vila");
         if (mapa.EhCaminhavel(vila.Chegada.X, vila.Chegada.Y) == false) throw new Exception("biomas: a praça ficou trancada");
-        foreach (var t in new[] { TipoDeCelula.Cacto, TipoDeCelula.MataDensa, TipoDeCelula.CogumeloGigante, TipoDeCelula.Pinheiro })
-            for (var x = 0; x < mapa.Largura; x += 7)
-                for (var y = 0; y < mapa.Altura; y += 5)
-                    if (mapa[x, y] == t && mapa.EhCaminhavel(x, y)) throw new Exception($"biomas: {t} deveria bloquear");
+        Ajudas.ConferirQueBloqueia(mapa, "biomas", 7, 5, TipoDeCelula.Cacto, TipoDeCelula.MataDensa, TipoDeCelula.CogumeloGigante, TipoDeCelula.Pinheiro);
 
         // o que já existia continua: rio, ponte, estrada, minas, cidades alcançáveis
         var tem = new Dictionary<TipoDeCelula, int>();
@@ -53,7 +40,7 @@ static partial class Teste
         var (andarAntes, posAntes, nivelAntes, vidaAntes, cargaAntes) = (gente.Andar, gente.Posicao, gente.Nivel, gente.Vida, gente.Carga);
         foreach (var (especie, bioma, frase) in new[] { (Especie.Escorpiao, Bioma.Deserto, "abate um escorpião do deserto no deserto"), (Especie.AranhaGigante, Bioma.Selva, "abate uma aranha gigante na selva"), (Especie.Esporo, Bioma.Cogumelos, "abate um esporo-monstro no campo de cogumelos"), (Especie.UrsoPolar, Bioma.Tundra, "abate um urso polar na tundra"), (Especie.Devorador, Bioma.Corrompido, "abate um devorador nas terras corrompidas") })
         {
-            var onde = Enumerable.Range(0, mapa.Largura).SelectMany(x => Enumerable.Range(0, mapa.Altura).Select(y => new Posicao(x, y)))
+            var onde = mapa.Posicoes()
                 .First(p => Mundo.ChaoDoBioma(bioma, mapa[p.X, p.Y]) && mapa.EhCaminhavel(p));
             var tesouroAntes = mundo.Tesouro;
             var noticiou = false;

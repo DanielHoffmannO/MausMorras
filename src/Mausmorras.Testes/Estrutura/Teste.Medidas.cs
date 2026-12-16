@@ -42,13 +42,8 @@ static partial class Teste
             cronometro.Restart();
             var dados = m.Salvar();
             var tSalvar = cronometro.ElapsedMilliseconds;
-            long gz;
             cronometro.Restart();
-            using (var saida = new MemoryStream())
-            {
-                using (var compactado = new System.IO.Compression.GZipStream(saida, System.IO.Compression.CompressionLevel.Fastest, true)) compactado.Write(dados);
-                gz = saida.Length;
-            }
+            var gz = Ajudas.TamanhoComprimido(dados);
             var tGz = cronometro.ElapsedMilliseconds;
             cronometro.Restart();
             var carregado = Mundo.Carregar(dados, 2);

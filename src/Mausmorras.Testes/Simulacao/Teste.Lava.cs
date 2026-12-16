@@ -15,10 +15,9 @@ static partial class Teste
         if (mundo.Andares[0].Mapa[mundo.BocaDaLava!.Value.X, mundo.BocaDaLava.Value.Y] != TipoDeCelula.EntradaMasmorra) throw new Exception("lava: sem entrada na vila");
         if (mundo.BocaDaLava == mundo.BocaDoGelo) throw new Exception("lava: a boca é a mesma do gelo");
 
-        int Contar(Mausmorras.Nucleo.Mapa.MapaDaMasmorra m, TipoDeCelula t) => Enumerable.Range(0, m.Largura).Sum(x => Enumerable.Range(0, m.Altura).Count(y => m[x, y] == t));
         var e1 = andares[0].Mapa;
-        if (Contar(e1, TipoDeCelula.Cinzas) < 500 || Contar(e1, TipoDeCelula.Lava) < 8 || Contar(e1, TipoDeCelula.Basalto) < 200) throw new Exception("lava: o visual do vulcão não foi aplicado");
-        var todas = Enumerable.Range(0, e1.Largura).SelectMany(x => Enumerable.Range(0, e1.Altura).Select(y => new Posicao(x, y))).ToList();
+        if (e1.Contar(TipoDeCelula.Cinzas) < 500 || e1.Contar(TipoDeCelula.Lava) < 8 || e1.Contar(TipoDeCelula.Basalto) < 200) throw new Exception("lava: o visual do vulcão não foi aplicado");
+        var todas = e1.Posicoes().ToList();
         if (e1.EhCaminhavel(todas.First(p => e1[p.X, p.Y] == TipoDeCelula.Basalto))) throw new Exception("lava: basalto deveria bloquear");
         var poca = todas.First(p => e1[p.X, p.Y] == TipoDeCelula.Lava);
         if (!e1.EhCaminhavel(poca)) throw new Exception("lava: lava deveria ser pisável (e queimar)");

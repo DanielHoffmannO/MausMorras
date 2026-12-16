@@ -18,7 +18,7 @@ static partial class Teste
             if (mundo.Pieres != antes + 1) throw new Exception("barcos: o píer não foi construído");
         }
         var cais = mundo.Andares[0].Mapa;
-        if (!Enumerable.Range(0, cais.Largura).Any(x => Enumerable.Range(0, cais.Altura).Any(y => cais[x, y] == TipoDeCelula.Barco))) throw new Exception("barcos: não há barco no mapa");
+        if (cais.Contar(TipoDeCelula.Barco) == 0) throw new Exception("barcos: não há barco no mapa");
 
         var elegiveis = mundo.Habitantes.Where(x => !x.Crianca && x.Andar == 0 && !x.Expedicao && x.Id % 100 < 34).Take(8).Select(x => x.Id).ToList();
         mundo.MudarOficioDoGrupo(elegiveis, Oficio.Pescador);
