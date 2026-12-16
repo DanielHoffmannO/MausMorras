@@ -1,5 +1,7 @@
 const FONTE = getComputedStyle(document.body).fontFamily;
 const $ = id => document.getElementById(id);
+// cria um elemento com texto e classe (as caixas do painel e do HUD montam tudo com isto)
+const el = (tipo, texto = '', classe = '') => Object.assign(document.createElement(tipo), {textContent: texto, className: classe});
 const tela = $('tela'), ctx = tela.getContext('2d');
 const minicx = $('minicx'), mini = $('mini'), ctxMini = mini.getContext('2d');
 const terreno = document.createElement('canvas');

@@ -60,10 +60,10 @@ function alertar(d){
   const chave = JSON.stringify(lista);
   if (chave !== alertado){
     alertado = chave;
-    const itens = lista.map(([t, p]) => Object.assign(document.createElement('span'), {textContent:t, className:p ? 'pisca' : ''}));
+    const itens = lista.map(([t, p]) => el('span', t, p ? 'pisca' : ''));
     // no celular os alertas viram um ícone com contador (toque abre a lista); no desktop continuam em lista
     if (innerWidth <= 760 && itens.length){
-      const resumo = Object.assign(document.createElement('span'), {textContent:'⚠ ' + itens.length, className:'resumo' + (lista.some(a => a[1]) ? ' pisca' : '')});
+      const resumo = el('span', '⚠ ' + itens.length, 'resumo' + (lista.some(a => a[1]) ? ' pisca' : ''));
       resumo.onclick = () => $('alertas').classList.toggle('aberto');
       $('alertas').replaceChildren(resumo, ...itens);
     } else $('alertas').replaceChildren(...itens);
@@ -132,7 +132,7 @@ function noticiar(cronica){
   if (chave === noticiado) return;
   noticiado = chave;
   $('cronica').replaceChildren(...cronica.map(({texto, onde}) => {
-    const l = Object.assign(document.createElement('div'), {textContent:texto});
+    const l = el('div', texto);
     if (onde){ l.dataset.lugar = '1'; l.title = 'ir até lá'; l.onpointerdown = () => visitar(onde); }
     return l;
   }));
@@ -152,7 +152,6 @@ function enfrentar(d){
   const chave = JSON.stringify([d.chefesVivos.map(c => [c.nome, c.andar, c.vida]), d.expedicaoTotal, d.expedicaoAndar, d.furiaAcesa, d.tesouro >= 300]);
   if (chave === enfrentado) return;
   enfrentado = chave;
-  const el = (tipo, textContent, classe) => Object.assign(document.createElement(tipo), {textContent, className:classe || ''});
   const botao = (texto, clique, dica) => Object.assign(el('button', texto), {title:dica || '', onpointerdown:clique});
   // chefes iguais (mesmo nome e andar) viram uma linha só, com contagem
   const grupos = [];
@@ -186,7 +185,6 @@ function vizinhar(cidades){
   const chave = JSON.stringify(cidades);
   if (chave === vizinhado) return;
   vizinhado = chave;
-  const el = (tipo, textContent) => Object.assign(document.createElement(tipo), {textContent});
   $('cidades').replaceChildren(...cidades.map(c => {
     const nome = el('b', c.nome), presente = el('button', 'presente · 200');
     nome.title = 'ir até lá'; nome.onpointerdown = () => visitar({andar:0, x:c.x, y:c.y});
@@ -202,36 +200,34 @@ function homenagear(d){
   const chave = JSON.stringify([vivos.map(h => [h.id, h.titulo, h.chefes]), d.memoria]);
   if (chave === homenageado) return;
   homenageado = chave;
-  const linha = (tipo, textContent) => Object.assign(document.createElement(tipo), {textContent});
   const chefes = n => n + (n === 1 ? ' chefe' : ' chefes');
   $('herois').replaceChildren(
-    linha('b', '★ Vivos'),
+    el('b', '★ Vivos'),
     ...(vivos.length ? vivos.map(h => {
-      const l = linha('div', `${h.nome}, ${h.titulo} · ${chefes(h.chefes)}`);
+      const l = el('div', `${h.nome}, ${h.titulo} · ${chefes(h.chefes)}`);
       l.dataset.id = h.id; l.onpointerdown = () => seguir(h.id);
       return l;
-    }) : [linha('div', 'Ninguém derrubou um chefe ainda.')]),
-    linha('b', '† Na memória'),
-    ...(d.memoria.length ? d.memoria.map(m => linha('div', `${m.nome}${m.titulo ? ', ' + m.titulo : ''} · nível ${m.nivel} · morreu ${m.como} no dia ${m.dia}`))
-      : [linha('div', 'A vila ainda não perdeu nenhum grande.')]));
+    }) : [el('div', 'Ninguém derrubou um chefe ainda.')]),
+    el('b', '† Na memória'),
+    ...(d.memoria.length ? d.memoria.map(m => el('div', `${m.nome}${m.titulo ? ', ' + m.titulo : ''} · nível ${m.nivel} · morreu ${m.como} no dia ${m.dia}`))
+      : [el('div', 'A vila ainda não perdeu nenhum grande.')]));
 }
 function barra(nome, f, texto, malSeCheio){
-  const el = document.createElement('span'), cheios = Math.max(0, Math.min(10, Math.round(10 * f)));
+  const medidor = el('span'), cheios = Math.max(0, Math.min(10, Math.round(10 * f)));
   const ruim = malSeCheio ? f >= .8 : f < .3, medio = malSeCheio ? f >= .5 : f < .6;
-  el.className = 'medidor ' + (ruim ? 'ruim' : medio ? 'medio' : 'bom');
-  el.textContent = `${nome.padEnd(4)} ${'█'.repeat(cheios)}${'░'.repeat(10 - cheios)} ${texto}`;
-  return el;
+  medidor.className = 'medidor ' + (ruim ? 'ruim' : medio ? 'medio' : 'bom');
+  medidor.textContent = `${nome.padEnd(4)} ${'█'.repeat(cheios)}${'░'.repeat(10 - cheios)} ${texto}`;
+  return medidor;
 }
 function fichaDe(h, d){
-  const linha = (tipo, texto) => Object.assign(document.createElement(tipo), {textContent:texto});
-  if (!h) return $('ficha').replaceChildren(linha('span', 'Não está mais entre nós.'));
+  if (!h) return $('ficha').replaceChildren(el('span', 'Não está mais entre nós.'));
   const onde = h.andar ? 'caverna ' + d.andares[h.andar].nome : 'vila';
-  $('ficha').replaceChildren(linha('b', h.titulo ? `★ ${h.nome}, ${h.titulo}` : h.nome),
-    linha('span', `${h.crianca ? 'Criança' : OFICIOS[h.oficio][0]} · ${h.idade} anos · nível ${h.nivel}`),
+  $('ficha').replaceChildren(el('b', h.titulo ? `★ ${h.nome}, ${h.titulo}` : h.nome),
+    el('span', `${h.crianca ? 'Criança' : OFICIOS[h.oficio][0]} · ${h.idade} anos · nível ${h.nivel}`),
     barra('vida', h.vida / h.vidaMaxima, `${h.vida}/${h.vidaMaxima}`, false),
     barra('fome', h.fome / 100, h.fome >= 80 ? 'faminto!' : h.fome >= 50 ? 'com fome' : 'bem', true),
-    linha('span', `arma +${h.arma} · armadura +${h.armadura} · ${h.chefes ? h.chefes + ' chefes abatidos' : 'nenhum chefe abatido'}`),
-    linha('span', `${h.acao} (${onde})${h.expedicao ? ' · em expedição' : ''}`));
+    el('span', `arma +${h.arma} · armadura +${h.armadura} · ${h.chefes ? h.chefes + ' chefes abatidos' : 'nenhum chefe abatido'}`),
+    el('span', `${h.acao} (${onde})${h.expedicao ? ' · em expedição' : ''}`));
 }
 function listar(d){
   const lista = $('lista'), gente = [...d.habitantes].sort((a,b) => b.nivel - a.nivel || a.id - b.id);
@@ -275,11 +271,11 @@ function abrirLugar(alvo){
   const [titulo, texto, acoes] = item;
   const cartao = document.createElement('div');
   cartao.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:260px;background:rgba(20,20,26,.95);border:1px solid #f2d675;padding:8px;z-index:6;font-size:13px';
-  const nome = Object.assign(document.createElement('b'), {textContent:titulo}), p = Object.assign(document.createElement('p'), {textContent:texto});
+  const nome = el('b', titulo), p = el('p', texto);
   p.style.margin = '4px 0';
   cartao.append(nome, p);
   for (const [rotulo, cmd] of [...acoes, ['fechar', null]]){
-    const b = Object.assign(document.createElement('button'), {textContent:rotulo});
+    const b = el('button', rotulo);
     b.onclick = () => { if (cmd) enviar(cmd); fecharLugar(); };
     cartao.append(b, ' ');
   }
@@ -299,14 +295,14 @@ function painelPesquisa(){
     ativo: estado.pesquisaAtual === i, clique: () => { if (!p.pronta && !falta(i) && estado.pesquisaAtual < 0) enviar({cmd:'pesquisar', opcao:i}); } })));
   $('pesquisas').title = estado.pesquisas.map(p => p.nome + ': ' + p.efeito).join('\n');
 }
+// uma caixa recolhível do painel lateral (o chamador a coloca no lugar)
+const caixaDoPainel = (id, aberta, html) => Object.assign(el('details', '', 'caixa'), {id, open: aberta, innerHTML: html});
 // ---- guerras entre vizinhas e missões do mapa ----
 function painelGuerra(){
   if (!estado || estado.guerra === undefined) return;
   let caixa = $('cx-guerra');
   if (!caixa){
-    caixa = document.createElement('details');
-    caixa.className = 'caixa'; caixa.id = 'cx-guerra'; caixa.open = true;
-    caixa.innerHTML = '<summary>Guerras e missões</summary><div id="guerra-texto" style="font-size:12px;color:var(--apoio)"></div><div id="guerra-botoes"></div><div id="missao-texto" style="font-size:12px;color:var(--apoio);margin-top:6px"></div><div id="missao-botoes"></div>';
+    caixa = caixaDoPainel('cx-guerra', true, '<summary>Guerras e missões</summary><div id="guerra-texto" style="font-size:12px;color:var(--apoio)"></div><div id="guerra-botoes"></div><div id="missao-texto" style="font-size:12px;color:var(--apoio);margin-top:6px"></div><div id="missao-botoes"></div>');
     $('cx-pesquisa').before(caixa);
   }
   const g = estado.guerra, m = estado.missao;
@@ -324,7 +320,7 @@ function painelGuerra(){
   const p = h && h.parentes; if (!p) return;
   const itens = [p.conjuge && 'cônjuge: ' + p.conjuge, p.mae && 'mãe: ' + p.mae, p.pai && 'pai: ' + p.pai,
     p.filhos.length && 'filhos: ' + p.filhos.join(', '), p.rival && 'rival: ' + p.rival].filter(Boolean);
-  if (itens.length) $('ficha').append(Object.assign(document.createElement('span'), {textContent: itens.join(' · ')}));
+  if (itens.length) $('ficha').append(el('span', itens.join(' · ')));
 }; }
 // "A história da vila": gráfico de linhas do resumo diário (gente, comida, madeira, tesouro)
 let historiaDesenhada = '';
@@ -332,9 +328,7 @@ function painelHistoria(){
   if (!estado || !estado.historia) return;
   let caixa = $('cx-historia');
   if (!caixa){
-    caixa = document.createElement('details');
-    caixa.className = 'caixa'; caixa.id = 'cx-historia';
-    caixa.innerHTML = '<summary>A história da vila</summary><canvas id="historia"></canvas><div id="historia-legenda" style="font-size:11px;color:var(--apoio)"></div>';
+    caixa = caixaDoPainel('cx-historia', false, '<summary>A história da vila</summary><canvas id="historia"></canvas><div id="historia-legenda" style="font-size:11px;color:var(--apoio)"></div>');
     $('cx-cronica').after(caixa);
   }
   const dias = estado.historia, dpr = devicePixelRatio || 1, tela = $('historia');

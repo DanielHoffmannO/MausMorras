@@ -186,20 +186,15 @@ function aparencia(v, x, y, onda){
   }
   return [ch, cor, fundo];
 }
-const brilho = (() => {
+// o halo de uma luz: um gradiente radial na cor dada ('r,g,b'), desenhado uma vez
+const halo = rgb => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,170,70,.34)'); r.addColorStop(1, 'rgba(255,170,70,0)');
+  r.addColorStop(0, `rgba(${rgb},.34)`); r.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return c;
-})();
-const brilhoCogumelo = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(90,240,220,.34)'); r.addColorStop(1, 'rgba(90,240,220,0)');
-  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-  return c;
-})();
+};
+const brilho = halo('255,170,70'), brilhoCogumelo = halo('90,240,220');
 function desenharMini(vista){
   const visivel = mostrarMini && !!estado && !!celulas;
   minicx.style.display = visivel ? '' : 'none';

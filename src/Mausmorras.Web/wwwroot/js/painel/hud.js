@@ -1,7 +1,6 @@
 // HUD de cima: objetivo, números com tendência, selos de alerta, legenda em abas, poderes de teste.
 // Tudo é montado aqui (index.html só carrega o arquivo). Roda depois de painel.js e controles.js e embrulha atualizar().
 (function(){
-  const el = (tipo, classe, texto) => Object.assign(document.createElement(tipo), {className: classe || '', textContent: texto || ''});
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const agora = () => Date.now();
   const abrirPainel = () => { if (!hud.painel){ hud.painel = true; lembrar(); arrumar(); } };
@@ -15,12 +14,12 @@
   hud.dispensados = hud.dispensados || {};
 
   // ---- esqueleto: faixa de objetivo + selos (logo abaixo da barra) e aviso de primeiro uso
-  const faixa = el('div', ''); faixa.id = 'faixa';
-  const selos = el('div', ''); selos.id = 'selos';
-  const objetivo = el('div', ''); objetivo.id = 'objetivo';
+  const faixa = el('div'); faixa.id = 'faixa';
+  const selos = el('div'); selos.id = 'selos';
+  const objetivo = el('div'); objetivo.id = 'objetivo';
   faixa.append(selos, objetivo);
   $('detalhes').before(faixa);
-  const dicaUso = el('div', ''); dicaUso.id = 'dica-uso';
+  const dicaUso = el('div'); dicaUso.id = 'dica-uso';
   dicaUso.innerHTML = '<b>Dica</b> o <b>botão direito</b> no mapa dá ordens (no celular, toque longo). <button id="x-dica" title="entendi">✕</button>';
   $('palco').append(dicaUso);
   const sumirDica = () => { if (!hud.dicaOrdem){ hud.dicaOrdem = true; lembrar(); } dicaUso.hidden = true; };
@@ -29,7 +28,7 @@
   tela.addEventListener('contextmenu', sumirDica, true);
 
   // os números antigos (#numeros, mexido por vários arquivos a cada quadro) ficam escondidos; este é o do HUD novo
-  const meusNumeros = el('div', ''); meusNumeros.id = 'hud-numeros';
+  const meusNumeros = el('div'); meusNumeros.id = 'hud-numeros';
   $('numeros').after(meusNumeros);
   const avisoDeRede = /^(conectando|desconectado|pausado)/;
   meusNumeros.textContent = $('numeros').textContent;
@@ -48,7 +47,6 @@
   };
 
   // ---- o ânimo da vila, pequeno
-  const rosto = n => n >= 75 ? ['😄', '#6fd16f'] : n >= 60 ? ['🙂', '#a8d26a'] : n >= 40 ? ['😐', '#d9c85a'] : n >= 25 ? ['🙁', '#e0944a'] : ['😠', '#ff6b6b'];
   const minas = d => (d.depositos || []).filter(m => m.estado === 0 && m.inicial > 0).map(m => ({...m, pct: Math.round(100 * m.restam / m.inicial)})).sort((a, b) => a.pct - b.pct);
   const faminta = d => d.habitantes.filter(h => !h.crianca && h.fome >= 80);
 
@@ -74,7 +72,7 @@
     if (d.evento) partes.push(`<span class="chip evento" title="evento do mundo">☄ ${esc(d.evento.nome)} (${restaDoEvento(d.evento)})</span>`);
     if (d.expedicaoTotal) partes.push(`<span class="chip evento" data-acao="chefes">⚔ expedição ${d.expedicaoTotal}</span>`);
     if (d.moral){
-      const [r, cor] = rosto(d.moral.vila);
+      const [r, cor] = rostoDoHumor(d.moral.vila);
       partes.push(`<span class="n animo" title="ânimo médio da vila (detalhes em Habitantes)${d.moral.ordem ? ' · ordem imposta' : ''}" style="color:${cor}"><span class="mini-barra"><i style="width:${Math.max(0, Math.min(100, d.moral.vila))}%;background:${cor}"></i></span> ${r} ${d.moral.vila}${d.moral.raiva ? ' ‼' : ''}</span>`);
     }
     return partes.join(' · ');
@@ -106,9 +104,9 @@
     objetivo.hidden = !o;
     if (!o) return;
     objetivo.className = 'urg' + o.urg;
-    const t = el('span', 'texto', o.texto); t.dataset.acao = o.acao || '';
-    const x = el('button', '', '✕'); x.title = 'esconder por 10 minutos'; x.onclick = () => { dispensar(o.id); chaveObj = ''; if (estado) pintarObjetivo(estado); };
-    objetivo.replaceChildren(el('b', '', 'OBJETIVO'), t, x);
+    const t = el('span', o.texto, 'texto'); t.dataset.acao = o.acao || '';
+    const x = el('button', '✕'); x.title = 'esconder por 10 minutos'; x.onclick = () => { dispensar(o.id); chaveObj = ''; if (estado) pintarObjetivo(estado); };
+    objetivo.replaceChildren(el('b', 'OBJETIVO'), t, x);
   }
 
   // ---- selos: alertas grandes, com cor por urgência e clique que leva a algum lugar
@@ -125,7 +123,7 @@
     const chave = JSON.stringify(l.map(s => [s.acao, s.cls, s.texto]));
     if (chave === chaveSelos) return;
     chaveSelos = chave;
-    selos.replaceChildren(...l.map(s => { const b = el('span', 'selo ' + s.cls, s.texto); b.dataset.acao = s.acao; b.title = s.dica; b.noticia = s.noticia; return b; }));
+    selos.replaceChildren(...l.map(s => { const b = el('span', s.texto, 'selo ' + s.cls); b.dataset.acao = s.acao; b.title = s.dica; b.noticia = s.noticia; return b; }));
   }
   // a notícia mais recente com "!!" (invasão, chefe, perigo) ainda não vista e do dia de hoje
   function noticiaUrgente(d){
@@ -134,7 +132,7 @@
   function badgeCronica(d){
     const caixa = $('cx-cronica');
     let b = $('n-cronica');
-    if (!b){ b = el('span', 'badge'); b.id = 'n-cronica'; caixa.querySelector('summary').append(' ', b); }
+    if (!b){ b = el('span', '', 'badge'); b.id = 'n-cronica'; caixa.querySelector('summary').append(' ', b); }
     const textos = (d.cronica || []).map(c => c.texto);
     if (caixa.open) textos.forEach(t => vistoCronica.add(t));
     const novas = caixa.open ? 0 : textos.filter(t => !vistoCronica.has(t)).length;
@@ -158,18 +156,18 @@
   }
   for (const caixa of [meusNumeros, selos, objetivo]) caixa.onpointerdown = e => { const a = e.target.closest('[data-acao]'); if (a && a.dataset.acao) acao(a.dataset.acao, a); };
   // o cartão da decisão ganha um botão de recolher
-  const dMin = el('button', '', '–'); dMin.id = 'd-min'; dMin.title = 'recolher/abrir o cartão (o selo no topo continua)';
+  const dMin = el('button', '–'); dMin.id = 'd-min'; dMin.title = 'recolher/abrir o cartão (o selo no topo continua)';
   dMin.onclick = () => $('decisao').classList.toggle('recolhida');
   $('decisao').prepend(dMin);
   let decisaoVista = null;
 
   // ---- Habitantes: livros, prestígio e ânimo por extenso (saíram do alto)
-  const resumo = el('div', ''); resumo.id = 'vila-resumo';
+  const resumo = el('div'); resumo.id = 'vila-resumo';
   $('cx-gente').querySelector('summary').after(resumo);
   function pintarResumo(d){
     const p = [];
     if (d.livros > 0) p.push('Livros ' + d.livros + (d.prestigio ? ' · prestígio ' + d.prestigio : ''));
-    if (d.moral){ const [r, cor] = rosto(d.moral.vila), c = Math.round(d.moral.vila / 10); p.push(`<span style="color:${cor}">${r} ânimo ${'█'.repeat(c)}${'░'.repeat(10 - c)} ${d.moral.vila}${d.moral.raiva ? ' ‼ raiva' : ''}</span>`); }
+    if (d.moral){ const [r, cor] = rostoDoHumor(d.moral.vila), c = Math.round(d.moral.vila / 10); p.push(`<span style="color:${cor}">${r} ânimo ${'█'.repeat(c)}${'░'.repeat(10 - c)} ${d.moral.vila}${d.moral.raiva ? ' ‼ raiva' : ''}</span>`); }
     const html = p.map((t, i) => i === 0 && d.livros > 0 ? esc(t) : t).join('<br>');
     if (resumo.innerHTML !== html) resumo.innerHTML = html;
     resumo.hidden = !html;
@@ -186,9 +184,7 @@
 
   // ---- poderes de teste: grupo recolhido no fim do painel
   const poderes = $('poderes'), velha = poderes.closest('details');
-  const caixaPoderes = document.createElement('details');
-  caixaPoderes.className = 'caixa'; caixaPoderes.id = 'cx-poderes';
-  caixaPoderes.innerHTML = '<summary>Poderes (só para teste)</summary><p class="aviso-teste">Atalhos de teste: mexem no mundo de verdade. Não use numa vila que você quer manter. “Novo mundo” apaga tudo e pede confirmação duas vezes.</p>';
+  const caixaPoderes = caixaDoPainel('cx-poderes', false, '<summary>Poderes (só para teste)</summary><p class="aviso-teste">Atalhos de teste: mexem no mundo de verdade. Não use numa vila que você quer manter. “Novo mundo” apaga tudo e pede confirmação duas vezes.</p>');
   caixaPoderes.append(poderes);
   if (velha && velha !== caixaPoderes) velha.remove();
   document.querySelector('aside').append(caixaPoderes);
@@ -223,11 +219,11 @@
     if (!trechos.length || caixa.querySelector('.leg-abas')) return;
     const porAba = Object.fromEntries(ABAS.map(a => [a, []]));
     for (const t of trechos) porAba[abaDe(t.dataset.arq)].push(t);
-    const nav = el('div', 'leg-abas'), painel = el('div', 'leg-painel');
-    const fechar = el('button', 'leg-fechar', '✕'); fechar.title = 'fechar a legenda (?)'; fechar.onclick = () => $('b-legenda').onclick();
-    const andaresBloco = el('div', 'leg-andares'); andaresBloco.id = 'leg-andares';
+    const nav = el('div', '', 'leg-abas'), painel = el('div', '', 'leg-painel');
+    const fechar = el('button', '✕', 'leg-fechar'); fechar.title = 'fechar a legenda (?)'; fechar.onclick = () => $('b-legenda').onclick();
+    const andaresBloco = el('div', '', 'leg-andares'); andaresBloco.id = 'leg-andares';
     const botoesAba = ABAS.filter(a => porAba[a].length || a === 'Biomas').map(a => {
-      const b = el('button', '', a); b.onclick = () => { abaLegenda = a; hud.legAba = a; lembrar(); mostrar(); };
+      const b = el('button', a); b.onclick = () => { abaLegenda = a; hud.legAba = a; lembrar(); mostrar(); };
       nav.append(b); return [a, b];
     });
     nav.append(fechar);

@@ -157,14 +157,14 @@ function abrirMenu(clientX, clientY){
   const montar = (itens, voltar) => {
     caixa.replaceChildren();
     caixa.teclas.clear();
-    if (voltar) caixa.append(Object.assign(document.createElement('button'), {textContent:'‹ voltar', onclick:voltar}));
+    if (voltar) caixa.append(Object.assign(el('button', '‹ voltar'), {onclick:voltar}));
     let grupoAtual = null;
     for (const it of itens){
-      if (it.linha){ caixa.append(Object.assign(document.createElement('div'), {textContent:it.texto, className:'linha'})); continue; }
-      if (it.cat && it.cat !== grupoAtual){ grupoAtual = it.cat; caixa.append(Object.assign(document.createElement('div'), {textContent:it.cat, className:'sep'})); }
+      if (it.linha){ caixa.append(el('div', it.texto, 'linha')); continue; }
+      if (it.cat && it.cat !== grupoAtual){ grupoAtual = it.cat; caixa.append(el('div', it.cat, 'sep')); }
       const b = document.createElement('button');
-      b.append(Object.assign(document.createElement('span'), {textContent:it.texto + (it.sub || it.ficha ? ' ›' : '')}));
-      if (it.tecla && !voltar) b.append(Object.assign(document.createElement('kbd'), {textContent:it.tecla.toUpperCase()}));
+      b.append(el('span', it.texto + (it.sub || it.ficha ? ' ›' : '')));
+      if (it.tecla && !voltar) b.append(el('kbd', it.tecla.toUpperCase()));
       b.title = it.dica || ''; b.disabled = !!it.desligado;
       b.setAttribute('role', 'menuitem');
       b.onclick = () => {
